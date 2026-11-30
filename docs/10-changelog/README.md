@@ -7,7 +7,15 @@ description: Release notes and version history for mdsvr
 
 All notable changes to mdsvr are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [semantic versioning](https://semver.org).
 
+## [2.8.3] - 2026-11-30
+
+### Fixed
+
+- **Re-release of 2.8.2.** The 2.8.2 tarball was published with stale build output and did not contain the fixes below; install `mdsvr@2.8.3` or newer instead.
+
 ## [2.8.2] - 2026-11-30
+
+> Superseded by 2.8.3; the published tarball contained stale build output.
 
 ### Added
 
