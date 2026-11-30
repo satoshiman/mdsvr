@@ -33,10 +33,10 @@
     <meta name="twitter:description" content="Detailed guides for configuring, writing, and deploying your mdsvr documentation">
     <meta name="twitter:image" content="https://mdsvr.js.org/docs/public/assets/og/02-settings/index.jpg">
     <meta name="twitter:image:alt" content="Guides">
-    <meta property="article:published_time" content="2026-11-28">
-    <meta property="article:modified_time" content="2026-11-28">
+    <meta property="article:published_time" content="2026-11-30">
+    <meta property="article:modified_time" content="2026-11-30">
     <link rel="sitemap" type="application/xml" href="/docs/sitemap.xml">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"Guides","description":"Detailed guides for configuring, writing, and deploying your mdsvr documentation","url":"https://mdsvr.js.org/docs/02-settings/","image":"https://mdsvr.js.org/docs/public/assets/og/02-settings/index.jpg","datePublished":"2026-11-28","dateModified":"2026-11-28"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://mdsvr.js.org/docs/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://mdsvr.js.org/docs/02-settings/"}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"Guides","description":"Detailed guides for configuring, writing, and deploying your mdsvr documentation","url":"https://mdsvr.js.org/docs/02-settings/","image":"https://mdsvr.js.org/docs/public/assets/og/02-settings/index.jpg","datePublished":"2026-11-30","dateModified":"2026-11-30"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://mdsvr.js.org/docs/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://mdsvr.js.org/docs/02-settings/"}]}]}</script>
   
   
   
@@ -2711,12 +2711,109 @@ code.hljs {
 
 <ul>
 <li>Files and folders starting with <code>_</code> or <code>.</code> are automatically hidden</li>
-<li>Only web-servable extensions in <code>extensions.serve</code> are copied during static export</li>
+<li><code>extensions.serve</code> lists extensions rendered inline in the browser (markdown pages, images, videos, raw <code>.html</code>, …). Every other non-hidden, non-blocked file is still listed in directory listings and downloads as an attachment</li>
+<li>During static export, every non-hidden, non-blocked file is copied to the output so listed files stay downloadable (<code>.pptx</code>, <code>.zip</code>, <code>.docx</code>, …)</li>
 <li><code>robots.txt</code> is generated or copied when <code>seo.generateRobotsTxt</code> is enabled</li>
 <li><code>llms.txt</code>/<code>llms-full.txt</code> are generated or copied when <code>seo.generateLlmsTxt</code> is enabled</li>
 <li>Blocked extensions return 403 Forbidden</li>
 <li>Hidden files return 404 Not Found (as if they don’t exist)</li>
 <li><code>staticFolders</code>: Array of folder names to serve as static assets (all files in these folders are served directly)</li>
+</ul>
+<h3 id="directory-listing" tabindex="-1">Directory Listing</h3>
+<p>Control the file table rendered on directory pages:</p>
+<div class="code-block-wrapper"><div class="code-block-container" data-code="{
+  &quot;dirListing&quot;: {
+    &quot;enabled&quot;: true,
+    &quot;hideWhenReadme&quot;: false
+  }
+}
+">
+  <div class="code-block-toolbar">
+    <button class="code-block-btn code-block-btn-copy" title="Copy code" aria-label="Copy code">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+      </svg>
+    </button>
+    <button class="code-block-btn code-block-btn-wrap" title="Wrap code" aria-label="Wrap code">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m16 16-3 3 3 3"/>
+        <path d="M3 12h14.5a1 1 0 0 1 0 7H13"/>
+        <path d="M3 19h6"/>
+        <path d="M3 5h18"/>
+      </svg>
+    </button>
+    <button class="code-block-btn code-block-btn-fullscreen" title="Fullscreen" aria-label="Fullscreen">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="m15 15 6 6"/>
+        <path d="m15 9 6-6"/>
+        <path d="M21 16v5h-5"/>
+        <path d="M21 8V3h-5"/>
+        <path d="M3 16v5h5"/>
+        <path d="m3 21 6-6"/>
+        <path d="M3 8V3h5"/>
+        <path d="M9 9 3 3"/>
+      </svg>
+    </button>
+  </div>
+  <pre><code class="hljs language-json"><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;dirListing&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+    <span class="hljs-attr">&quot;enabled&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">true</span></span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;hideWhenReadme&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">false</span></span>
+  <span class="hljs-punctuation">}</span>
+<span class="hljs-punctuation">}</span>
+</code></pre>
+</div></div>
+
+<p><strong>Options:</strong></p>
+<ul>
+<li><code>enabled</code>: Render the file table on auto-generated index pages for directories without a README/index (default: <code>true</code>)</li>
+<li><code>hideWhenReadme</code>: When <code>false</code> (default), README/index pages also append the file table below the rendered content. Set <code>true</code> to render only the document content</li>
+</ul>
+<p>Frontmatter <code>dirListing</code> overrides the README behavior per page:</p>
+<div class="code-block-wrapper"><div class="code-block-container" data-code="---
+dirListing: false  # hide the file table on this page
+---
+">
+  <div class="code-block-toolbar">
+    <button class="code-block-btn code-block-btn-copy" title="Copy code" aria-label="Copy code">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+      </svg>
+    </button>
+    <button class="code-block-btn code-block-btn-wrap" title="Wrap code" aria-label="Wrap code">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m16 16-3 3 3 3"/>
+        <path d="M3 12h14.5a1 1 0 0 1 0 7H13"/>
+        <path d="M3 19h6"/>
+        <path d="M3 5h18"/>
+      </svg>
+    </button>
+    <button class="code-block-btn code-block-btn-fullscreen" title="Fullscreen" aria-label="Fullscreen">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="m15 15 6 6"/>
+        <path d="m15 9 6-6"/>
+        <path d="M21 16v5h-5"/>
+        <path d="M21 8V3h-5"/>
+        <path d="M3 16v5h5"/>
+        <path d="m3 21 6-6"/>
+        <path d="M3 8V3h5"/>
+        <path d="M9 9 3 3"/>
+      </svg>
+    </button>
+  </div>
+  <pre><code class="hljs language-yaml"><span class="hljs-meta">---</span>
+<span class="hljs-attr">dirListing:</span> <span class="hljs-literal">false</span>  <span class="hljs-comment"># hide the file table on this page</span>
+<span class="hljs-meta">---
+</span></code></pre>
+</div></div>
+
+<p>Setting <code>dirListing: true</code> in frontmatter appends the file table to any document page, not just index files.</p>
+<p>Notes:</p>
+<ul>
+<li><code>.md</code>/<code>.mdx</code> entries link to their rendered doc pages; every other file links to the raw file and opens in a new tab</li>
+<li>Index files (<code>README</code>, <code>index</code>) are never listed inside their own directory table</li>
 </ul>
 <h3 id="footer" tabindex="-1">Footer</h3>
 <p>Customize the site footer:</p>
@@ -4174,7 +4271,21 @@ server {
 <li><a href="/docs/03-features/">Features</a> — Learn about specific features</li>
 <li><a href="/docs/04-reference/">CLI Reference</a> — Command-line documentation</li>
 </ul>
-
+<h2>Files</h2>
+<nav class="dir-listing" aria-label="Directory listing">
+    <table>
+      <thead>
+        <tr><th>Name</th><th class="size">Size</th></tr>
+      </thead>
+      <tbody>
+      <tr>
+        <td>📁 <a href="../">../</a></td>
+        <td class="size">-</td>
+      </tr>
+      <tr><td colspan="2" class="empty">Empty directory</td></tr>
+      </tbody>
+    </table>
+</nav>
       </article>
       <nav class="prev-next-nav">
         <a href="/docs/01-getting-started/" class="prev-next-card prev-card"><span class="prev-next-label">← Prev</span><span class="prev-next-title">Getting Started</span></a>
@@ -4203,6 +4314,7 @@ server {
 <li class="toc-item"><a href="#analytics">Analytics</a></li>
 <li class="toc-item"><a href="#mdx">MDX</a></li>
 <li class="toc-item"><a href="#files">Files</a></li>
+<li class="toc-item"><a href="#directory-listing">Directory Listing</a></li>
 <li class="toc-item"><a href="#footer">Footer</a></li>
 <li class="toc-item"><a href="#hot-reload">Hot Reload</a></li>
 <li class="toc-item"><a href="#validation">Validation</a></li>
