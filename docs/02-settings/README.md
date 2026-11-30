@@ -241,12 +241,46 @@ Control which files are served, blocked, or hidden:
 ```
 
 - Files and folders starting with `_` or `.` are automatically hidden
-- Only web-servable extensions in `extensions.serve` are copied during static export
+- `extensions.serve` lists extensions rendered inline in the browser (markdown pages, images, videos, raw `.html`, ...). Every other non-hidden, non-blocked file is still listed in directory listings and downloads as an attachment
+- During static export, every non-hidden, non-blocked file is copied to the output so listed files stay downloadable (`.pptx`, `.zip`, `.docx`, ...)
 - `robots.txt` is generated or copied when `seo.generateRobotsTxt` is enabled
 - `llms.txt`/`llms-full.txt` are generated or copied when `seo.generateLlmsTxt` is enabled
 - Blocked extensions return 403 Forbidden
 - Hidden files return 404 Not Found (as if they don't exist)
 - `staticFolders`: Array of folder names to serve as static assets (all files in these folders are served directly)
+
+### Directory Listing
+
+Control the file table rendered on directory pages:
+
+```json
+{
+  "dirListing": {
+    "enabled": true,
+    "hideWhenReadme": false
+  }
+}
+```
+
+**Options:**
+
+- `enabled`: Render the file table on auto-generated index pages for directories without a README/index (default: `true`)
+- `hideWhenReadme`: When `false` (default), README/index pages also append the file table below the rendered content. Set `true` to render only the document content
+
+Frontmatter `dirListing` overrides the README behavior per page:
+
+```yaml
+---
+dirListing: false  # hide the file table on this page
+---
+```
+
+Setting `dirListing: true` in frontmatter appends the file table to any document page, not just index files.
+
+Notes:
+
+- `.md`/`.mdx` entries link to their rendered doc pages; every other file links to the raw file and opens in a new tab
+- Index files (`README`, `index`) are never listed inside their own directory table
 
 ### Footer
 

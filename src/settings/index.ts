@@ -128,6 +128,7 @@ export type {
   Search,
   Seo,
   Files,
+  DirListing,
   Mdx,
   Footer,
   Generate,

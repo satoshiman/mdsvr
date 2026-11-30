@@ -193,7 +193,9 @@ export async function route(
     } else if (isAllowedExtension(ext, settings)) {
       await serveStatic(req, res, realPath, ext);
     } else {
-      sendError(res, 403, "Forbidden", settings);
+      // Non-blocked files outside the serve allowlist download as raw
+      // attachments (e.g. a .pptx linked from a directory listing)
+      serveStatic(req, res, realPath, ext, true);
     }
   } catch (err) {
     const code = (err as NodeJS.ErrnoException).code;
@@ -357,17 +359,37 @@ function serveStatic(
   res: ServerResponse,
   filePath: string,
   ext: string,
+  download = false,
 ): void {
-  const contentType = MIME[ext] || "application/octet-stream";
-
   const stream = createReadStream(filePath);
   stream.on("error", () => {
     res.writeHead(500, { "Content-Type": "text/plain" });
     res.end("Internal Server Error");
   });
 
-  res.writeHead(200, { "Content-Type": contentType });
+  const headers: Record<string, string> = {
+    "Content-Type": download
+      ? "application/octet-stream"
+      : MIME[ext] || "application/octet-stream",
+  };
+  if (download) {
+    headers["Content-Disposition"] = contentDispositionAttachment(
+      path.basename(filePath),
+    );
+  }
+  res.writeHead(200, headers);
   stream.pipe(res);
+}
+
+function contentDispositionAttachment(fileName: string): string {
+  const fallback = fileName
+    .replace(/[^\x20-\x7e]/g, "_")
+    .replace(/["\\]/g, "_");
+  const encoded = encodeURIComponent(fileName).replace(
+    /[!'()*]/g,
+    (char) => `%${char.charCodeAt(0).toString(16).toUpperCase()}`,
+  );
+  return `attachment; filename="${fallback}"; filename*=UTF-8''${encoded}`;
 }
 
 function sendError(

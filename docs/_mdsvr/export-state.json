@@ -8,7 +8,7 @@
     },
     "/02-settings/": {
       "outputPath": "public/assets/og/02-settings/index.jpg",
-      "hash": "2848725f42a66ca72922ca1349b38347341aca5e4fbbf2a79df275ad1c104d17"
+      "hash": "30b43b981cdb6b78453eba9ead3ff6dbc53ae35336395d9fe50291f8f1b175a6"
     },
     "/03-features/": {
       "outputPath": "public/assets/og/03-features/index.jpg",
@@ -56,7 +56,7 @@
     },
     "/10-changelog/": {
       "outputPath": "public/assets/og/10-changelog/index.jpg",
-      "hash": "ae4109e360559302a57a53da481103b36479c49f9546611b49cb34151070b129"
+      "hash": "b54a47d894cddb1a066080636e4d43a00978200dcdf5f47bcbba1a27135c98ab"
     },
     "/": {
       "outputPath": "public/assets/og/index.jpg",

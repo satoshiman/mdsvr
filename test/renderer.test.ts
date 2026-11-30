@@ -16,6 +16,10 @@ describe("renderer", () => {
       ignorePatterns: [],
       staticFolders: [],
     },
+    dirListing: {
+      enabled: true,
+      hideWhenReadme: false,
+    },
     generate: {
       basePath: "",
       outputDir: "dist",
