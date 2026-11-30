@@ -13,7 +13,7 @@ import { renderMdx, type MdxRenderResult } from "./renderer/mdx.js";
 import { extractFirstHeading } from "./seo/extract.js";
 import { renderPage } from "./template/index.js";
 import { buildSidebar, type NavItem } from "./template/sidebar.js";
-import { renderDirectory } from "./directory.js";
+import { renderDirectory, isIndexEntry } from "./directory.js";
 import { convertMarkdownLinks, createLinkResolver } from "./link-transform.js";
 import { normalizeBasePath } from "./seo/url.js";
 import type { Settings } from "./settings/index.js";
@@ -86,12 +86,21 @@ export async function renderPageService(
   // relative paths like `../assets/x.png` resolve one level too deep in
   // the browser. The dev router serves the emitted routes via the .md
   // fallback, same as a static export.
-  const body = transformLinks(
+  let body = transformLinks(
     result.html,
     sourcePath,
     rootDir,
     isStatic ? settings.generate.basePath : "",
   );
+
+  const listing = await renderEmbeddedDirectoryListing(
+    sourcePath,
+    rootDir,
+    settings,
+    isStatic,
+    result.frontmatter,
+  );
+  if (listing) body += listing;
 
   const html = renderPage({
     title,
@@ -126,7 +135,7 @@ export async function renderPageService(
 }
 
 export interface RenderDirectoryPageInput {
-  /** Directory whose entries are listed (source dir when dynamic, output dir when static). */
+  /** Directory whose entries are listed (the source dir in both modes). */
   listDir: string;
   urlPath: string;
   rootDir: string;
@@ -152,22 +161,10 @@ export async function renderDirectoryPage(
   } = input;
   const isStatic = mode === "static";
 
-  const entries = await fs.readdir(listDir, { withFileTypes: true });
-
-  const visibleEntries = entries.filter(
-    (entry) =>
-      !isHidden(entry.name, settings) && (isEntryVisible?.(entry) ?? true),
-  );
-
-  const entriesWithSize = await Promise.all(
-    visibleEntries.map(async (entry: Dirent & { size?: number }) => {
-      if (entry.isFile()) {
-        const fullPath = path.join(listDir, entry.name);
-        const stat = await fs.stat(fullPath);
-        return Object.assign(entry, { size: stat.size });
-      }
-      return Object.assign(entry, { size: 0 });
-    }),
+  const entriesWithSize = await listDirectoryEntries(
+    listDir,
+    settings,
+    isEntryVisible,
   );
 
   let sidebar: NavItem[] = [];
@@ -184,12 +181,14 @@ export async function renderDirectoryPage(
 
   const html = renderPage({
     title,
-    body: renderDirectory({
-      urlPath,
-      entries: entriesWithSize,
-      title,
-      basePath: isStatic ? settings.generate.basePath : undefined,
-    }),
+    body: settings.dirListing.enabled
+      ? renderDirectory({
+          urlPath,
+          entries: entriesWithSize,
+          title,
+          basePath: isStatic ? settings.generate.basePath : undefined,
+        })
+      : `<h1>${escapeHtmlText(title)}</h1>`,
     filePath: urlPath,
     settings,
     frontmatter: { description },
@@ -200,6 +199,70 @@ export async function renderDirectoryPage(
   });
 
   return { html, title, frontmatter: {}, toc: [], description };
+}
+
+/** Visible entries of a directory with file sizes attached for the table. */
+async function listDirectoryEntries(
+  listDir: string,
+  settings: Settings,
+  isEntryVisible?: (entry: Dirent) => boolean,
+): Promise<Dirent[]> {
+  const entries = await fs.readdir(listDir, { withFileTypes: true });
+
+  const visibleEntries = entries.filter(
+    (entry) =>
+      !isHidden(entry.name, settings) &&
+      !(entry.isFile() &&
+        isBlocked(path.extname(entry.name).toLowerCase(), settings)) &&
+      (isEntryVisible?.(entry) ?? true),
+  );
+
+  return Promise.all(
+    visibleEntries.map(async (entry: Dirent & { size?: number }) => {
+      if (entry.isFile()) {
+        const fullPath = path.join(listDir, entry.name);
+        const stat = await fs.stat(fullPath);
+        return Object.assign(entry, { size: stat.size });
+      }
+      return Object.assign(entry, { size: 0 });
+    }),
+  );
+}
+
+/**
+ * Directory listing table appended below a document page. Shown on
+ * README/index pages by default; `dirListing.enabled` is the master switch,
+ * `dirListing.hideWhenReadme` and frontmatter `dirListing` opt out/in.
+ */
+async function renderEmbeddedDirectoryListing(
+  sourcePath: string,
+  rootDir: string,
+  settings: Settings,
+  isStatic: boolean,
+  frontmatter: Record<string, unknown>,
+): Promise<string> {
+  if (!settings.dirListing.enabled) return "";
+
+  const fmOption = frontmatter.dirListing;
+  const isIndex = isIndexEntry(path.basename(sourcePath));
+  const show =
+    fmOption === true ||
+    (fmOption !== false && isIndex && !settings.dirListing.hideWhenReadme);
+  if (!show) return "";
+
+  const realRoot = realpathSyncSafe(rootDir);
+  const listDir = path.dirname(realpathSyncSafe(sourcePath));
+  const relDir = path.relative(realRoot, listDir).replace(/\\/g, "/");
+  if (relDir.startsWith("..") || path.isAbsolute(relDir)) return "";
+
+  const entries = await listDirectoryEntries(listDir, settings);
+  return renderDirectory({
+    urlPath: relDir ? `/${relDir}/` : "/",
+    entries,
+    title: "Files",
+    headingLevel: 2,
+    basePath: isStatic ? settings.generate.basePath : undefined,
+  });
 }
 
 export function isHidden(filename: string, settings: Settings): boolean {

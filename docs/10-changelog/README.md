@@ -7,6 +7,23 @@ description: Release notes and version history for mdsvr
 
 All notable changes to mdsvr are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [semantic versioning](https://semver.org).
 
+## [2.8.2] - 2026-11-30
+
+### Added
+
+- **`dirListing` settings and README/index page file tables.** Directory pages built from a `README`/`index` file now append the directory file table below the rendered content by default. `dirListing.hideWhenReadme` restores the previous document-only rendering, `dirListing.enabled` disables the table entirely, and frontmatter `dirListing: true/false` overrides per page (#56).
+- **All non-blocked files are listed and downloadable.** Static export now copies every non-hidden, non-blocked file (not only `extensions.serve` types), and the dev server serves files outside the serve allowlist as `application/octet-stream` attachments (#55).
+
+### Changed
+
+- **Raw file links in directory listings open in a new tab.** `.html` artifacts, downloads and other non-document files render `target="_blank" rel="noopener"` so the listing page keeps its site context (#55).
+
+### Fixed
+
+- **Static export: `.md` files listed as folders in auto-index pages.** Auto-index listings were built from the output directory where each page had already become a `name/index.html` folder, so `.md` entries rendered with a folder icon, trailing slash and no size. Listings now read the source directory, matching dev-server behavior (#55).
+- **Binary/non-markdown files missing from listings and export.** Files like `.pptx` never appeared in auto-index listings and had no download path (#55).
+- **Source `index.html` overwritten by auto-index pages.** A directory containing `index.html` but no README had its index file replaced by a generated listing page during export; it now marks the directory as having an index, matching dev-server behavior.
+
 ## [2.8.1] - 2026-11-28
 
 ### Fixed

@@ -6,7 +6,6 @@ import {
   renderDirectoryPage,
   isHidden,
   isBlocked,
-  isAllowedExtension,
   type RenderedPage,
 } from "../render-page.js";
 import { buildSearchIndex } from "./search-index.js";
@@ -138,7 +137,7 @@ export async function exportStaticSite(options: ExportOptions): Promise<void> {
     let autoIndexCount = 0;
     for (const [dirPath, dirInfo] of dirMap) {
       if (!dirInfo.hasIndex) {
-        const page = await generateAutoIndex(dirInfo, rootDir, settings);
+        const page = await generateAutoIndex(dirInfo, dirPath, rootDir, settings);
         autoIndexCount++;
 
         const autoIndexOutputPath = path.join(dirInfo.outputPath, "index.html");
@@ -435,8 +434,15 @@ async function processDirectory(
           console.log(`  ✓ ${relativePath} → ${displayPath}`);
         }
         updateCount(count);
-      } else if (isExportableFile(entry.name, settings)) {
-        // Copy static files
+      } else {
+        // Copy every other non-hidden, non-blocked file so directory
+        // listings keep it downloadable (e.g. .pptx, .zip, .html artifacts)
+        if (entry.name.toLowerCase() === "index.html") {
+          const dirInfo = dirMap.get(dirPath);
+          if (dirInfo) {
+            dirInfo.hasIndex = true;
+          }
+        }
         await copyFile(fullPath, outputFilePath);
       }
     }
@@ -500,20 +506,6 @@ async function directoryLastmod(
   } catch {
     return undefined;
   }
-}
-
-function isExportableFile(fileName: string, settings: Settings): boolean {
-  const lowerName = fileName.toLowerCase();
-  if (settings.seo.generateRobotsTxt && lowerName === "robots.txt") {
-    return true;
-  }
-  if (
-    settings.seo.generateLlmsTxt &&
-    (lowerName === "llms.txt" || lowerName === "llms-full.txt")
-  ) {
-    return true;
-  }
-  return isAllowedExtension(path.extname(lowerName).toLowerCase(), settings);
 }
 
 async function copyFile(src: string, dest: string): Promise<void> {
@@ -747,13 +739,14 @@ async function createEmptyIndexFile(dirPath: string): Promise<void> {
 
 async function generateAutoIndex(
   dirInfo: DirInfo,
+  sourceDir: string,
   rootDir: string,
   settings: Settings,
 ): Promise<RenderedPage> {
-  // List output directory contents (excludes dotfiles and the generated
-  // index.html itself), matching the server's directory listing behavior
+  // List the source directory so .md/.mdx entries render as doc links and
+  // every copied file stays downloadable, matching the server's listing.
   const page = await renderDirectoryPage({
-    listDir: dirInfo.outputPath,
+    listDir: sourceDir,
     urlPath: dirInfo.urlPath,
     rootDir,
     settings,

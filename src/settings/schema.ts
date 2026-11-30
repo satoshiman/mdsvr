@@ -168,6 +168,16 @@ export const FooterSchema = z.object({
     .default([]),
 });
 
+export const DirListingSchema = z.object({
+  // Master switch for the file table on auto-index pages (dirs without a
+  // README/index) and the table appended below README/index pages.
+  enabled: z.boolean().default(true),
+  // README/index pages append the directory listing table by default; set
+  // true to render only the document content. Frontmatter `dirListing`
+  // overrides per page.
+  hideWhenReadme: z.boolean().default(false),
+});
+
 export const GenerateSchema = z.object({
   basePath: z.string().default(""),
   outputDir: z.string().default("dist"),
@@ -209,6 +219,7 @@ export const SettingsSchema = z.object({
   navigation: NavigationSchema.default({}),
   search: SearchSchema.default({}),
   files: FilesSchema.default({}),
+  dirListing: DirListingSchema.default({}),
   mdx: MdxSchema.default({}),
   footer: FooterSchema.default({}),
   generate: GenerateSchema.default({}),
@@ -225,6 +236,7 @@ export type Search = z.infer<typeof SearchSchema>;
 export type Seo = z.infer<typeof SeoSchema>;
 export type Og = z.infer<typeof OgSchema>;
 export type Files = z.infer<typeof FilesSchema>;
+export type DirListing = z.infer<typeof DirListingSchema>;
 export type Mdx = z.infer<typeof MdxSchema>;
 export type Footer = z.infer<typeof FooterSchema>;
 export type Generate = z.infer<typeof GenerateSchema>;

@@ -85,7 +85,7 @@ describe("render parity (dynamic vs static)", () => {
     // canonical page URLs are trailing-slash directories, so raw relative
     // links would resolve one level too deep in the browser (issue #53).
     for (const body of [dynamicBody, staticBody]) {
-      assert.ok(!body.includes("guide.md"));
+      assert.ok(!/href="[^"]*\.mdx?"/.test(body));
       assert.ok(body.includes("/guide/"));
       assert.ok(body.includes("#setup"));
     }

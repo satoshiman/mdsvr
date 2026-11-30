@@ -77,6 +77,10 @@ describe("router", () => {
       path.join(tempDir, "package.json"),
       '{"name":"docs"}',
     );
+    await fs.writeFile(
+      path.join(tempDir, "report.pptx"),
+      "pptx-bytes",
+    );
 
     server = await createServer(tempDir, { port: 0, host: "localhost" });
     baseUrl = server.url;
@@ -370,6 +374,31 @@ describe("router", () => {
     assert.strictEqual(res.status, 200);
     const body = await res.text();
     assert.ok(body.includes("Nested"));
+  });
+
+  it("downloads non-allowlisted files as attachments", async () => {
+    const res = await fetch(`${baseUrl}/report.pptx`);
+    assert.strictEqual(res.status, 200);
+    assert.strictEqual(
+      res.headers.get("content-type"),
+      "application/octet-stream",
+    );
+    const disposition = res.headers.get("content-disposition");
+    assert.ok(disposition?.includes("attachment"));
+    assert.ok(disposition?.includes('filename="report.pptx"'));
+    assert.strictEqual(await res.text(), "pptx-bytes");
+  });
+
+  it("appends the directory listing to README pages", async () => {
+    const res = await fetch(`${baseUrl}/`);
+    assert.strictEqual(res.status, 200);
+    const body = await res.text();
+    assert.ok(body.includes('class="dir-listing"'));
+    // raw files open in a new tab and stay downloadable
+    assert.ok(
+      body.includes('href="/report.pptx" target="_blank" rel="noopener"'),
+    );
+    assert.ok(body.includes('href="/test.html" target="_blank" rel="noopener"'));
   });
 
   it("returns 200 for a file reached through an in-root directory symlink", async () => {

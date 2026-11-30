@@ -94,7 +94,7 @@ describe("GitHub-compatible source format (cleanUrls)", () => {
     assert.ok(res.ok);
     // Relative .md links are rebased to canonical site-relative routes
     assert.ok(index.includes('href="/guide/#setup"'));
-    assert.ok(!extractBody(index).includes("guide.md"));
+    assert.ok(!/href="[^"]*\.mdx?"/.test(extractBody(index)));
     assert.ok(body.includes("Guide"));
   });
 

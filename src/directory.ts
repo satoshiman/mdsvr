@@ -14,6 +14,8 @@ export function renderDirectory(params: {
   entries: Dirent[];
   /** Heading text; defaults to a humanized form of the last URL segment. */
   title?: string;
+  /** Heading tag level; 1 for standalone listing pages, 2 when embedded. */
+  headingLevel?: 1 | 2;
   /** Site base path prefix for static export links (e.g. "/docs"). */
   basePath?: string;
 }): string {
@@ -51,17 +53,21 @@ export function renderDirectory(params: {
         !isDir && entry.isFile()
           ? formatSize((entry as unknown as { size: number }).size || 0)
           : "-";
+      // Raw files (html artifacts, downloads) open in a new tab so the
+      // listing page keeps its site context.
+      const linkTarget = !isDir && !isDoc ? ` target="_blank" rel="noopener"` : "";
 
       return `      <tr>
-        <td>${icon} <a href="${href}">${escapeHtml(name)}${isDir ? "/" : ""}</a></td>
+        <td>${icon} <a href="${href}"${linkTarget}>${escapeHtml(name)}${isDir ? "/" : ""}</a></td>
         <td class="size">${size}</td>
       </tr>`;
     })
     .join("\n");
 
   const hasParent = urlPath !== "" && urlPath !== "/";
+  const headingTag = params.headingLevel === 2 ? "h2" : "h1";
 
-  return `<h1>${escapeHtml(title)}</h1>
+  return `<${headingTag}>${escapeHtml(title)}</${headingTag}>
 <nav class="dir-listing" aria-label="Directory listing">
     <table>
       <thead>
@@ -83,7 +89,7 @@ ${rows || '      <tr><td colspan="2" class="empty">Empty directory</td></tr>'}
 }
 
 /** Index files render as the directory page itself — hide them in listings. */
-function isIndexEntry(name: string): boolean {
+export function isIndexEntry(name: string): boolean {
   return /^(readme|index)\.(md|mdx|html?)$/i.test(name);
 }
 

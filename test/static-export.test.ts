@@ -38,6 +38,14 @@ describe("static export", () => {
       "# Page\n\nPage content.",
     );
     await fs.writeFile(
+      path.join(rootDir, "no-readme-dir", "report.pptx"),
+      "pptx-bytes",
+    );
+    await fs.writeFile(
+      path.join(rootDir, "no-readme-dir", "artifact.html"),
+      "<html><body>artifact</body></html>",
+    );
+    await fs.writeFile(
       path.join(rootDir, "settings.json"),
       JSON.stringify(
         {
@@ -211,7 +219,7 @@ describe("static export", () => {
     );
   });
 
-  it("generates robots.txt and exports only served web files", async () => {
+  it("generates robots.txt and skips hidden files", async () => {
     const rootDir = path.join(tempDir, "docs");
     const settings = await loadSettings(rootDir);
     await exportStaticSite({
@@ -247,6 +255,78 @@ describe("static export", () => {
       fs.access(path.join(outputDir, "settings.json")),
       (err: NodeJS.ErrnoException) => err.code === "ENOENT",
     );
+  });
+
+  it("lists source entries and exports raw files in auto-index pages", async () => {
+    const rootDir = path.join(tempDir, "docs");
+    const settings = await loadSettings(rootDir);
+    await exportStaticSite({
+      rootDir,
+      outputDir,
+      settings,
+      silent: true,
+    });
+
+    const listing = await fs.readFile(
+      path.join(outputDir, "no-readme-dir", "index.html"),
+      "utf-8",
+    );
+
+    // .md renders as a doc link, not a folder row
+    assert.ok(listing.includes("📄"));
+    assert.ok(listing.includes('href="/no-readme-dir/page/"'));
+    assert.ok(listing.includes(">page.md</a>"));
+    assert.ok(!listing.includes("page.md/"));
+
+    // raw files are copied and open in a new tab
+    await fs.access(path.join(outputDir, "no-readme-dir", "report.pptx"));
+    await fs.access(path.join(outputDir, "no-readme-dir", "artifact.html"));
+    assert.ok(
+      listing.includes(
+        'href="/no-readme-dir/report.pptx" target="_blank" rel="noopener"',
+      ),
+    );
+    assert.ok(
+      listing.includes(
+        'href="/no-readme-dir/artifact.html" target="_blank" rel="noopener"',
+      ),
+    );
+  });
+
+  it("appends the directory listing to README index pages by default", async () => {
+    const rootDir = path.join(tempDir, "docs");
+    const settings = await loadSettings(rootDir);
+    await exportStaticSite({
+      rootDir,
+      outputDir,
+      settings,
+      silent: true,
+    });
+
+    const html = await fs.readFile(
+      path.join(outputDir, "index.html"),
+      "utf-8",
+    );
+    assert.ok(html.includes('class="dir-listing"'));
+    assert.ok(html.includes('href="/vietnamese/"'));
+  });
+
+  it("omits the README directory listing when hideWhenReadme is set", async () => {
+    const rootDir = path.join(tempDir, "docs");
+    const settings = await loadSettings(rootDir);
+    settings.dirListing.hideWhenReadme = true;
+    await exportStaticSite({
+      rootDir,
+      outputDir,
+      settings,
+      silent: true,
+    });
+
+    const html = await fs.readFile(
+      path.join(outputDir, "index.html"),
+      "utf-8",
+    );
+    assert.ok(!html.includes('class="dir-listing"'));
   });
 
   it("honors a custom robots.txt and can disable generation", async () => {

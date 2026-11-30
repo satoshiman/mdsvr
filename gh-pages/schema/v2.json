@@ -508,6 +508,22 @@
         }
       }
     },
+    "dirListing": {
+      "type": "object",
+      "description": "Directory listing table configuration",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Render the file table on auto-generated index pages"
+        },
+        "hideWhenReadme": {
+          "type": "boolean",
+          "default": false,
+          "description": "Hide the file table appended below README/index pages"
+        }
+      }
+    },
     "mdx": {
       "type": "object",
       "description": "MDX processing settings",
