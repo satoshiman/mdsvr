@@ -39,6 +39,32 @@ npm run docs:generate
 
 Use Node.js 22 or newer. Run the most focused relevant tests first, then `npm test` for changes that can affect the complete package.
 
+## Release Process
+
+Patch releases ship through `release/<version>` PRs because the Docker workflow only fires on merged PRs whose head ref contains `release`.
+
+1. Implement the change and keep `npm test` green.
+2. Add a `## [X.Y.Z] - YYYY-MM-DD` entry to `docs/10-changelog/README.md` (Keep a Changelog style).
+3. Bump the version with `npm version patch --no-git-tag-version` (updates `package.json` + `package-lock.json`; the bump rides inside the release commit).
+4. When docs changed, run `npm run start -- ./docs --validate-md` and `npm run docs:generate` first (`gh-pages/docs/` is untracked; CI regenerates it on deploy).
+5. Commit (`fix: ... (X.Y.Z)` / `chore(release): ...`), push a `release/X.Y.Z` branch, open a PR, wait for `pr-check`, merge.
+6. On merge, CI runs `deploy-gh-pages` (when `docs/**` or `gh-pages/**` changed) and `docker-release`, which builds `ghcr.io/satoshiman/mdsvr:X.Y.Z` + `:latest` for amd64 and arm64.
+7. Publish to npm manually; OTP/browser auth makes this user-only:
+
+   ```bash
+   git switch main && git pull   # always publish from merged main, never a stale checkout
+   npm publish                   # prepublishOnly runs build + tests
+   npm view mdsvr dist-tags      # confirm latest -> X.Y.Z
+   ```
+
+### Release pitfalls (seen in practice)
+
+- A publish from a stale checkout, or a publish interrupted (Ctrl+C) after `prepublishOnly`, can ship a tarball labeled with the new version but containing old `dist/` code. Verify after publishing: `npm pack mdsvr@X.Y.Z` in a temp dir and grep the extracted `dist/` for a new feature string.
+- npm never republishes a version. For a bad tarball, bump the next patch (`X.Y.Z+1`), mark the bad release superseded in the changelog, and `npm unpublish mdsvr@X.Y.Z` (72h window) or `npm deprecate` it.
+- New versions take a few minutes to propagate. `npm i -g` can hit a stale cached packument right after publish or unpublish; install the exact version with `npm i -g mdsvr@X.Y.Z --prefer-online`.
+- Unpublishing the `latest` version repoints the tag to the highest remaining version, which can be older than a just-published one. Fix with `npm dist-tag add mdsvr@X.Y.Z latest`.
+- OTP-gated commands (`npm publish`, `npm unpublish`, `npm dist-tag`) fail with EOTP for the agent; hand them to the user instead of retrying.
+
 ## Working Rules
 
 - Verify behavior from the current source and tests; do not assume old files in `agent/` describe the current implementation.
