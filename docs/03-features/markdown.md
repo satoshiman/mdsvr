@@ -144,6 +144,63 @@ You can use <strong>inline HTML</strong> within Markdown.
   This is a div with inline styles.
 </div>
 
+## Collapsible Sections
+
+Use native `<details>` / `<summary>` for collapsible content. It renders with the same accordion style as the MDX `<Accordion>` component, no MDX required:
+
+```markdown
+<details>
+<summary>Click to expand</summary>
+
+Content inside renders as **Markdown**.
+
+- Lists work
+- `Inline code` too
+
+</details>
+```
+
+renders as:
+
+<details>
+<summary>Click to expand</summary>
+
+Content inside renders as **Markdown**.
+
+- Lists work
+- `Inline code` too
+
+</details>
+
+Add the `open` attribute (`<details open>`) to start expanded:
+
+<details open>
+<summary>Expanded by default</summary>
+
+Code blocks work too:
+
+```js
+console.log("inside a details block");
+```
+
+</details>
+
+`<details>` blocks can also be nested:
+
+<details>
+<summary>Outer section</summary>
+
+Outer content.
+
+<details>
+<summary>Inner section</summary>
+
+Inner content.
+
+</details>
+
+</details>
+
 ## Escaping Characters
 
 Use backslash to escape special characters: \*not italic\*, \`not code\`
@@ -319,4 +376,128 @@ erDiagram
     POST ||--o{ POST_TAG : tagged
     TAG ||--o{ POST_TAG : assigned
 
+```
+
+## Learning Content Blocks
+
+mdsvr ships a set of learning-oriented blocks shared by `.md` and `.mdx` pages: flashcard decks, cloze deletions, highlights, timelines and JSON tabs. `--validate-md` checks every JSON fence and reports `invalid-content-block` errors with the fence's line number; invalid blocks render as an inline error callout instead of breaking the page.
+
+### Flashcard Decks
+
+A `flashcard` fence holds a JSON array of `{ "front", "back" }` cards and renders as an interactive flip deck:
+
+````markdown
+```flashcard
+[
+  { "front": "What is a closure?", "back": "A function that remembers its lexical scope." },
+  { "front": "What does `let` declare?", "back": "A block-scoped variable." },
+  { "front": "What is hoisting?", "back": "Declarations are moved to the top of their scope." }
+]
+```
+````
+
+renders as:
+
+```flashcard
+[
+  { "front": "What is a closure?", "back": "A function that remembers its lexical scope." },
+  { "front": "What does `let` declare?", "back": "A block-scoped variable." },
+  { "front": "What is hoisting?", "back": "Declarations are moved to the top of their scope." }
+]
+```
+
+Click a card (or press Enter/Space) to flip it; the slivers of neighbouring cards on either side move through the deck. On touch devices, swipe horizontally to change cards.
+
+### Cloze Deletions
+
+Wrap an answer in `{{cN::answer}}` where `cN` is a card id (`c1`, `c2`, ...) unique per card. The answer renders as a tinted blank the width of the text; click to reveal it:
+
+```markdown
+The capital of France is {{c1::Paris}}.
+HTTP caching uses the {{c2::ETag}} validator.
+```
+
+renders as:
+
+The capital of France is {{c1::Paris}}.
+
+HTTP caching uses the {{c2::ETag}} validator.
+
+Group related deletions in a `cloze` fence to get a bordered block with a **Reveal all / Hide all** toggle:
+
+````markdown
+```cloze
+The capital of France is {{c1::Paris}}.
+The capital of Japan is {{c2::Tokyo}}.
+The capital of Vietnam is {{c3::Hanoi}}.
+```
+````
+
+renders as:
+
+```cloze
+The capital of France is {{c1::Paris}}.
+The capital of Japan is {{c2::Tokyo}}.
+The capital of Vietnam is {{c3::Hanoi}}.
+```
+
+> [!NOTE]
+> Answers are plain text — do not put backticks, `**` or other markup inside `{{cN::}}`. In `.mdx` files the `cN` id is required: `{{answer}}` without an id collides with MDX expressions.
+
+### Highlights
+
+Wrap a phrase in `==double equals==` to highlight it:
+
+```markdown
+Remember the ==one key takeaway== of this section.
+```
+
+renders as:
+
+Remember the ==one key takeaway== of this section.
+
+### Timelines
+
+A `timeline` fence holds a JSON array of `{ "time", "title", "description" }` events (`description` is optional):
+
+````markdown
+```timeline
+[
+  { "time": "1995", "title": "JavaScript born", "description": "Netscape introduced JavaScript." },
+  { "time": "2009", "title": "Node.js released", "description": "JavaScript moves to the server." },
+  { "time": "2015", "title": "ES6 lands" }
+]
+```
+````
+
+renders as:
+
+```timeline
+[
+  { "time": "1995", "title": "JavaScript born", "description": "Netscape introduced JavaScript." },
+  { "time": "2009", "title": "Node.js released", "description": "JavaScript moves to the server." },
+  { "time": "2015", "title": "ES6 lands" }
+]
+```
+
+### Tabs
+
+A `tabs` fence holds a JSON array of `{ "label", "content" }` panels. Panel content is rendered as full markdown:
+
+````markdown
+```tabs
+[
+  { "label": "npm", "content": "Run `npm install mdsvr`." },
+  { "label": "npx", "content": "Run `npx mdsvr ./docs` without installing." }
+]
+```
+````
+
+renders as:
+
+```tabs
+[
+  { "label": "npm", "content": "Run `npm install mdsvr`." },
+  { "label": "npx", "content": "Run `npx mdsvr ./docs` without installing." }
+]
 ```

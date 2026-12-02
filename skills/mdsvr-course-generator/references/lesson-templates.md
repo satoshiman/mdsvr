@@ -171,6 +171,11 @@ After this lesson you can:
 
 (Only if the learner wanted lesson-level quizzes: 3 to 5 questions, see section 6.)
 
+## Key terms
+
+(Optional: a ` ```flashcard ` deck of 3 to 6 term/definition cards for the
+memorizable vocabulary of this lesson — see `mdsvr-rules.md` section 9.)
+
 ## Summary
 
 - ...

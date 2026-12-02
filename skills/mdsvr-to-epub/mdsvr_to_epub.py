@@ -165,6 +165,13 @@ _MDX_TAB_RE = re.compile(r"<Tab\b([^>]*)/?>", re.IGNORECASE)
 _MDX_BADGE_RE = re.compile(
     r"<Badge\b[^>]*>(.*?)</Badge>", re.DOTALL | re.IGNORECASE
 )
+_MDX_SOURCE_COMP_RE = re.compile(
+    r"<(Flashcard|Cloze|Timeline|Tabs)\b([^>]*)/?>", re.IGNORECASE
+)
+_MDX_ACCORDION_RE = re.compile(
+    r"<Accordion\b([^>]*)/?>(?:(.*?)</Accordion>)?",
+    re.DOTALL | re.IGNORECASE,
+)
 _MDX_SELFCLOSE_RE = re.compile(r"<[A-Z][A-Za-z0-9]*\b[^>]*/>")
 _MDX_TAG_RE = re.compile(r"</?[A-Z][A-Za-z0-9]*\b[^>]*>")
 _MDX_ATTR_RE = re.compile(r"(\w+)\s*=\s*(?:\"([^\"]*)\"|'([^']*)'|\{([^}]*)\})")
@@ -278,6 +285,34 @@ def preprocess_mdx(md_text: str) -> str:
 
         text = _MDX_TAB_RE.sub(_tab, text)
         text = _MDX_BADGE_RE.sub(lambda m: f"`{m.group(1).strip()}`", text)
+
+        # <Flashcard|Cloze|Timeline|Tabs source="..."> map to the matching
+        # fenced block so the content-block transform handles both pipelines.
+        def _source_comp(m: re.Match) -> str:
+            attrs = _mdx_attrs(m.group(2))
+            if "source" not in attrs:
+                return m.group(0)
+            source = attrs["source"].strip()
+            if (
+                len(source) >= 2
+                and source[0] in "\"'"
+                and source[-1] == source[0]
+            ):
+                source = source[1:-1]
+            return f"\n\n```{m.group(1).lower()}\n{source}\n```\n\n"
+
+        text = _MDX_SOURCE_COMP_RE.sub(_source_comp, text)
+
+        # <Accordion title="..."> keeps its title as a bold lead-in instead
+        # of dropping it when the tag is unwrapped.
+        def _accordion(m: re.Match) -> str:
+            title = _mdx_attrs(m.group(1)).get("title", "").strip()
+            body = (m.group(2) or "").strip("\n")
+            parts = [p for p in (f"**{title}**" if title else "", body) if p]
+            return "\n\n" + "\n\n".join(parts) + "\n\n" if parts else ""
+
+        text = _MDX_ACCORDION_RE.sub(_accordion, text)
+
         text = _MDX_SELFCLOSE_RE.sub("", text)
         # Unwrap any remaining component tags (Steps, Tabs, Card, CardGroup,
         # Accordion, CodeGroup, ...) keeping their markdown children.
@@ -545,6 +580,166 @@ def transform_quiz_blocks(
         return seg
 
     return _apply_outside_fences(md_text, lambda seg: seg, _fence_fn)
+
+
+# ---------------------------------------------------------------------------
+# Learning content blocks (```flashcard / ```timeline / ```tabs / ```cloze)
+# and inline marks ({{cN::answer}}, ==highlight==, task lists, <details>)
+# -> static markup. EPUB is not interactive, so each becomes its readable
+# flat equivalent.
+# ---------------------------------------------------------------------------
+
+_CONTENT_BLOCK_FENCE_RE = re.compile(
+    r"^\s*```(?:flashcard|timeline|tabs|cloze)\s*$", re.MULTILINE
+)
+
+
+def _load_json_array(payload: str, lang: str, file_stem: str) -> list | None:
+    try:
+        data = json.loads(payload)
+    except json.JSONDecodeError:
+        data = None
+    if not isinstance(data, list) or not data:
+        sys.stderr.write(
+            f"WARNING: keeping {lang} source block in {file_stem}\n"
+        )
+        return None
+    return data
+
+
+def _flashcards_to_md(cards: list) -> str:
+    out = ["**Flashcards:**", ""]
+    for i, card in enumerate(cards):
+        if not isinstance(card, dict):
+            continue
+        front = str(card.get("front", "")).strip()
+        back = str(card.get("back", "")).strip()
+        out += [f"**{i + 1}.** {front}", ""]
+        if back:
+            out += [back, ""]
+    return "\n".join(out).rstrip()
+
+
+def _timeline_to_md(events: list) -> str:
+    out: list[str] = []
+    for e in events:
+        if not isinstance(e, dict):
+            continue
+        time = str(e.get("time", "")).strip()
+        body = ": ".join(
+            p
+            for p in (
+                str(e.get("title", "")).strip(),
+                str(e.get("description", "")).strip(),
+            )
+            if p
+        )
+        out.append(f"- **{time}** {body}" if time else f"- {body}")
+    return "\n".join(out)
+
+
+def _tabs_to_md(panels: list) -> str:
+    out: list[str] = []
+    for p in panels:
+        if not isinstance(p, dict):
+            continue
+        label = str(p.get("label", "")).strip()
+        content = str(p.get("content", "")).strip()
+        if label:
+            out += [f"**{label}**", ""]
+        if content:
+            out += [content, ""]
+    return "\n".join(out).rstrip()
+
+
+def _content_block_to_md(lang: str, payload: str, file_stem: str) -> str:
+    if lang == "cloze":
+        # Passage text carries {{cN::answer}} markers; the inline-marks
+        # pass converts them, so just unwrap the fence.
+        return payload.strip("\n")
+    data = _load_json_array(payload, lang, file_stem)
+    if data is None:
+        return f"```\n{payload.strip()}\n```"
+    if lang == "flashcard":
+        return _flashcards_to_md(data)
+    if lang == "timeline":
+        return _timeline_to_md(data)
+    return _tabs_to_md(data)
+
+
+def transform_content_blocks(md_text: str, file_stem: str) -> str:
+    """Replace ```flashcard/```timeline/```tabs/```cloze fences with static
+    markdown equivalents (numbered cards, bullet timeline, labeled panels,
+    unwrapped cloze passage)."""
+
+    def _fence_fn(seg: str) -> str:
+        lines = seg.split("\n")
+        m = re.match(r"^\s*```(\w+)\s*$", lines[0])
+        if not m or m.group(1) not in ("flashcard", "timeline", "tabs", "cloze"):
+            return seg
+        body = (
+            lines[1:-1]
+            if re.match(r"^\s*```+\s*$", lines[-1])
+            else lines[1:]
+        )
+        return _content_block_to_md(m.group(1), "\n".join(body), file_stem)
+
+    return _apply_outside_fences(md_text, lambda seg: seg, _fence_fn)
+
+
+_DETAILS_SUMMARY_RE = re.compile(
+    r"<summary[^>]*>(.*?)</summary>", re.IGNORECASE | re.DOTALL
+)
+_DETAILS_TAG_RE = re.compile(
+    r"</?(?:details|summary)\b[^>]*>", re.IGNORECASE
+)
+_CLOZE_MARK_RE = re.compile(
+    r"\{\{\s*(?:\(?\s*c\d+\s*\)?\s*::)?\s*([^}\n]+?)\s*\}\}"
+)
+_HIGHLIGHT_RE = re.compile(r"==([^=\n]+)==")
+_TASK_ITEM_RE = re.compile(r"^(\s*[-*+]\s+)\[([ xX])\]\s+", re.MULTILINE)
+_INLINE_MARKS_RE = re.compile(
+    r"\{\{[^}\n]+\}\}|==[^=\n]+==|^\s*[-*+]\s+\[[ xX]\]\s"
+    r"|</?(?:details|summary)\b",
+    re.IGNORECASE | re.MULTILINE,
+)
+
+
+def transform_inline_marks(md_text: str) -> str:
+    """Static equivalents for inline marks e-readers cannot make
+    interactive: {{cN::answer}} clozes and ==highlights== become bold,
+    task-list markers become ballot glyphs, and <details>/<summary> is
+    unwrapped keeping the summary as a bold lead-in."""
+
+    def _fix(seg: str) -> str:
+        seg = _DETAILS_SUMMARY_RE.sub(
+            lambda m: f"\n\n**{m.group(1).strip()}**\n\n", seg
+        )
+        seg = _DETAILS_TAG_RE.sub("", seg)
+        seg = _CLOZE_MARK_RE.sub(
+            lambda m: (
+                m.group(0)
+                if _inside_code_span(seg, m.start())
+                else f"**{m.group(1).strip()}**"
+            ),
+            seg,
+        )
+        seg = _HIGHLIGHT_RE.sub(
+            lambda m: (
+                m.group(0)
+                if _inside_code_span(seg, m.start())
+                else f"**{m.group(1)}**"
+            ),
+            seg,
+        )
+        return _TASK_ITEM_RE.sub(
+            lambda m: (
+                f"{m.group(1)}{'☑' if m.group(2).lower() == 'x' else '☐'} "
+            ),
+            seg,
+        )
+
+    return _apply_outside_fences(md_text, _fix)
 
 
 # ---------------------------------------------------------------------------
@@ -1228,6 +1423,10 @@ def build_epub(
             )
         if "```quiz" in text:
             text = transform_quiz_blocks(text, src.stem, language)
+        if _CONTENT_BLOCK_FENCE_RE.search(text):
+            text = transform_content_blocks(text, src.stem)
+        if _INLINE_MARKS_RE.search(text):
+            text = transform_inline_marks(text)
         if "$" in text or "```math" in text:
             text, _ = render_math_blocks(
                 text, src.stem, base_dir / "images" / "math"

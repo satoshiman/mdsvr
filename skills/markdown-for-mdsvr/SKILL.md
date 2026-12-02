@@ -34,6 +34,9 @@ Before generating files, extract from the user's request:
    quizzes, read `rules/quiz.md` for the ` ```quiz ` JSON format.
 7. **Math needed?** — if the doc set includes formulas or equations, read
    `rules/math.md` for the `$...$` / `$$...$$` / ` ```math ` LaTeX syntax.
+8. **Study aids needed?** — if the doc set teaches content the reader should
+   memorize or review (flashcards, cloze/fill-in-the-blank, timelines, tabbed
+   variants, `==highlights==`, task lists), read `rules/learning-content-blocks.md`.
 
 If any of these are unclear, ask ONE focused question before proceeding.
 
@@ -263,3 +266,7 @@ After `present_files`, write a short message in chat containing:
 - `rules/math.md` — LaTeX math syntax (`$...$`, `$$...$$`, ` ```math ` blocks),
   delimiter and escaping rules. Read this whenever formulas or equations are
   needed.
+- `rules/learning-content-blocks.md` — Learning blocks added in 2.9.0: ` ```flashcard `,
+  ` ```cloze `, ` ```timeline `, ` ```tabs ` JSON fences, inline `{{cN::answer}}`
+  cloze deletions, `==highlight==`, and task-list checkboxes. Read this whenever
+  the doc set teaches memorizable content.

@@ -10,12 +10,15 @@ import rehypeSlug from "rehype-slug";
 import rehypeAutolinkHeadings from "rehype-autolink-headings";
 import hljs from "highlight.js";
 import type { Settings } from "../settings/index.js";
+import { fencedCodeLines } from "../markdown-fences.js";
 import { builtinComponents } from "./components.js";
 import { extractToc, type TocItem } from "./toc.js";
+import { renderClozeSpan } from "./content-blocks.js";
 import {
   convertGithubCallouts,
   renderCodeBlockWithToolbar,
   wrapTables,
+  wrapStandaloneImages,
 } from "./markdown.js";
 
 interface MdastNode {
@@ -50,6 +53,165 @@ function remarkQuiz() {
         return;
       }
       node.children?.forEach(walk);
+    };
+    walk(tree);
+  };
+}
+
+// Content-block fences map to MDX components carrying the raw payload in a
+// `source` attribute, matching the <Quiz source> transform above.
+const FENCE_COMPONENTS: Record<string, string> = {
+  flashcard: "Flashcard",
+  cloze: "Cloze",
+  tabs: "Tabs",
+  timeline: "Timeline",
+};
+
+function remarkContentBlocks(enabled: ReadonlySet<string>) {
+  return (tree: MdastNode) => {
+    const walk = (node: MdastNode) => {
+      if (node.type === "code" && node.lang && enabled.has(node.lang)) {
+        node.type = "mdxJsxFlowElement";
+        node.name = FENCE_COMPONENTS[node.lang];
+        node.attributes = [
+          { type: "mdxJsxAttribute", name: "source", value: node.value ?? "" },
+        ];
+        node.children = [];
+        delete node.lang;
+        delete node.meta;
+        delete node.value;
+        return;
+      }
+      node.children?.forEach(walk);
+    };
+    walk(tree);
+  };
+}
+
+// Split {{cN::answer}} cloze markers and ==highlight== runs inside text nodes
+// into intrinsic JSX elements, matching the markdown-it inlineMarksPlugin
+// output so .md and .mdx pages produce the same markup.
+const INLINE_MARKS_SPLIT_RE = /(\{\{[^}\n]+\}\}|==[^=\n]+==)/g;
+const CLOZE_MARKER_RE =
+  /^\{\{\s*(?:\(?\s*(c\d+)\s*\)?\s*::)?\s*([^}]+?)\s*\}\}$/;
+
+function jsxText(
+  name: string,
+  attributes: MdastNode["attributes"],
+  value: string,
+): MdastNode {
+  return {
+    type: "mdxJsxTextElement",
+    name,
+    attributes,
+    children: [{ type: "text", value }],
+  };
+}
+
+function clozeNode(id: string | undefined, answer: string): MdastNode {
+  const attr = (name: string, value: unknown) => ({
+    type: "mdxJsxAttribute",
+    name,
+    value,
+  });
+  const attributes: NonNullable<MdastNode["attributes"]> = [
+    attr("type", "button"),
+    attr("className", "cloze"),
+    attr("aria-pressed", "false"),
+    attr("aria-label", `Reveal cloze answer${id ? ` ${id}` : ""}`),
+  ];
+  if (id) attributes.push(attr("data-cloze-id", id));
+  return {
+    type: "mdxJsxTextElement",
+    name: "button",
+    attributes,
+    children: [jsxText("span", [attr("className", "cloze-answer")], answer)],
+  };
+}
+
+// {{cN::answer}} collides with MDX expressions: {…} is parsed as JSX before
+// remark ever sees it, and acorn rejects the cloze shape. protectClozeInline
+// swaps each marker on non-fenced, non-frontmatter lines for an inert text
+// token that survives compilation; restoreClozeInline turns the tokens back
+// into the same span markup the markdown-it pipeline emits. Only the cN-id
+// form is protected — id-less {{x}} would be indistinguishable from JSX
+// object literals like prop={{k: 1}}.
+const CLOZE_TOKEN_RE = /\{\{\s*\(?\s*(c\d+)\s*\)?\s*::\s*([^}\n]+?)\s*\}\}/g;
+const CLOZE_TOKEN_PREFIX = "MDSVRCLOZEx";
+
+function protectClozeInline(content: string): string {
+  const fenced = fencedCodeLines(content);
+  const lines = content.split("\n");
+  // Skip YAML frontmatter — cloze tokens must never leak into page metadata.
+  let frontmatterEnd = -1;
+  if (lines[0]?.trim() === "---") {
+    for (let i = 1; i < lines.length; i++) {
+      if (lines[i].trim() === "---" || lines[i].trim() === "...") {
+        frontmatterEnd = i;
+        break;
+      }
+    }
+  }
+  return lines
+    .map((line, index) => {
+      if (fenced.has(index) || index <= frontmatterEnd) return line;
+      // Split out `inline code` spans — markers inside stay literal.
+      return line
+        .split(/(`[^`]*`)/g)
+        .map((part, i) =>
+          i % 2 === 1
+            ? part
+            : part.replace(CLOZE_TOKEN_RE, (_m, id: string, ans: string) => {
+                const payload = Buffer.from(
+                  JSON.stringify({ id, ans }),
+                ).toString("base64url");
+                return `${CLOZE_TOKEN_PREFIX}${payload}`;
+              }),
+        )
+        .join("");
+    })
+    .join("\n");
+}
+
+function restoreClozeInline(html: string): string {
+  const tokenRe = new RegExp(`${CLOZE_TOKEN_PREFIX}([A-Za-z0-9_-]+)`, "g");
+  return html.replace(tokenRe, (raw, b64: string) => {
+    try {
+      const { id, ans } = JSON.parse(
+        Buffer.from(b64, "base64url").toString(),
+      ) as { id: string; ans: string };
+      return renderClozeSpan(id, ans);
+    } catch {
+      return raw;
+    }
+  });
+}
+
+function remarkInlineMarks() {
+  return (tree: MdastNode) => {
+    const walk = (node: MdastNode) => {
+      if (!node.children) return;
+      const out: MdastNode[] = [];
+      for (const child of node.children) {
+        if (child.type !== "text" || !child.value) {
+          walk(child);
+          out.push(child);
+          continue;
+        }
+        const parts = child.value.split(INLINE_MARKS_SPLIT_RE);
+        for (const part of parts) {
+          if (!part) continue;
+          const cloze = part.startsWith("{{") && CLOZE_MARKER_RE.exec(part);
+          if (cloze) {
+            out.push(clozeNode(cloze[1], cloze[2]));
+          } else if (part.startsWith("==") && part.length > 4) {
+            out.push(jsxText("mark", [], part.slice(2, -2)));
+          } else {
+            out.push({ type: "text", value: part });
+          }
+        }
+      }
+      node.children = out;
     };
     walk(tree);
   };
@@ -134,7 +296,18 @@ export async function renderMdx(
     remarkPlugins.push(remarkQuiz);
   }
 
-  const compiled = await compile(content, {
+  // Same per-component gating for the content-block fences.
+  const enabledBlockFences = new Set(
+    Object.entries(FENCE_COMPONENTS)
+      .filter(([, component]) => settings.mdx.components[component] !== false)
+      .map(([lang]) => lang),
+  );
+  if (enabledBlockFences.size > 0) {
+    remarkPlugins.push([remarkContentBlocks, enabledBlockFences]);
+  }
+  remarkPlugins.push(remarkInlineMarks);
+
+  const compiled = await compile(protectClozeInline(content), {
     outputFormat: "function-body",
     remarkPlugins,
     rehypePlugins: [rehypeSlug, rehypeAutolinkHeadings, rehypeKatex],
@@ -170,6 +343,8 @@ export async function renderMdx(
   html = convertGithubCallouts(html);
   html = highlightCodeBlocks(html);
   html = wrapTables(html);
+  html = wrapStandaloneImages(html);
+  html = restoreClozeInline(html);
 
   const toc = extractToc(html);
 

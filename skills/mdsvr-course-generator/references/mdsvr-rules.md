@@ -14,8 +14,9 @@ is more detailed (especially `rules/mermaid.md` for the full Mermaid reference).
 6. Mermaid
 7. Math (LaTeX)
 8. Quiz blocks
-9. Course folder layout
-10. Final checklist
+9. Learning content blocks (flashcard, cloze, highlight, timeline, tabs)
+10. Course folder layout
+11. Final checklist
 
 ## 1. File naming
 
@@ -135,7 +136,85 @@ client-graded, in `.md` and `.mdx` alike. Follow the template in
 - `explanation` is optional but strongly recommended — it teaches.
 - Strict JSON only: double quotes, no comments, no trailing commas.
 
-## 9. Course folder layout
+## 9. Learning content blocks
+
+Since 2.9.0, mdsvr renders study-oriented fences and inline marks. All work in
+`.md` and `.mdx` with the same syntax; `--validate-md` schema-checks every JSON
+fence. These are a natural fit for courses — use them where they serve memory,
+not as decoration.
+
+### ```flashcard — flip-card deck
+
+JSON array of `{front, back}` cards. Renders one centered card; click or
+Enter/Space 3D-flips it, neighbouring cards peek at both edges as prev/next
+controls, touch devices swipe through the deck.
+
+````markdown
+```flashcard
+[
+  {"front": "What is a closure?", "back": "A function that captures variables from its defining scope."},
+  {"front": "What is hoisting?", "back": "Declarations are moved to the top of their scope before execution."}
+]
+```
+````
+
+Good for: term/definition drilling, end-of-lesson review decks. `front`/`back`
+accept inline markdown. Non-empty array required; 2+ cards to show navigation.
+
+### {{cN::answer}} — inline cloze deletion
+
+Hides an answer behind an accent-bordered ghost box that reveals on click or
+Enter/Space (Anki-style). `cN` is the card id (`c1`, `c2`, ...).
+
+```markdown
+The capital of France is {{c1::Paris}} and Japan's is {{c2::Tokyo}}.
+```
+
+In `.mdx` the `cN` id is required — bare `{{answer}}` collides with MDX
+expressions. Keep generated courses in `.md` anyway.
+
+### ```cloze — cloze passage block
+
+Wraps a markdown passage containing `{{cN::answer}}` markers in a bordered
+block with a Reveal all / Hide all toggle.
+
+````markdown
+```cloze
+HTTP caching uses the {{c1::ETag}} validator; the client revalidates with
+{{c2::If-None-Match}}.
+```
+````
+
+### ==text== — highlight
+
+Renders as a `<mark>` highlight, inline anywhere including JSON block fields.
+Use sparingly — for the one thing the learner must not miss.
+
+### ```timeline — vertical timeline
+
+JSON array of `{time, title, description}` (`description` optional, inline
+markdown allowed). For chronologies: history of a technology, release
+timelines, phased rollouts.
+
+### ```tabs — tabbed panels
+
+JSON array of `{label, content}`; `content` is full markdown (lists, code
+fences, callouts all work inside). For variants of the same instructions —
+npm/npx, macOS/Linux, beginner/advanced.
+
+### Authoring rules
+
+1. JSON fences are strict JSON — double-quoted keys, no comments, no trailing
+   commas; multi-line strings inside `content`/`back`/`description` use `\n`.
+2. Inline markdown works in every text field; raw HTML is stripped.
+3. Match the block to the learning goal — flashcard for front/back drilling,
+   cloze for fill-in-the-blank reading, timeline for chronology, tabs for
+   variants. Do not use tabs as a generic section container.
+4. Answers live in the page source — self-study aids, not secure assessment.
+5. Fenced-block JSON is stripped from the search index, so card answers are
+   not searchable; put key terms in body text too if they should be findable.
+
+## 10. Course folder layout
 
 ```
 <course-slug>/
@@ -154,7 +233,7 @@ client-graded, in `.md` and `.mdx` alike. Follow the template in
 
 Adapt freely. Rules from sections 1 to 5 always apply.
 
-## 10. Final checklist
+## 11. Final checklist
 
 - [ ] Root `README.md` exists; every folder has a `README.md` listing its pages
 - [ ] No dots in file names; kebab-case; numeric prefixes
@@ -164,4 +243,5 @@ Adapt freely. Rules from sections 1 to 5 always apply.
 - [ ] Mermaid: IDs safe, labels quoted, directions declared, no styling
 - [ ] Math uses `$...$` / `$$...$$` / ` ```math ` correctly; stray `$` escaped
 - [ ] Quizzes use ` ```quiz ` JSON blocks; answer indices in range, valid types
+- [ ] Learning blocks use strict JSON; `{{cN::}}` markers carry a `cN` id
 - [ ] Code blocks have a language tag; lab steps are numbered

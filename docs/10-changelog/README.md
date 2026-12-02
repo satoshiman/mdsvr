@@ -7,6 +7,27 @@ description: Release notes and version history for mdsvr
 
 All notable changes to mdsvr are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [semantic versioning](https://semver.org).
 
+## [2.9.0] - 2026-12-02
+
+### Added
+
+- **Learning content blocks.** New fenced blocks for study-oriented docs, available in `.md` and `.mdx` pages: ` ```flashcard ` renders a `[{front, back}]` JSON array as a single centered flip card — click or Enter/Space 3D-flips it, neighbouring cards peek at both edges as prev/next controls, and touch devices swipe through the deck with elastic drag and directional enter/exit animation; ` ```timeline ` renders `[{time, title, description}]` as a vertical timeline; ` ```tabs ` renders `[{label, content}]` as switchable panels whose content is full markdown; and ` ```cloze ` renders text carrying `{{cN::answer}}` deletion markers inside a bordered block with a Reveal all / Hide all toggle. Blocks with malformed JSON render an inline `.content-block-error` callout instead of breaking the page, matching the broken-quiz contract.
+- **Inline cloze deletions and highlights.** `{{cN::answer}}` hides an answer behind an accent-bordered ghost box that reveals on click or Enter/Space, and `==text==` renders as a `<mark>` highlight. Both work in body text, headings, tables and inside JSON block fields on `.md` and `.mdx` pages. In `.mdx` the `cN` card id is required in body text — bare `{{answer}}` collides with MDX expressions.
+- **`invalid-content-block` validator errors.** `--validate-md` schema-checks ` ```flashcard `, ` ```tabs ` and ` ```timeline ` fences the same way it checks ` ```quiz `, reporting malformed JSON and schema violations with the fence's line number, and flags a ` ```cloze ` fence that contains no `{{cN::answer}}` markers.
+- **New MDX components for content blocks.** `<Flashcard>`, `<Cloze>` and `<Timeline>` take the block payload via a `source` prop, and `<Tabs source>` renders the JSON tabs form. Each can be disabled via `mdx.components` in settings; a disabled component's fence falls back to a plain code block.
+- **Native `<details>`/`<summary>` render as styled accordions.** Collapsible sections written as raw HTML in `.md` and `.mdx` pages now get the accordion look: bordered card, secondary-background header and a rotating arrow, instead of the browser-default disclosure triangle, so `.md` pages no longer need MDX for collapsible content (#60).
+- **Agent Skills docs section and skill updates.** New `05-agent-skills` section documents the skills shipped under `skills/`: what each generates and how to install or update them. `markdown-for-mdsvr` and `mdsvr-course-generator` now emit the learning content blocks where they aid memorization, and `mdsvr-to-epub` converts them plus task lists, `<details>` sections and `<Accordion>` titles to static EPUB markup.
+
+### Changed
+
+- **Tab control restyled as a segmented pill track.** `.tabs` / `<Tabs>` buttons sit inside a rounded track and the active tab is a raised pill; Arrow Left/Right, Home and End move between tabs per `role=tablist`. Panel content margins are normalized so the first/last block does not add uneven padding.
+- **Plain blockquotes render as a neutral note.** Blockquotes without a `[!TYPE]` marker now render as a padded box on the secondary background with a left accent bar, matching callout layout without a title or colored scheme (#61).
+- **Standalone images render as centered figures.** A paragraph containing only an image (optionally inside a link) becomes a centered `<figure>`; the image `title` renders as a muted `<figcaption>` below it. Inline images inside links, tables and text runs are unaffected (#62).
+
+### Fixed
+
+- **Task list items render as checkboxes.** `- [x]` / `- [ ]` items in `.md` pages render as disabled GFM checkboxes instead of literal `[x]` text, matching the `.mdx` output already produced by remark-gfm (#59).
+
 ## [2.8.3] - 2026-11-30
 
 ### Fixed
