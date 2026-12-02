@@ -33,10 +33,10 @@
     <meta name="twitter:description" content="API and CLI reference documentation for mdsvr">
     <meta name="twitter:image" content="https://mdsvr.js.org/docs/public/assets/og/04-reference/index.jpg">
     <meta name="twitter:image:alt" content="Reference">
-    <meta property="article:published_time" content="2026-11-30">
-    <meta property="article:modified_time" content="2026-11-30">
+    <meta property="article:published_time" content="2026-12-02">
+    <meta property="article:modified_time" content="2026-12-02">
     <link rel="sitemap" type="application/xml" href="/docs/sitemap.xml">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"Reference","description":"API and CLI reference documentation for mdsvr","url":"https://mdsvr.js.org/docs/04-reference/","image":"https://mdsvr.js.org/docs/public/assets/og/04-reference/index.jpg","datePublished":"2026-11-30","dateModified":"2026-11-30"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://mdsvr.js.org/docs/"},{"@type":"ListItem","position":2,"name":"Reference","item":"https://mdsvr.js.org/docs/04-reference/"}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"Reference","description":"API and CLI reference documentation for mdsvr","url":"https://mdsvr.js.org/docs/04-reference/","image":"https://mdsvr.js.org/docs/public/assets/og/04-reference/index.jpg","datePublished":"2026-12-02","dateModified":"2026-12-02"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://mdsvr.js.org/docs/"},{"@type":"ListItem","position":2,"name":"Reference","item":"https://mdsvr.js.org/docs/04-reference/"}]}]}</script>
   
   
   
@@ -72,6 +72,11 @@
 }
 
 * { box-sizing: border-box; }
+
+/* display:flex/grid etc. on a face/panel would beat the UA [hidden] rule. */
+[hidden] {
+  display: none !important;
+}
 
 body {
   margin: 0;
@@ -647,6 +652,15 @@ body {
 .markdown-body p { margin-top: 0; margin-bottom: 16px; }
 .markdown-body a { color: var(--accent); text-decoration: none; }
 .markdown-body a:hover { text-decoration: underline; }
+.markdown-body .task-list-item {
+  list-style-type: none;
+}
+.markdown-body .task-list-item input[type="checkbox"] {
+  margin: 0 6px 0 -18px;
+  vertical-align: middle;
+  accent-color: var(--accent);
+  cursor: default;
+}
 .markdown-body ul, .markdown-body ol {
   margin-top: 0;
   margin-bottom: 16px;
@@ -679,7 +693,8 @@ body {
 .quiz-model-answer,
 .quiz-option.correct,
 .quiz-option.incorrect,
-.quiz-error {
+.quiz-error,
+.content-block-error {
   --code-inline-bg: rgba(175, 184, 193, 0.4);
 }
 [data-theme="dark"] .callout,
@@ -687,7 +702,8 @@ body {
 [data-theme="dark"] .quiz-model-answer,
 [data-theme="dark"] .quiz-option.correct,
 [data-theme="dark"] .quiz-option.incorrect,
-[data-theme="dark"] .quiz-error {
+[data-theme="dark"] .quiz-error,
+[data-theme="dark"] .content-block-error {
   --code-inline-bg: rgba(110, 118, 129, 0.4);
 }
 
@@ -789,9 +805,17 @@ body {
 }
 .markdown-body blockquote {
   margin: 0 0 16px;
-  padding: 0 1em;
+  padding: 12px 16px;
   color: var(--text-muted);
-  border-left: 0.25em solid var(--border);
+  background: var(--bg-secondary);
+  border-left: 4px solid var(--border);
+  border-radius: 6px;
+}
+.markdown-body blockquote > :first-child {
+  margin-top: 0;
+}
+.markdown-body blockquote > :last-child {
+  margin-bottom: 0;
 }
 .markdown-body .table-wrapper {
   position: relative;
@@ -893,6 +917,21 @@ body {
 .dir-listing .size { color: var(--text-muted); text-align: right; width: 100px; }
 .dir-listing .empty { color: var(--text-muted); font-style: italic; }
 .markdown-body img { max-width: 100%; height: auto; }
+/* Standalone images render as centered figures; an img title becomes a
+   caption. Images inside links, tables, badges etc. stay inline. */
+.markdown-body .md-figure {
+  margin: 0 auto 24px;
+  text-align: center;
+}
+.markdown-body .md-figure img {
+  display: block;
+  margin: 0 auto;
+}
+.markdown-body .md-figure figcaption {
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
 .markdown-body hr {
   height: 0.25em;
   padding: 0;
@@ -1259,13 +1298,15 @@ a.card:hover .card-title {
 [data-theme="dark"] .badge-purple { background: #a371f7; }
 [data-theme="dark"] .badge-gray { background: #8c959f; }
 
-/* Accordion */
-.accordion {
+/* Accordion (<Accordion> component and native <details> in .markdown-body) */
+.accordion,
+.markdown-body details {
   border: 1px solid var(--border);
   border-radius: 6px;
   margin-bottom: 16px;
 }
-.accordion-summary {
+.accordion-summary,
+.markdown-body details > summary {
   padding: 12px 16px;
   cursor: pointer;
   font-weight: 600;
@@ -1277,54 +1318,88 @@ a.card:hover .card-title {
   align-items: center;
   gap: 8px;
 }
-.accordion-summary::-webkit-details-marker {
+.accordion-summary::-webkit-details-marker,
+.markdown-body details > summary::-webkit-details-marker {
   display: none;
 }
-.accordion[open] .accordion-summary {
-  border-radius: 6px 6px 0 0;
-}
-.accordion-content {
-  padding: 12px 16px;
-  border-top: 1px solid var(--border);
-}
-.accordion-icon {
-  display: inline-block;
+.accordion-summary::after,
+.markdown-body details > summary::after {
+  content: "▼";
+  flex-shrink: 0;
   transition: transform 0.2s;
 }
-.accordion[open] .accordion-icon {
+.accordion[open],
+.markdown-body details[open] {
+  padding: 0 16px 12px;
+}
+.accordion[open] .accordion-summary,
+.markdown-body details[open] > summary {
+  margin: 0 -16px 12px;
+  border-radius: 6px 6px 0 0;
+  border-bottom: 1px solid var(--border);
+}
+.accordion[open] .accordion-summary::after,
+.markdown-body details[open] > summary::after {
   transform: rotate(180deg);
 }
 
 /* Tabs */
 .tabs-container {
-  border: 1px solid var(--border);
-  border-radius: 6px;
   margin-bottom: 16px;
-  overflow: hidden;
 }
 .tabs {
-  display: flex;
-  border-bottom: 1px solid var(--border);
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  max-width: 100%;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
   background: var(--bg-secondary);
 }
 .tab {
-  padding: 8px 16px;
-  cursor: pointer;
+  padding: 5px 14px;
   border: none;
+  border-radius: 6px;
   background: transparent;
-  font-size: 14px;
-  border-bottom: 2px solid transparent;
-  margin-bottom: -1px;
   color: var(--text-muted);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 0.15s, background-color 0.15s, box-shadow 0.15s;
+}
+.tab:hover:not(.active) {
+  color: var(--text);
+}
+.tab:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
 }
 .tab.active {
-  border-bottom-color: var(--accent);
-  color: var(--accent);
-  font-weight: 600;
   background: var(--bg);
+  color: var(--text);
+  font-weight: 600;
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.1),
+    0 0 0 1px var(--border);
+}
+[data-theme="dark"] .tab.active {
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.45),
+    0 0 0 1px var(--border);
 }
 .tab-content {
+  margin-top: 10px;
   padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+}
+.tab-content > :first-child {
+  margin-top: 0;
+}
+.tab-content > :last-child {
+  margin-bottom: 0;
 }
 
 /* Quiz */
@@ -1443,7 +1518,8 @@ a.card:hover .card-title {
   gap: 8px;
   margin-top: 12px;
 }
-.quiz button {
+.quiz button,
+.cloze-reveal-all {
   padding: 6px 14px;
   border: 1px solid var(--border);
   border-radius: 6px;
@@ -1453,11 +1529,13 @@ a.card:hover .card-title {
   cursor: pointer;
   transition: border-color 0.15s, color 0.15s;
 }
-.quiz button:hover:not(:disabled) {
+.quiz button:hover:not(:disabled),
+.cloze-reveal-all:hover:not(:disabled) {
   border-color: var(--accent);
   color: var(--accent);
 }
-.quiz button:disabled {
+.quiz button:disabled,
+.cloze-reveal-all:disabled {
   opacity: 0.6;
   cursor: default;
 }
@@ -1499,6 +1577,297 @@ a.card:hover .card-title {
 .quiz-error strong {
   display: block;
   margin-bottom: 4px;
+}
+
+/* Content blocks: flashcard, cloze, highlight, timeline */
+.content-block-error {
+  border: 1px solid var(--border);
+  border-left: 4px solid #cf222e;
+  border-radius: 6px;
+  background: #ffebe9;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+[data-theme="dark"] .content-block-error {
+  border-color: #f85149;
+  background: #3c0e0e;
+}
+.content-block-error strong {
+  display: block;
+  margin-bottom: 4px;
+}
+.flashcard-deck {
+  margin-bottom: 16px;
+  padding: 8px 0;
+}
+.flashcard-stage {
+  position: relative;
+  max-width: 32rem;
+  margin: 0 auto;
+  aspect-ratio: 1.586 / 1;
+  perspective: 1200px;
+}
+.flashcard {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  transition: transform 0.2s ease-out;
+}
+.flashcard-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  cursor: pointer;
+  outline: none;
+  touch-action: pan-y;
+}
+.flashcard-inner:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.flashcard.flipped .flashcard-inner {
+  transform: rotateY(180deg);
+}
+@keyframes flashcard-enter-next {
+  from { opacity: 0; transform: translateX(28px) scale(0.96); }
+  to { opacity: 1; transform: translateX(0) scale(1); }
+}
+@keyframes flashcard-enter-prev {
+  from { opacity: 0; transform: translateX(-28px) scale(0.96); }
+  to { opacity: 1; transform: translateX(0) scale(1); }
+}
+@keyframes flashcard-exit-next {
+  to { opacity: 0; transform: translateX(-60px) scale(0.94); }
+}
+@keyframes flashcard-exit-prev {
+  to { opacity: 0; transform: translateX(60px) scale(0.94); }
+}
+.flashcard-enter-next {
+  animation: flashcard-enter-next 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.flashcard-enter-prev {
+  animation: flashcard-enter-prev 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.flashcard-exit-next {
+  animation: flashcard-exit-next 0.22s ease-in forwards;
+}
+.flashcard-exit-prev {
+  animation: flashcard-exit-prev 0.22s ease-in forwards;
+}
+.flashcard-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+  text-align: center;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+[data-theme="dark"] .flashcard-face {
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+}
+.flashcard-front {
+  background:
+    radial-gradient(
+      120% 90% at 12% 8%,
+      color-mix(in srgb, var(--accent) 16%, transparent) 0%,
+      transparent 60%
+    ),
+    radial-gradient(
+      110% 85% at 88% 95%,
+      color-mix(in srgb, var(--accent) 10%, transparent) 0%,
+      transparent 55%
+    ),
+    var(--bg);
+}
+.flashcard-back {
+  transform: rotateY(180deg);
+}
+.flashcard-front .flashcard-text {
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--accent);
+}
+.flashcard-back .flashcard-text {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.5;
+  opacity: 0.85;
+}
+.flashcard-caption {
+  position: absolute;
+  bottom: 10px;
+  font-size: 11px;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+.flashcard-count {
+  left: 14px;
+}
+.flashcard-hint {
+  right: 14px;
+}
+/* Touch hints below the card: prev / reveal / swipe-next. On coarse
+   pointers the in-card captions collide with the swipe affordance, so the
+   counter and reveal hint live under the card instead. */
+.flashcard-touch-hints {
+  display: none;
+}
+@media (pointer: coarse) {
+  .flashcard-caption {
+    display: none;
+  }
+  .flashcard-touch-hints {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    max-width: 32rem;
+    margin: 12px auto 0;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .flashcard-touch-count {
+    font-variant-numeric: tabular-nums;
+  }
+  .flashcard-touch-swipe {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+  }
+  .flashcard-touch-swipe svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+/* The slivers of neighbouring cards peeking out on either side double as
+   the prev/next controls. */
+.flashcard-peek {
+  position: absolute;
+  top: 8%;
+  bottom: 8%;
+  left: 0;
+  right: 0;
+  z-index: 0;
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--accent) 7%, var(--bg));
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.08);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: transform 0.2s, color 0.15s;
+}
+.flashcard-peek:hover {
+  color: var(--text);
+}
+.flashcard-peek-prev {
+  transform: translateX(-48px) scale(0.9);
+  justify-content: flex-start;
+  padding-left: 8px;
+}
+.flashcard-peek-prev:hover {
+  transform: translateX(-76px) scale(0.9);
+}
+.flashcard-peek-next {
+  transform: translateX(48px) scale(0.9);
+  justify-content: flex-end;
+  padding-right: 8px;
+}
+.flashcard-peek-next:hover {
+  transform: translateX(76px) scale(0.9);
+}
+.cloze {
+  font: inherit;
+  color: var(--text);
+  display: inline-block;
+  max-width: 100%;
+  margin: 0 4px;
+  padding: 0 6px;
+  border: none;
+  border-bottom: 2px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  line-height: 1.5;
+  vertical-align: baseline;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+.cloze:hover:not(.revealed) {
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+}
+.cloze:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.cloze:not(.revealed) .cloze-answer {
+  color: transparent;
+  user-select: none;
+}
+.cloze-block {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+.cloze-reveal-all {
+  margin-top: 12px;
+}
+mark {
+  padding: 0.375rem 0.125rem;
+  border-radius: 0;
+  background: #d9f99d;
+  color: #1a2e05;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+[data-theme="dark"] mark {
+  background: rgba(163, 230, 53, 0.2);
+  color: #d9f99d;
+}
+.timeline {
+  margin-bottom: 16px;
+}
+.timeline-item {
+  position: relative;
+  padding: 0 0 16px 24px;
+  border-left: 2px solid var(--border);
+}
+.timeline-item:last-child {
+  padding-bottom: 0;
+}
+.timeline-marker {
+  position: absolute;
+  left: -7px;
+  top: 5px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid var(--bg);
+}
+.timeline-time {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent);
+  margin-bottom: 2px;
+}
+.timeline-title {
+  font-weight: 600;
+}
+.timeline-description {
+  color: var(--text-muted);
+  font-size: 14px;
+  margin-top: 2px;
 }
 
 /* Mermaid wrapper */
@@ -1719,8 +2088,13 @@ a.card:hover .card-title {
 @media (prefers-reduced-motion: reduce) {
   .nav-children, .nav-toggle svg, .nav-link, .nav-item-header,
   .site-logo-name, .sidebar, .sidebar-overlay, .content,
-  .search-trigger, .theme-toggle, .view-toggle, .sidebar-toggle {
+  .search-trigger, .theme-toggle, .view-toggle, .sidebar-toggle,
+  .flashcard, .flashcard-inner, .flashcard-peek {
     transition: none;
+  }
+  .flashcard-enter-next, .flashcard-enter-prev,
+  .flashcard-exit-next, .flashcard-exit-prev {
+    animation: none;
   }
 }
 
@@ -2059,6 +2433,9 @@ code.hljs {
   </li>
   <li class="nav-item active folder" data-type="dir">
     <a href="/docs/04-reference/" class="nav-link active">Reference</a>
+  </li>
+  <li class="nav-item folder" data-type="dir">
+    <a href="/docs/05-agent-skills/" class="nav-link">Agent Skills</a>
   </li>
   <li class="nav-item folder" data-type="dir">
     <a href="/docs/10-changelog/" class="nav-link">Changelog</a>
@@ -2594,7 +2971,7 @@ npx mdsvr ./docs --validate-md --autofix
       </article>
       <nav class="prev-next-nav">
         <a href="/docs/03-features/theming/" class="prev-next-card prev-card"><span class="prev-next-label">← Prev</span><span class="prev-next-title">Theming</span></a>
-        <a href="/docs/10-changelog/" class="prev-next-card next-card"><span class="prev-next-label">Next →</span><span class="prev-next-title">Changelog</span></a>
+        <a href="/docs/05-agent-skills/" class="prev-next-card next-card"><span class="prev-next-label">Next →</span><span class="prev-next-title">Agent Skills</span></a>
       </nav>
       <footer class="footer">
     <div class="footer-content">
@@ -3640,12 +4017,188 @@ function initQuizzes() {
   });
 }
 
+// Flashcard decks: click the card (or press Enter/Space) to flip front/back
+// with a 3D rotate; the slivers of neighbouring cards on either side are the
+// prev/next controls. Delegated so no per-deck wiring is needed.
+function initFlashcards() {
+  function cardIndex(deck) {
+    var cards = deck.querySelectorAll('.flashcard');
+    for (var i = 0; i < cards.length; i++) {
+      if (!cards[i].hidden && !cards[i].classList.contains('flashcard-exiting')) return i;
+    }
+    return -1;
+  }
+  function updatePeeks(deck) {
+    var cards = deck.querySelectorAll('.flashcard');
+    var idx = cardIndex(deck);
+    var prev = deck.querySelector('.flashcard-peek-prev');
+    var next = deck.querySelector('.flashcard-peek-next');
+    if (prev) prev.hidden = idx <= 0;
+    if (next) next.hidden = idx === -1 || idx >= cards.length - 1;
+    var count = deck.querySelector('.flashcard-touch-count');
+    if (count && idx >= 0) count.textContent = idx + 1 + ' / ' + cards.length;
+  }
+  // Timestamp of the last real swipe; a release click inside 350ms is the
+  // same gesture, not a flip.
+  var suppressClickUntil = 0;
+  function flipCard(card) {
+    if (card) card.classList.toggle('flipped');
+  }
+  function showCard(deck, delta) {
+    var cards = deck.querySelectorAll('.flashcard');
+    var idx = cardIndex(deck);
+    if (idx === -1) return;
+    var next = Math.min(cards.length - 1, Math.max(0, idx + delta));
+    if (next === idx) return;
+    var old = cards[idx];
+    var dir = delta > 0 ? 'next' : 'prev';
+    // The outgoing card slides away in the swipe direction; the incoming
+    // card slides in from the same side, matching the drag motion.
+    old.classList.add('flashcard-exiting', 'flashcard-exit-' + dir);
+    setTimeout(function() {
+      old.hidden = true;
+      old.classList.remove('flashcard-exiting', 'flashcard-exit-next', 'flashcard-exit-prev');
+      old.style.transform = '';
+      old.style.transition = '';
+    }, 250);
+    var card = cards[next];
+    card.hidden = false;
+    card.classList.remove('flipped', 'flashcard-enter-next', 'flashcard-enter-prev');
+    card.style.transform = '';
+    card.style.transition = '';
+    void card.offsetWidth;
+    card.classList.add('flashcard-enter-' + dir);
+    updatePeeks(deck);
+  }
+  document.addEventListener('click', function(e) {
+    var target = e.target && e.target.closest ? e.target : null;
+    if (!target) return;
+    var peek = target.closest('.flashcard-peek');
+    if (peek) {
+      var deck = peek.closest('.flashcard-deck');
+      if (!deck) return;
+      showCard(deck, peek.classList.contains('flashcard-peek-prev') ? -1 : 1);
+      return;
+    }
+    var inner = target.closest('.flashcard-inner');
+    if (inner && Date.now() >= suppressClickUntil) {
+      flipCard(inner.closest('.flashcard'));
+    }
+  });
+  document.addEventListener('keydown', function(e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    var inner = e.target && e.target.closest ? e.target.closest('.flashcard-inner') : null;
+    if (!inner) return;
+    e.preventDefault();
+    flipCard(inner.closest('.flashcard'));
+  });
+  // Touch swipe flips through the deck with an elastic drag; vertical pans
+  // are left to the browser (touch-action: pan-y on .flashcard).
+  document.addEventListener('touchstart', function(e) {
+    var inner = e.target && e.target.closest ? e.target.closest('.flashcard-inner') : null;
+    if (!inner) return;
+    var t = e.touches[0];
+    inner._swipe = { x: t.clientX, y: t.clientY, dx: 0, vx: 0, lastX: t.clientX, lastT: Date.now() };
+  }, { passive: true });
+  document.addEventListener('touchmove', function(e) {
+    var inner = e.target && e.target.closest ? e.target.closest('.flashcard-inner') : null;
+    var s = inner && inner._swipe;
+    if (!s) return;
+    var t = e.touches[0];
+    var dx = t.clientX - s.x;
+    var dy = t.clientY - s.y;
+    if (Math.abs(dy) > Math.abs(dx)) { s.dx = 0; return; }
+    s.dx = dx;
+    var now = Date.now();
+    var dt = now - s.lastT;
+    if (dt > 0) s.vx = (t.clientX - s.lastX) / dt * 1000;
+    s.lastX = t.clientX;
+    s.lastT = now;
+    var card = inner.closest('.flashcard');
+    if (card) {
+      card.style.transition = 'none';
+      card.style.transform = 'translateX(' + dx * 0.18 + 'px)';
+    }
+  }, { passive: true });
+  document.addEventListener('touchend', function(e) {
+    var inner = e.target && e.target.closest ? e.target.closest('.flashcard-inner') : null;
+    var s = inner && inner._swipe;
+    if (!s) return;
+    delete inner._swipe;
+    var card = inner.closest('.flashcard');
+    if (card) {
+      card.style.transition = '';
+      card.style.transform = '';
+    }
+    var dx = s.dx;
+    var swipe = dx < -60 || s.vx < -400 ? 1 : dx > 60 || s.vx > 400 ? -1 : 0;
+    if (Math.abs(dx) > 8 || swipe !== 0) suppressClickUntil = Date.now() + 350;
+    if (swipe !== 0) showCard(inner.closest('.flashcard-deck'), swipe);
+  }, { passive: true });
+  document.addEventListener('touchcancel', function(e) {
+    var inner = e.target && e.target.closest ? e.target.closest('.flashcard-inner') : null;
+    if (inner && inner._swipe) {
+      delete inner._swipe;
+      var card = inner.closest('.flashcard');
+      if (card) {
+        card.style.transition = '';
+        card.style.transform = '';
+      }
+    }
+  }, { passive: true });
+}
+
+// Cloze deletions: click a {{cN::answer}} button to reveal the answer;
+// .cloze-reveal-all opens every marker in its cloze block. Buttons fire
+// click on Enter/Space natively, so no key handling is needed.
+function initClozes() {
+  function reveal(cloze, show) {
+    cloze.classList.toggle('revealed', show);
+    cloze.setAttribute('aria-pressed', String(show));
+    var id = cloze.getAttribute('data-cloze-id');
+    cloze.setAttribute(
+      'aria-label',
+      (show ? 'Hide cloze answer' : 'Reveal cloze answer') + (id ? ' ' + id : ''),
+    );
+  }
+  function syncRevealAll(block) {
+    var btn = block && block.querySelector('.cloze-reveal-all');
+    if (!btn) return;
+    var clozes = block.querySelectorAll('.cloze');
+    var allShown = clozes.length > 0 &&
+      Array.prototype.every.call(clozes, function(c) {
+        return c.classList.contains('revealed');
+      });
+    btn.textContent = allShown ? 'Hide all' : 'Reveal all';
+    btn.setAttribute('aria-pressed', String(allShown));
+  }
+  document.addEventListener('click', function(e) {
+    var target = e.target && e.target.closest ? e.target : null;
+    if (!target) return;
+    var revealAll = target.closest('.cloze-reveal-all');
+    if (revealAll) {
+      var block = revealAll.closest('.cloze-block');
+      if (block) {
+        var show = revealAll.getAttribute('aria-pressed') !== 'true';
+        block.querySelectorAll('.cloze').forEach(function(c) {
+          reveal(c, show);
+        });
+        syncRevealAll(block);
+      }
+      return;
+    }
+    var cloze = target.closest('.cloze');
+    if (cloze) {
+      reveal(cloze, !cloze.classList.contains('revealed'));
+      syncRevealAll(cloze.closest('.cloze-block'));
+    }
+  });
+}
+
 // MDX <Tabs>: panels are pre-rendered with data-tab-panel; one delegated
 // handler switches tabs without React hydration.
 function initTabs() {
-  document.addEventListener('click', function(e) {
-    var tab = e.target && e.target.closest ? e.target.closest('.tabs .tab[data-tab-index]') : null;
-    if (!tab) return;
+  function activate(tab) {
     var container = tab.closest('.tabs-container');
     if (!container) return;
     var index = tab.getAttribute('data-tab-index');
@@ -3657,6 +4210,28 @@ function initTabs() {
     container.querySelectorAll('[data-tab-panel]').forEach(function(panel) {
       panel.hidden = panel.getAttribute('data-tab-panel') !== index;
     });
+  }
+  document.addEventListener('click', function(e) {
+    var tab = e.target && e.target.closest ? e.target.closest('.tabs .tab[data-tab-index]') : null;
+    if (tab) activate(tab);
+  });
+  document.addEventListener('keydown', function(e) {
+    var tab = e.target && e.target.closest ? e.target.closest('.tabs .tab[data-tab-index]') : null;
+    if (!tab) return;
+    var keys = { ArrowLeft: -1, ArrowRight: 1, Home: 'first', End: 'last' };
+    var dir = keys[e.key];
+    if (dir === undefined) return;
+    e.preventDefault();
+    var tabs = Array.prototype.slice.call(
+      tab.closest('.tabs').querySelectorAll('.tab[data-tab-index]'),
+    );
+    var idx = tabs.indexOf(tab);
+    var next =
+      dir === 'first' ? 0 :
+      dir === 'last' ? tabs.length - 1 :
+      (idx + dir + tabs.length) % tabs.length;
+    tabs[next].focus();
+    activate(tabs[next]);
   });
 }
 
@@ -3672,6 +4247,8 @@ if (document.readyState === 'loading') {
     initTableToolbars();
     initQuizzes();
     initTabs();
+    initFlashcards();
+    initClozes();
   });
 } else {
   initSidebarState();
@@ -3683,6 +4260,8 @@ if (document.readyState === 'loading') {
   initTableToolbars();
   initQuizzes();
   initTabs();
+  initFlashcards();
+  initClozes();
 }
   </script>
 </body>

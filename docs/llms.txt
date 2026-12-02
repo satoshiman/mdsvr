@@ -31,6 +31,10 @@
 
 - [Reference](https://mdsvr.js.org/docs/04-reference/): API and CLI reference documentation for mdsvr
 
+## 05 agent skills
+
+- [Agent Skills](https://mdsvr.js.org/docs/05-agent-skills/): Installable agent skills that generate mdsvr-compatible documentation, courses, and EPUB ebooks
+
 ## 10 changelog
 
 - [Changelog](https://mdsvr.js.org/docs/10-changelog/): Release notes and version history for mdsvr

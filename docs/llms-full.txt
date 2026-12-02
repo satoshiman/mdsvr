@@ -1061,6 +1061,63 @@ You can use <strong>inline HTML</strong> within Markdown.
   This is a div with inline styles.
 </div>
 
+## Collapsible Sections
+
+Use native `<details>` / `<summary>` for collapsible content. It renders with the same accordion style as the MDX `<Accordion>` component, no MDX required:
+
+```markdown
+<details>
+<summary>Click to expand</summary>
+
+Content inside renders as **Markdown**.
+
+- Lists work
+- `Inline code` too
+
+</details>
+```
+
+renders as:
+
+<details>
+<summary>Click to expand</summary>
+
+Content inside renders as **Markdown**.
+
+- Lists work
+- `Inline code` too
+
+</details>
+
+Add the `open` attribute (`<details open>`) to start expanded:
+
+<details open>
+<summary>Expanded by default</summary>
+
+Code blocks work too:
+
+```js
+console.log("inside a details block");
+```
+
+</details>
+
+`<details>` blocks can also be nested:
+
+<details>
+<summary>Outer section</summary>
+
+Outer content.
+
+<details>
+<summary>Inner section</summary>
+
+Inner content.
+
+</details>
+
+</details>
+
 ## Escaping Characters
 
 Use backslash to escape special characters: \*not italic\*, \`not code\`
@@ -1236,6 +1293,130 @@ erDiagram
     POST ||--o{ POST_TAG : tagged
     TAG ||--o{ POST_TAG : assigned
 
+```
+
+## Learning Content Blocks
+
+mdsvr ships a set of learning-oriented blocks shared by `.md` and `.mdx` pages: flashcard decks, cloze deletions, highlights, timelines and JSON tabs. `--validate-md` checks every JSON fence and reports `invalid-content-block` errors with the fence's line number; invalid blocks render as an inline error callout instead of breaking the page.
+
+### Flashcard Decks
+
+A `flashcard` fence holds a JSON array of `{ "front", "back" }` cards and renders as an interactive flip deck:
+
+````markdown
+```flashcard
+[
+  { "front": "What is a closure?", "back": "A function that remembers its lexical scope." },
+  { "front": "What does `let` declare?", "back": "A block-scoped variable." },
+  { "front": "What is hoisting?", "back": "Declarations are moved to the top of their scope." }
+]
+```
+````
+
+renders as:
+
+```flashcard
+[
+  { "front": "What is a closure?", "back": "A function that remembers its lexical scope." },
+  { "front": "What does `let` declare?", "back": "A block-scoped variable." },
+  { "front": "What is hoisting?", "back": "Declarations are moved to the top of their scope." }
+]
+```
+
+Click a card (or press Enter/Space) to flip it; the slivers of neighbouring cards on either side move through the deck. On touch devices, swipe horizontally to change cards.
+
+### Cloze Deletions
+
+Wrap an answer in `{{cN::answer}}` where `cN` is a card id (`c1`, `c2`, ...) unique per card. The answer renders as a tinted blank the width of the text; click to reveal it:
+
+```markdown
+The capital of France is {{c1::Paris}}.
+HTTP caching uses the {{c2::ETag}} validator.
+```
+
+renders as:
+
+The capital of France is {{c1::Paris}}.
+
+HTTP caching uses the {{c2::ETag}} validator.
+
+Group related deletions in a `cloze` fence to get a bordered block with a **Reveal all / Hide all** toggle:
+
+````markdown
+```cloze
+The capital of France is {{c1::Paris}}.
+The capital of Japan is {{c2::Tokyo}}.
+The capital of Vietnam is {{c3::Hanoi}}.
+```
+````
+
+renders as:
+
+```cloze
+The capital of France is {{c1::Paris}}.
+The capital of Japan is {{c2::Tokyo}}.
+The capital of Vietnam is {{c3::Hanoi}}.
+```
+
+> [!NOTE]
+> Answers are plain text — do not put backticks, `**` or other markup inside `{{cN::}}`. In `.mdx` files the `cN` id is required: `{{answer}}` without an id collides with MDX expressions.
+
+### Highlights
+
+Wrap a phrase in `==double equals==` to highlight it:
+
+```markdown
+Remember the ==one key takeaway== of this section.
+```
+
+renders as:
+
+Remember the ==one key takeaway== of this section.
+
+### Timelines
+
+A `timeline` fence holds a JSON array of `{ "time", "title", "description" }` events (`description` is optional):
+
+````markdown
+```timeline
+[
+  { "time": "1995", "title": "JavaScript born", "description": "Netscape introduced JavaScript." },
+  { "time": "2009", "title": "Node.js released", "description": "JavaScript moves to the server." },
+  { "time": "2015", "title": "ES6 lands" }
+]
+```
+````
+
+renders as:
+
+```timeline
+[
+  { "time": "1995", "title": "JavaScript born", "description": "Netscape introduced JavaScript." },
+  { "time": "2009", "title": "Node.js released", "description": "JavaScript moves to the server." },
+  { "time": "2015", "title": "ES6 lands" }
+]
+```
+
+### Tabs
+
+A `tabs` fence holds a JSON array of `{ "label", "content" }` panels. Panel content is rendered as full markdown:
+
+````markdown
+```tabs
+[
+  { "label": "npm", "content": "Run `npm install mdsvr`." },
+  { "label": "npx", "content": "Run `npx mdsvr ./docs` without installing." }
+]
+```
+````
+
+renders as:
+
+```tabs
+[
+  { "label": "npm", "content": "Run `npm install mdsvr`." },
+  { "label": "npx", "content": "Run `npx mdsvr ./docs` without installing." }
+]
 ```
 
 ---
@@ -1655,6 +1836,8 @@ Create collapsible sections:
   Built-in components are available. Custom components coming in v3!
 </Accordion>
 
+In `.md` files, or in MDX without the component, native `<details>` / `<summary>` markup renders with the same accordion style.
+
 ## Badge
 
 Add status badges inline:
@@ -1709,6 +1892,42 @@ interactive self-grading quizzes. You can also embed a quiz directly with the
 See [Interactive Quizzes](./quiz) for the full JSON format. Disable the
 component with `"mdx.components": { "Quiz": false }` — quiz fences then render
 as plain code blocks.
+
+## Learning Content Blocks
+
+The learning blocks from [Markdown Formats](./markdown) work in `.mdx` too:
+` ```flashcard `, ` ```timeline `, ` ```tabs ` and ` ```cloze ` fences render
+identically, and inline `{{cN::answer}}` cloze deletions and `==highlights==`
+are supported in body text:
+
+A cloze in MDX: {{c1::the card id is required here}}.
+
+A highlight in MDX: ==works the same as .md==.
+
+```flashcard
+[
+  { "front": "Does MDX support flashcard decks?", "back": "Yes, via flashcard fences." }
+]
+```
+
+<Callout type="warning">
+  In `.mdx` files the `cN` card id is required: bare `{{answer}}` is parsed
+  as an MDX expression and fails to compile. Inside ` ```cloze ` fences any
+  `{{answer}}` form works.
+</Callout>
+
+Each fence maps to a component that takes the raw payload via `source`:
+
+```mdx
+<Flashcard source='[{"front": "Q", "back": "A"}]' />
+<Cloze source="The capital of France is {{c1::Paris}}." />
+<Timeline source='[{"time": "2024", "title": "Event"}]' />
+<Tabs source='[{"label": "npm", "content": "Run `npm install`."}]' />
+```
+
+Disable any of them with `"mdx.components": { "Flashcard": false }` (same for
+`Cloze`, `Timeline`, `Tabs`); the corresponding fence then renders as a plain
+code block.
 
 ## Frontmatter
 
@@ -4016,6 +4235,122 @@ The `--autofix` flag automatically fixes broken links using fuzzy matching (e.g.
 
 ---
 
+# Agent Skills
+
+Source: https://mdsvr.js.org/docs/05-agent-skills/
+
+# Agent Skills
+
+The mdsvr repository ships three [agent skills](https://agentskills.io) under `skills/`. An agent skill is a `SKILL.md` file plus supporting references that teaches a coding agent (Devin, Claude Code, Cursor, Windsurf, ...) how to produce output that follows mdsvr conventions exactly — file naming, link format, frontmatter, callouts, and fenced blocks.
+
+| Skill | What it generates | Trigger phrases |
+| ----- | ----------------- | --------------- |
+| [`markdown-for-mdsvr`](https://github.com/satoshiman/mdsvr/tree/main/skills/markdown-for-mdsvr) | A complete, valid multi-file docs site (`.md` set) | "generate documentation", "create doc site", "write guides", "create wiki" |
+| [`mdsvr-course-generator`](https://github.com/satoshiman/mdsvr/tree/main/skills/mdsvr-course-generator) | A personalized hands-on course with lessons, labs, quizzes, cheatsheets | "create a course", "learning path", "syllabus", "tạo khóa học", "lộ trình học" |
+| [`mdsvr-to-epub`](https://github.com/satoshiman/mdsvr/tree/main/skills/mdsvr-to-epub) | A single EPUB 3 ebook from an mdsvr docs folder | "convert the docs to epub", "export this doc site as an ebook" |
+
+## Installing a skill
+
+The skills live in the mdsvr repository under `skills/` — they are not on a registry. The easiest install is to let your agent do it.
+
+### Let the agent install them
+
+Paste this prompt to your agent and it will fetch and install the skills itself:
+
+```text
+Install the mdsvr agent skills from https://github.com/satoshiman/mdsvr.
+Clone or sparse-checkout the repo's `skills/` directory, then copy
+`markdown-for-mdsvr`, `mdsvr-course-generator`, and `mdsvr-to-epub` into
+the skills directory for your agent. Each folder must keep its SKILL.md
+and all `rules/`/`references/` files intact. If the install scope
+(project vs global) is not obvious, ask me before installing. Verify the
+skills are discoverable afterwards.
+```
+
+### Or copy manually
+
+Clone the repo once, then copy each skill into your agent's skill directory:
+
+```bash
+git clone --depth 1 https://github.com/satoshiman/mdsvr.git
+cd mdsvr
+
+# Devin — project-level or global
+cp -r skills/markdown-for-mdsvr ./.devin/skills/
+cp -r skills/markdown-for-mdsvr ~/.config/devin/skills/
+
+# Claude Code
+cp -r skills/markdown-for-mdsvr ./.claude/skills/
+
+# Generic agents directory
+cp -r skills/markdown-for-mdsvr ~/.agents/skills/
+```
+
+Each skill is self-contained — `SKILL.md` is the entry point and its `rules/` or `references/` files are read on demand. No build step, no dependencies to install (`mdsvr-to-epub` only needs `pip install markdown pillow` for its Python converter).
+
+> [!TIP]
+> To update later, ask the agent "update the mdsvr skills from the repo" — or repeat the manual copy.
+
+## markdown-for-mdsvr
+
+Generates a full documentation site: homepage `README.md`, section indexes, content pages — all following mdsvr rules for file naming (`01-` numeric prefixes, kebab-case), links (relative, extensionless), frontmatter (`title` + `description` on every page), and callouts (`> [!TYPE]`).
+
+**What it covers:**
+
+- Page and folder structure planning before writing
+- Mermaid diagrams (full v11 syntax reference in `rules/mermaid.md`)
+- ` ```quiz ` interactive quizzes (`rules/quiz.md`)
+- LaTeX math via `$...$` / `$$...$$` / ` ```math ` (`rules/math.md`)
+- Learning content blocks — ` ```flashcard `, ` ```cloze `, ` ```timeline `, ` ```tabs `, `{{cN::answer}}`, `==highlights==`, task lists (`rules/learning-content-blocks.md`)
+
+**Example prompt:**
+
+```text
+Generate mdsvr documentation for a REST client library called fetchwrap —
+getting started, configuration, API reference, and a troubleshooting page.
+```
+
+The agent plans the file tree, writes every `.md` file, then hands back the folder (or a zip). Serve the result directly:
+
+```bash
+npx mdsvr ./fetchwrap-docs
+```
+
+## mdsvr-course-generator
+
+Generates a study course as an mdsvr doc set. Unlike the docs skill, it does not write anything immediately — it runs a **staged learner survey** first (theory/practice ratio, existing knowledge, depth per area, practice style, quiz preference), confirms a brief with you, designs a syllabus, and only then writes lessons.
+
+**Every lesson contains:** learning objectives, theory, worked examples, a hands-on lab, exercises with solutions, an Expert Corner (tips, common mistakes, rules of thumb), an optional quiz, and a summary. Chapters end with a cheatsheet; the course ends with a final cheatsheet.
+
+**Example prompt:**
+
+```text
+tạo khóa học Docker từ cơ bản đến nâng cao
+```
+
+The agent will ask a few short survey rounds before generating — answer them, confirm the brief, and it writes `./<course-slug>/` ready to serve.
+
+## mdsvr-to-epub
+
+Converts an mdsvr docs folder into a single valid EPUB 3 ebook — cover, table of contents in sidebar order, embedded images. It understands mdsvr conventions: `README.md` directory indexes, `01-` ordering, extensionless internal links, `_mdsvr/settings.json` metadata, `.mdx` components, ` ```mermaid ` (rendered to PNG), LaTeX math, and ` ```quiz ` (converted to static Q&A).
+
+**Run directly:**
+
+```bash
+python3 skills/mdsvr-to-epub/mdsvr_to_epub.py \
+  --input docs \
+  --output epub/my-docs.epub \
+  --title "My Documentation" \
+  --author "Your Name" --language en
+```
+
+Or let the agent run it — ask "convert this doc site to an epub" and it resolves the skill folder path itself.
+
+> [!TIP]
+> The three skills compose: generate docs or a course with the first two, serve it with `npx mdsvr`, then package it for e-readers with `mdsvr-to-epub`.
+
+---
+
 # Changelog
 
 Source: https://mdsvr.js.org/docs/10-changelog/
@@ -4023,6 +4358,27 @@ Source: https://mdsvr.js.org/docs/10-changelog/
 # Changelog
 
 All notable changes to mdsvr are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [semantic versioning](https://semver.org).
+
+## [2.9.0] - 2026-12-02
+
+### Added
+
+- **Learning content blocks.** New fenced blocks for study-oriented docs, available in `.md` and `.mdx` pages: ` ```flashcard ` renders a `[{front, back}]` JSON array as a single centered flip card — click or Enter/Space 3D-flips it, neighbouring cards peek at both edges as prev/next controls, and touch devices swipe through the deck with elastic drag and directional enter/exit animation; ` ```timeline ` renders `[{time, title, description}]` as a vertical timeline; ` ```tabs ` renders `[{label, content}]` as switchable panels whose content is full markdown; and ` ```cloze ` renders text carrying `{{cN::answer}}` deletion markers inside a bordered block with a Reveal all / Hide all toggle. Blocks with malformed JSON render an inline `.content-block-error` callout instead of breaking the page, matching the broken-quiz contract.
+- **Inline cloze deletions and highlights.** `{{cN::answer}}` hides an answer behind an accent-bordered ghost box that reveals on click or Enter/Space, and `==text==` renders as a `<mark>` highlight. Both work in body text, headings, tables and inside JSON block fields on `.md` and `.mdx` pages. In `.mdx` the `cN` card id is required in body text — bare `{{answer}}` collides with MDX expressions.
+- **`invalid-content-block` validator errors.** `--validate-md` schema-checks ` ```flashcard `, ` ```tabs ` and ` ```timeline ` fences the same way it checks ` ```quiz `, reporting malformed JSON and schema violations with the fence's line number, and flags a ` ```cloze ` fence that contains no `{{cN::answer}}` markers.
+- **New MDX components for content blocks.** `<Flashcard>`, `<Cloze>` and `<Timeline>` take the block payload via a `source` prop, and `<Tabs source>` renders the JSON tabs form. Each can be disabled via `mdx.components` in settings; a disabled component's fence falls back to a plain code block.
+- **Native `<details>`/`<summary>` render as styled accordions.** Collapsible sections written as raw HTML in `.md` and `.mdx` pages now get the accordion look: bordered card, secondary-background header and a rotating arrow, instead of the browser-default disclosure triangle, so `.md` pages no longer need MDX for collapsible content (#60).
+- **Agent Skills docs section and skill updates.** New `05-agent-skills` section documents the skills shipped under `skills/`: what each generates and how to install or update them. `markdown-for-mdsvr` and `mdsvr-course-generator` now emit the learning content blocks where they aid memorization, and `mdsvr-to-epub` converts them plus task lists, `<details>` sections and `<Accordion>` titles to static EPUB markup.
+
+### Changed
+
+- **Tab control restyled as a segmented pill track.** `.tabs` / `<Tabs>` buttons sit inside a rounded track and the active tab is a raised pill; Arrow Left/Right, Home and End move between tabs per `role=tablist`. Panel content margins are normalized so the first/last block does not add uneven padding.
+- **Plain blockquotes render as a neutral note.** Blockquotes without a `[!TYPE]` marker now render as a padded box on the secondary background with a left accent bar, matching callout layout without a title or colored scheme (#61).
+- **Standalone images render as centered figures.** A paragraph containing only an image (optionally inside a link) becomes a centered `<figure>`; the image `title` renders as a muted `<figcaption>` below it. Inline images inside links, tables and text runs are unaffected (#62).
+
+### Fixed
+
+- **Task list items render as checkboxes.** `- [x]` / `- [ ]` items in `.md` pages render as disabled GFM checkboxes instead of literal `[x]` text, matching the `.mdx` output already produced by remark-gfm (#59).
 
 ## [2.8.3] - 2026-11-30
 
@@ -4161,6 +4517,8 @@ docs/
 │   └── mermaid.md            # Mermaid diagrams
 ├── 04-reference/                # API/Reference
 │   └── README.md             # CLI reference
+├── 05-agent-skills/             # Agent skills for docs, courses, ebooks
+│   └── README.md             # Skill install & usage
 └── 10-changelog/                # Release notes
     └── README.md             # Version history
 ```
@@ -4175,6 +4533,7 @@ docs/
 - **[Deployment](./02-settings/)** — Go live
 - **[Features](./03-features/)** — See all features
 - **[CLI Reference](./04-reference/)** — Command reference
+- **[Agent Skills](./05-agent-skills/)** — Generate docs, courses & ebooks with AI agents
 - **[Changelog](./10-changelog/)** - Release notes
 
 ---

@@ -33,10 +33,10 @@
     <meta name="twitter:description" content="Test all supported Markdown formats">
     <meta name="twitter:image" content="https://mdsvr.js.org/docs/public/assets/og/03-features/markdown/index.jpg">
     <meta name="twitter:image:alt" content="Markdown Formats">
-    <meta property="article:published_time" content="2026-11-30">
-    <meta property="article:modified_time" content="2026-11-30">
+    <meta property="article:published_time" content="2026-12-02">
+    <meta property="article:modified_time" content="2026-12-02">
     <link rel="sitemap" type="application/xml" href="/docs/sitemap.xml">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"Markdown Formats","description":"Test all supported Markdown formats","url":"https://mdsvr.js.org/docs/03-features/markdown/","image":"https://mdsvr.js.org/docs/public/assets/og/03-features/markdown/index.jpg","datePublished":"2026-11-30","dateModified":"2026-11-30"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://mdsvr.js.org/docs/"},{"@type":"ListItem","position":2,"name":"Features","item":"https://mdsvr.js.org/docs/03-features/"},{"@type":"ListItem","position":3,"name":"Markdown Formats","item":"https://mdsvr.js.org/docs/03-features/markdown/"}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"Markdown Formats","description":"Test all supported Markdown formats","url":"https://mdsvr.js.org/docs/03-features/markdown/","image":"https://mdsvr.js.org/docs/public/assets/og/03-features/markdown/index.jpg","datePublished":"2026-12-02","dateModified":"2026-12-02"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://mdsvr.js.org/docs/"},{"@type":"ListItem","position":2,"name":"Features","item":"https://mdsvr.js.org/docs/03-features/"},{"@type":"ListItem","position":3,"name":"Markdown Formats","item":"https://mdsvr.js.org/docs/03-features/markdown/"}]}]}</script>
   
   
   
@@ -72,6 +72,11 @@
 }
 
 * { box-sizing: border-box; }
+
+/* display:flex/grid etc. on a face/panel would beat the UA [hidden] rule. */
+[hidden] {
+  display: none !important;
+}
 
 body {
   margin: 0;
@@ -647,6 +652,15 @@ body {
 .markdown-body p { margin-top: 0; margin-bottom: 16px; }
 .markdown-body a { color: var(--accent); text-decoration: none; }
 .markdown-body a:hover { text-decoration: underline; }
+.markdown-body .task-list-item {
+  list-style-type: none;
+}
+.markdown-body .task-list-item input[type="checkbox"] {
+  margin: 0 6px 0 -18px;
+  vertical-align: middle;
+  accent-color: var(--accent);
+  cursor: default;
+}
 .markdown-body ul, .markdown-body ol {
   margin-top: 0;
   margin-bottom: 16px;
@@ -679,7 +693,8 @@ body {
 .quiz-model-answer,
 .quiz-option.correct,
 .quiz-option.incorrect,
-.quiz-error {
+.quiz-error,
+.content-block-error {
   --code-inline-bg: rgba(175, 184, 193, 0.4);
 }
 [data-theme="dark"] .callout,
@@ -687,7 +702,8 @@ body {
 [data-theme="dark"] .quiz-model-answer,
 [data-theme="dark"] .quiz-option.correct,
 [data-theme="dark"] .quiz-option.incorrect,
-[data-theme="dark"] .quiz-error {
+[data-theme="dark"] .quiz-error,
+[data-theme="dark"] .content-block-error {
   --code-inline-bg: rgba(110, 118, 129, 0.4);
 }
 
@@ -789,9 +805,17 @@ body {
 }
 .markdown-body blockquote {
   margin: 0 0 16px;
-  padding: 0 1em;
+  padding: 12px 16px;
   color: var(--text-muted);
-  border-left: 0.25em solid var(--border);
+  background: var(--bg-secondary);
+  border-left: 4px solid var(--border);
+  border-radius: 6px;
+}
+.markdown-body blockquote > :first-child {
+  margin-top: 0;
+}
+.markdown-body blockquote > :last-child {
+  margin-bottom: 0;
 }
 .markdown-body .table-wrapper {
   position: relative;
@@ -893,6 +917,21 @@ body {
 .dir-listing .size { color: var(--text-muted); text-align: right; width: 100px; }
 .dir-listing .empty { color: var(--text-muted); font-style: italic; }
 .markdown-body img { max-width: 100%; height: auto; }
+/* Standalone images render as centered figures; an img title becomes a
+   caption. Images inside links, tables, badges etc. stay inline. */
+.markdown-body .md-figure {
+  margin: 0 auto 24px;
+  text-align: center;
+}
+.markdown-body .md-figure img {
+  display: block;
+  margin: 0 auto;
+}
+.markdown-body .md-figure figcaption {
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
 .markdown-body hr {
   height: 0.25em;
   padding: 0;
@@ -1259,13 +1298,15 @@ a.card:hover .card-title {
 [data-theme="dark"] .badge-purple { background: #a371f7; }
 [data-theme="dark"] .badge-gray { background: #8c959f; }
 
-/* Accordion */
-.accordion {
+/* Accordion (<Accordion> component and native <details> in .markdown-body) */
+.accordion,
+.markdown-body details {
   border: 1px solid var(--border);
   border-radius: 6px;
   margin-bottom: 16px;
 }
-.accordion-summary {
+.accordion-summary,
+.markdown-body details > summary {
   padding: 12px 16px;
   cursor: pointer;
   font-weight: 600;
@@ -1277,54 +1318,88 @@ a.card:hover .card-title {
   align-items: center;
   gap: 8px;
 }
-.accordion-summary::-webkit-details-marker {
+.accordion-summary::-webkit-details-marker,
+.markdown-body details > summary::-webkit-details-marker {
   display: none;
 }
-.accordion[open] .accordion-summary {
-  border-radius: 6px 6px 0 0;
-}
-.accordion-content {
-  padding: 12px 16px;
-  border-top: 1px solid var(--border);
-}
-.accordion-icon {
-  display: inline-block;
+.accordion-summary::after,
+.markdown-body details > summary::after {
+  content: "▼";
+  flex-shrink: 0;
   transition: transform 0.2s;
 }
-.accordion[open] .accordion-icon {
+.accordion[open],
+.markdown-body details[open] {
+  padding: 0 16px 12px;
+}
+.accordion[open] .accordion-summary,
+.markdown-body details[open] > summary {
+  margin: 0 -16px 12px;
+  border-radius: 6px 6px 0 0;
+  border-bottom: 1px solid var(--border);
+}
+.accordion[open] .accordion-summary::after,
+.markdown-body details[open] > summary::after {
   transform: rotate(180deg);
 }
 
 /* Tabs */
 .tabs-container {
-  border: 1px solid var(--border);
-  border-radius: 6px;
   margin-bottom: 16px;
-  overflow: hidden;
 }
 .tabs {
-  display: flex;
-  border-bottom: 1px solid var(--border);
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  max-width: 100%;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
   background: var(--bg-secondary);
 }
 .tab {
-  padding: 8px 16px;
-  cursor: pointer;
+  padding: 5px 14px;
   border: none;
+  border-radius: 6px;
   background: transparent;
-  font-size: 14px;
-  border-bottom: 2px solid transparent;
-  margin-bottom: -1px;
   color: var(--text-muted);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 0.15s, background-color 0.15s, box-shadow 0.15s;
+}
+.tab:hover:not(.active) {
+  color: var(--text);
+}
+.tab:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
 }
 .tab.active {
-  border-bottom-color: var(--accent);
-  color: var(--accent);
-  font-weight: 600;
   background: var(--bg);
+  color: var(--text);
+  font-weight: 600;
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.1),
+    0 0 0 1px var(--border);
+}
+[data-theme="dark"] .tab.active {
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.45),
+    0 0 0 1px var(--border);
 }
 .tab-content {
+  margin-top: 10px;
   padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+}
+.tab-content > :first-child {
+  margin-top: 0;
+}
+.tab-content > :last-child {
+  margin-bottom: 0;
 }
 
 /* Quiz */
@@ -1443,7 +1518,8 @@ a.card:hover .card-title {
   gap: 8px;
   margin-top: 12px;
 }
-.quiz button {
+.quiz button,
+.cloze-reveal-all {
   padding: 6px 14px;
   border: 1px solid var(--border);
   border-radius: 6px;
@@ -1453,11 +1529,13 @@ a.card:hover .card-title {
   cursor: pointer;
   transition: border-color 0.15s, color 0.15s;
 }
-.quiz button:hover:not(:disabled) {
+.quiz button:hover:not(:disabled),
+.cloze-reveal-all:hover:not(:disabled) {
   border-color: var(--accent);
   color: var(--accent);
 }
-.quiz button:disabled {
+.quiz button:disabled,
+.cloze-reveal-all:disabled {
   opacity: 0.6;
   cursor: default;
 }
@@ -1499,6 +1577,297 @@ a.card:hover .card-title {
 .quiz-error strong {
   display: block;
   margin-bottom: 4px;
+}
+
+/* Content blocks: flashcard, cloze, highlight, timeline */
+.content-block-error {
+  border: 1px solid var(--border);
+  border-left: 4px solid #cf222e;
+  border-radius: 6px;
+  background: #ffebe9;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+[data-theme="dark"] .content-block-error {
+  border-color: #f85149;
+  background: #3c0e0e;
+}
+.content-block-error strong {
+  display: block;
+  margin-bottom: 4px;
+}
+.flashcard-deck {
+  margin-bottom: 16px;
+  padding: 8px 0;
+}
+.flashcard-stage {
+  position: relative;
+  max-width: 32rem;
+  margin: 0 auto;
+  aspect-ratio: 1.586 / 1;
+  perspective: 1200px;
+}
+.flashcard {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  transition: transform 0.2s ease-out;
+}
+.flashcard-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  cursor: pointer;
+  outline: none;
+  touch-action: pan-y;
+}
+.flashcard-inner:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.flashcard.flipped .flashcard-inner {
+  transform: rotateY(180deg);
+}
+@keyframes flashcard-enter-next {
+  from { opacity: 0; transform: translateX(28px) scale(0.96); }
+  to { opacity: 1; transform: translateX(0) scale(1); }
+}
+@keyframes flashcard-enter-prev {
+  from { opacity: 0; transform: translateX(-28px) scale(0.96); }
+  to { opacity: 1; transform: translateX(0) scale(1); }
+}
+@keyframes flashcard-exit-next {
+  to { opacity: 0; transform: translateX(-60px) scale(0.94); }
+}
+@keyframes flashcard-exit-prev {
+  to { opacity: 0; transform: translateX(60px) scale(0.94); }
+}
+.flashcard-enter-next {
+  animation: flashcard-enter-next 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.flashcard-enter-prev {
+  animation: flashcard-enter-prev 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.flashcard-exit-next {
+  animation: flashcard-exit-next 0.22s ease-in forwards;
+}
+.flashcard-exit-prev {
+  animation: flashcard-exit-prev 0.22s ease-in forwards;
+}
+.flashcard-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+  text-align: center;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+[data-theme="dark"] .flashcard-face {
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+}
+.flashcard-front {
+  background:
+    radial-gradient(
+      120% 90% at 12% 8%,
+      color-mix(in srgb, var(--accent) 16%, transparent) 0%,
+      transparent 60%
+    ),
+    radial-gradient(
+      110% 85% at 88% 95%,
+      color-mix(in srgb, var(--accent) 10%, transparent) 0%,
+      transparent 55%
+    ),
+    var(--bg);
+}
+.flashcard-back {
+  transform: rotateY(180deg);
+}
+.flashcard-front .flashcard-text {
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--accent);
+}
+.flashcard-back .flashcard-text {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.5;
+  opacity: 0.85;
+}
+.flashcard-caption {
+  position: absolute;
+  bottom: 10px;
+  font-size: 11px;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+.flashcard-count {
+  left: 14px;
+}
+.flashcard-hint {
+  right: 14px;
+}
+/* Touch hints below the card: prev / reveal / swipe-next. On coarse
+   pointers the in-card captions collide with the swipe affordance, so the
+   counter and reveal hint live under the card instead. */
+.flashcard-touch-hints {
+  display: none;
+}
+@media (pointer: coarse) {
+  .flashcard-caption {
+    display: none;
+  }
+  .flashcard-touch-hints {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    max-width: 32rem;
+    margin: 12px auto 0;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .flashcard-touch-count {
+    font-variant-numeric: tabular-nums;
+  }
+  .flashcard-touch-swipe {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+  }
+  .flashcard-touch-swipe svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+/* The slivers of neighbouring cards peeking out on either side double as
+   the prev/next controls. */
+.flashcard-peek {
+  position: absolute;
+  top: 8%;
+  bottom: 8%;
+  left: 0;
+  right: 0;
+  z-index: 0;
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--accent) 7%, var(--bg));
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.08);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: transform 0.2s, color 0.15s;
+}
+.flashcard-peek:hover {
+  color: var(--text);
+}
+.flashcard-peek-prev {
+  transform: translateX(-48px) scale(0.9);
+  justify-content: flex-start;
+  padding-left: 8px;
+}
+.flashcard-peek-prev:hover {
+  transform: translateX(-76px) scale(0.9);
+}
+.flashcard-peek-next {
+  transform: translateX(48px) scale(0.9);
+  justify-content: flex-end;
+  padding-right: 8px;
+}
+.flashcard-peek-next:hover {
+  transform: translateX(76px) scale(0.9);
+}
+.cloze {
+  font: inherit;
+  color: var(--text);
+  display: inline-block;
+  max-width: 100%;
+  margin: 0 4px;
+  padding: 0 6px;
+  border: none;
+  border-bottom: 2px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  line-height: 1.5;
+  vertical-align: baseline;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+.cloze:hover:not(.revealed) {
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+}
+.cloze:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.cloze:not(.revealed) .cloze-answer {
+  color: transparent;
+  user-select: none;
+}
+.cloze-block {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+.cloze-reveal-all {
+  margin-top: 12px;
+}
+mark {
+  padding: 0.375rem 0.125rem;
+  border-radius: 0;
+  background: #d9f99d;
+  color: #1a2e05;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+[data-theme="dark"] mark {
+  background: rgba(163, 230, 53, 0.2);
+  color: #d9f99d;
+}
+.timeline {
+  margin-bottom: 16px;
+}
+.timeline-item {
+  position: relative;
+  padding: 0 0 16px 24px;
+  border-left: 2px solid var(--border);
+}
+.timeline-item:last-child {
+  padding-bottom: 0;
+}
+.timeline-marker {
+  position: absolute;
+  left: -7px;
+  top: 5px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid var(--bg);
+}
+.timeline-time {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent);
+  margin-bottom: 2px;
+}
+.timeline-title {
+  font-weight: 600;
+}
+.timeline-description {
+  color: var(--text-muted);
+  font-size: 14px;
+  margin-top: 2px;
 }
 
 /* Mermaid wrapper */
@@ -1719,8 +2088,13 @@ a.card:hover .card-title {
 @media (prefers-reduced-motion: reduce) {
   .nav-children, .nav-toggle svg, .nav-link, .nav-item-header,
   .site-logo-name, .sidebar, .sidebar-overlay, .content,
-  .search-trigger, .theme-toggle, .view-toggle, .sidebar-toggle {
+  .search-trigger, .theme-toggle, .view-toggle, .sidebar-toggle,
+  .flashcard, .flashcard-inner, .flashcard-peek {
     transition: none;
+  }
+  .flashcard-enter-next, .flashcard-enter-prev,
+  .flashcard-exit-next, .flashcard-exit-prev {
+    animation: none;
   }
 }
 
@@ -2061,6 +2435,9 @@ code.hljs {
     <a href="/docs/04-reference/" class="nav-link">Reference</a>
   </li>
   <li class="nav-item folder" data-type="dir">
+    <a href="/docs/05-agent-skills/" class="nav-link">Agent Skills</a>
+  </li>
+  <li class="nav-item folder" data-type="dir">
     <a href="/docs/10-changelog/" class="nav-link">Changelog</a>
   </li>
 </ul></aside><div class="sidebar-overlay" onclick="document.getElementById('sidebar').classList.remove('open')"></div>
@@ -2090,7 +2467,7 @@ code.hljs {
 <p><a href="https://example.com" title="Example Site">Link with title</a></p>
 <p><a href="/docs/02-settings/">Relative link</a></p>
 <h2 id="images" tabindex="-1">Images</h2>
-<p><img src="https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExbWZkcHFvMDc3YnVjZ3g2cjllMWFiZnZpODYzMjFraXNlZWJneHQxbSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/kd9BlRovbPOykLBMqX/giphy.gif" alt="Alt text"></p>
+<figure class="md-figure"><img src="https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExbWZkcHFvMDc3YnVjZ3g2cjllMWFiZnZpODYzMjFraXNlZWJneHQxbSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/kd9BlRovbPOykLBMqX/giphy.gif" alt="Alt text"></figure>
 <h2 id="lists" tabindex="-1">Lists</h2>
 <h3 id="unordered-lists" tabindex="-1">Unordered Lists</h3>
 <ul>
@@ -2116,9 +2493,9 @@ code.hljs {
 </ol>
 <h3 id="task-lists" tabindex="-1">Task Lists</h3>
 <ul>
-<li>[x] Completed task</li>
-<li>[ ] Incomplete task</li>
-<li>[ ] Another incomplete task</li>
+<li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled checked> Completed task</li>
+<li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled> Incomplete task</li>
+<li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled> Another incomplete task</li>
 </ul>
 <h2 id="code-blocks" tabindex="-1">Code Blocks</h2>
 <h3 id="javascript" tabindex="-1">JavaScript</h3>
@@ -2344,6 +2721,115 @@ without language
 <div style="background: #f0f0f0; padding: 10px;">
   This is a div with inline styles.
 </div>
+<h2 id="collapsible-sections" tabindex="-1">Collapsible Sections</h2>
+<p>Use native <code>&lt;details&gt;</code> / <code>&lt;summary&gt;</code> for collapsible content. It renders with the same accordion style as the MDX <code>&lt;Accordion&gt;</code> component, no MDX required:</p>
+<div class="code-block-wrapper"><div class="code-block-container" data-code="&lt;details&gt;
+&lt;summary&gt;Click to expand&lt;/summary&gt;
+
+Content inside renders as **Markdown**.
+
+- Lists work
+- `Inline code` too
+
+&lt;/details&gt;
+">
+  <div class="code-block-toolbar">
+    <button class="code-block-btn code-block-btn-copy" title="Copy code" aria-label="Copy code">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+      </svg>
+    </button>
+    <button class="code-block-btn code-block-btn-wrap" title="Wrap code" aria-label="Wrap code">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m16 16-3 3 3 3"/>
+        <path d="M3 12h14.5a1 1 0 0 1 0 7H13"/>
+        <path d="M3 19h6"/>
+        <path d="M3 5h18"/>
+      </svg>
+    </button>
+    <button class="code-block-btn code-block-btn-fullscreen" title="Fullscreen" aria-label="Fullscreen">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="m15 15 6 6"/>
+        <path d="m15 9 6-6"/>
+        <path d="M21 16v5h-5"/>
+        <path d="M21 8V3h-5"/>
+        <path d="M3 16v5h5"/>
+        <path d="m3 21 6-6"/>
+        <path d="M3 8V3h5"/>
+        <path d="M9 9 3 3"/>
+      </svg>
+    </button>
+  </div>
+  <pre><code class="hljs language-markdown"><span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">details</span>&gt;</span></span>
+<span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">summary</span>&gt;</span></span>Click to expand<span class="language-xml"><span class="hljs-tag">&lt;/<span class="hljs-name">summary</span>&gt;</span></span>
+
+Content inside renders as <span class="hljs-strong">**Markdown**</span>.
+
+<span class="hljs-bullet">-</span> Lists work
+<span class="hljs-bullet">-</span> <span class="hljs-code">`Inline code`</span> too
+
+<span class="language-xml"><span class="hljs-tag">&lt;/<span class="hljs-name">details</span>&gt;</span></span>
+</code></pre>
+</div></div>
+
+<p>renders as:</p>
+<details>
+<summary>Click to expand</summary>
+<p>Content inside renders as <strong>Markdown</strong>.</p>
+<ul>
+<li>Lists work</li>
+<li><code>Inline code</code> too</li>
+</ul>
+</details>
+<p>Add the <code>open</code> attribute (<code>&lt;details open&gt;</code>) to start expanded:</p>
+<details open>
+<summary>Expanded by default</summary>
+<p>Code blocks work too:</p>
+<div class="code-block-wrapper"><div class="code-block-container" data-code="console.log(&quot;inside a details block&quot;);
+">
+  <div class="code-block-toolbar">
+    <button class="code-block-btn code-block-btn-copy" title="Copy code" aria-label="Copy code">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+      </svg>
+    </button>
+    <button class="code-block-btn code-block-btn-wrap" title="Wrap code" aria-label="Wrap code">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m16 16-3 3 3 3"/>
+        <path d="M3 12h14.5a1 1 0 0 1 0 7H13"/>
+        <path d="M3 19h6"/>
+        <path d="M3 5h18"/>
+      </svg>
+    </button>
+    <button class="code-block-btn code-block-btn-fullscreen" title="Fullscreen" aria-label="Fullscreen">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="m15 15 6 6"/>
+        <path d="m15 9 6-6"/>
+        <path d="M21 16v5h-5"/>
+        <path d="M21 8V3h-5"/>
+        <path d="M3 16v5h5"/>
+        <path d="m3 21 6-6"/>
+        <path d="M3 8V3h5"/>
+        <path d="M9 9 3 3"/>
+      </svg>
+    </button>
+  </div>
+  <pre><code class="hljs language-js"><span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">&quot;inside a details block&quot;</span>);
+</code></pre>
+</div></div>
+
+</details>
+<p><code>&lt;details&gt;</code> blocks can also be nested:</p>
+<details>
+<summary>Outer section</summary>
+<p>Outer content.</p>
+<details>
+<summary>Inner section</summary>
+<p>Inner content.</p>
+</details>
+</details>
 <h2 id="escaping-characters" tabindex="-1">Escaping Characters</h2>
 <p>Use backslash to escape special characters: *not italic*, `not code`</p>
 <h2 id="line-breaks" tabindex="-1">Line Breaks</h2>
@@ -2571,6 +3057,372 @@ New line starts here.</p>
     TAG ||--o{ POST_TAG : assigned</code></pre>
 </div></div>
 
+<h2 id="learning-content-blocks" tabindex="-1">Learning Content Blocks</h2>
+<p>mdsvr ships a set of learning-oriented blocks shared by <code>.md</code> and <code>.mdx</code> pages: flashcard decks, cloze deletions, highlights, timelines and JSON tabs. <code>--validate-md</code> checks every JSON fence and reports <code>invalid-content-block</code> errors with the fence’s line number; invalid blocks render as an inline error callout instead of breaking the page.</p>
+<h3 id="flashcard-decks" tabindex="-1">Flashcard Decks</h3>
+<p>A <code>flashcard</code> fence holds a JSON array of <code>{ &quot;front&quot;, &quot;back&quot; }</code> cards and renders as an interactive flip deck:</p>
+<div class="code-block-wrapper"><div class="code-block-container" data-code="```flashcard
+[
+  { &quot;front&quot;: &quot;What is a closure?&quot;, &quot;back&quot;: &quot;A function that remembers its lexical scope.&quot; },
+  { &quot;front&quot;: &quot;What does `let` declare?&quot;, &quot;back&quot;: &quot;A block-scoped variable.&quot; },
+  { &quot;front&quot;: &quot;What is hoisting?&quot;, &quot;back&quot;: &quot;Declarations are moved to the top of their scope.&quot; }
+]
+```
+">
+  <div class="code-block-toolbar">
+    <button class="code-block-btn code-block-btn-copy" title="Copy code" aria-label="Copy code">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+      </svg>
+    </button>
+    <button class="code-block-btn code-block-btn-wrap" title="Wrap code" aria-label="Wrap code">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m16 16-3 3 3 3"/>
+        <path d="M3 12h14.5a1 1 0 0 1 0 7H13"/>
+        <path d="M3 19h6"/>
+        <path d="M3 5h18"/>
+      </svg>
+    </button>
+    <button class="code-block-btn code-block-btn-fullscreen" title="Fullscreen" aria-label="Fullscreen">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="m15 15 6 6"/>
+        <path d="m15 9 6-6"/>
+        <path d="M21 16v5h-5"/>
+        <path d="M21 8V3h-5"/>
+        <path d="M3 16v5h5"/>
+        <path d="m3 21 6-6"/>
+        <path d="M3 8V3h5"/>
+        <path d="M9 9 3 3"/>
+      </svg>
+    </button>
+  </div>
+  <pre><code class="hljs language-markdown"><span class="hljs-code">```flashcard
+[
+  { &quot;front&quot;: &quot;What is a closure?&quot;, &quot;back&quot;: &quot;A function that remembers its lexical scope.&quot; },
+  { &quot;front&quot;: &quot;What does `let` declare?&quot;, &quot;back&quot;: &quot;A block-scoped variable.&quot; },
+  { &quot;front&quot;: &quot;What is hoisting?&quot;, &quot;back&quot;: &quot;Declarations are moved to the top of their scope.&quot; }
+]
+```</span>
+</code></pre>
+</div></div>
+
+<p>renders as:</p>
+<div class="flashcard-deck" data-card-count="3">
+  <div class="flashcard-stage">
+    <button type="button" class="flashcard-peek flashcard-peek-prev" aria-label="Previous flashcard" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg></button>
+    <div class="flashcard" data-card-index="0">
+      <div class="flashcard-inner" role="button" tabindex="0" aria-label="Flip flashcard">
+        <div class="flashcard-face flashcard-front">
+          <div class="flashcard-text">What is a closure?</div>
+          <span class="flashcard-caption flashcard-count" aria-hidden="true">1 / 3</span>
+          <span class="flashcard-caption flashcard-hint" aria-hidden="true">Click to reveal</span>
+        </div>
+        <div class="flashcard-face flashcard-back">
+          <div class="flashcard-text">A function that remembers its lexical scope.</div>
+        </div>
+      </div>
+    </div>
+    <div class="flashcard" data-card-index="1" hidden>
+      <div class="flashcard-inner" role="button" tabindex="0" aria-label="Flip flashcard">
+        <div class="flashcard-face flashcard-front">
+          <div class="flashcard-text">What does <code>let</code> declare?</div>
+          <span class="flashcard-caption flashcard-count" aria-hidden="true">2 / 3</span>
+          <span class="flashcard-caption flashcard-hint" aria-hidden="true">Click to reveal</span>
+        </div>
+        <div class="flashcard-face flashcard-back">
+          <div class="flashcard-text">A block-scoped variable.</div>
+        </div>
+      </div>
+    </div>
+    <div class="flashcard" data-card-index="2" hidden>
+      <div class="flashcard-inner" role="button" tabindex="0" aria-label="Flip flashcard">
+        <div class="flashcard-face flashcard-front">
+          <div class="flashcard-text">What is hoisting?</div>
+          <span class="flashcard-caption flashcard-count" aria-hidden="true">3 / 3</span>
+          <span class="flashcard-caption flashcard-hint" aria-hidden="true">Click to reveal</span>
+        </div>
+        <div class="flashcard-face flashcard-back">
+          <div class="flashcard-text">Declarations are moved to the top of their scope.</div>
+        </div>
+      </div>
+    </div>
+    <button type="button" class="flashcard-peek flashcard-peek-next" aria-label="Next flashcard"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></button>
+  </div>
+  <div class="flashcard-touch-hints" aria-hidden="true">
+    <span class="flashcard-touch-count">1 / 3</span>
+    <span>Tap to reveal</span>
+    <span class="flashcard-touch-swipe">Swipe <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></span>
+  </div>
+</div>
+
+<p>Click a card (or press Enter/Space) to flip it; the slivers of neighbouring cards on either side move through the deck. On touch devices, swipe horizontally to change cards.</p>
+<h3 id="cloze-deletions" tabindex="-1">Cloze Deletions</h3>
+<p>Wrap an answer in <code>{{cN::answer}}</code> where <code>cN</code> is a card id (<code>c1</code>, <code>c2</code>, …) unique per card. The answer renders as a tinted blank the width of the text; click to reveal it:</p>
+<div class="code-block-wrapper"><div class="code-block-container" data-code="The capital of France is {{c1::Paris}}.
+HTTP caching uses the {{c2::ETag}} validator.
+">
+  <div class="code-block-toolbar">
+    <button class="code-block-btn code-block-btn-copy" title="Copy code" aria-label="Copy code">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+      </svg>
+    </button>
+    <button class="code-block-btn code-block-btn-wrap" title="Wrap code" aria-label="Wrap code">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m16 16-3 3 3 3"/>
+        <path d="M3 12h14.5a1 1 0 0 1 0 7H13"/>
+        <path d="M3 19h6"/>
+        <path d="M3 5h18"/>
+      </svg>
+    </button>
+    <button class="code-block-btn code-block-btn-fullscreen" title="Fullscreen" aria-label="Fullscreen">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="m15 15 6 6"/>
+        <path d="m15 9 6-6"/>
+        <path d="M21 16v5h-5"/>
+        <path d="M21 8V3h-5"/>
+        <path d="M3 16v5h5"/>
+        <path d="m3 21 6-6"/>
+        <path d="M3 8V3h5"/>
+        <path d="M9 9 3 3"/>
+      </svg>
+    </button>
+  </div>
+  <pre><code class="hljs language-markdown">The capital of France is {{c1::Paris}}.
+HTTP caching uses the {{c2::ETag}} validator.
+</code></pre>
+</div></div>
+
+<p>renders as:</p>
+<p>The capital of France is <button type="button" class="cloze" data-cloze-id="c1" aria-pressed="false" aria-label="Reveal cloze answer c1"><span class="cloze-answer">Paris</span></button>.</p>
+<p>HTTP caching uses the <button type="button" class="cloze" data-cloze-id="c2" aria-pressed="false" aria-label="Reveal cloze answer c2"><span class="cloze-answer">ETag</span></button> validator.</p>
+<p>Group related deletions in a <code>cloze</code> fence to get a bordered block with a <strong>Reveal all / Hide all</strong> toggle:</p>
+<div class="code-block-wrapper"><div class="code-block-container" data-code="```cloze
+The capital of France is {{c1::Paris}}.
+The capital of Japan is {{c2::Tokyo}}.
+The capital of Vietnam is {{c3::Hanoi}}.
+```
+">
+  <div class="code-block-toolbar">
+    <button class="code-block-btn code-block-btn-copy" title="Copy code" aria-label="Copy code">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+      </svg>
+    </button>
+    <button class="code-block-btn code-block-btn-wrap" title="Wrap code" aria-label="Wrap code">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m16 16-3 3 3 3"/>
+        <path d="M3 12h14.5a1 1 0 0 1 0 7H13"/>
+        <path d="M3 19h6"/>
+        <path d="M3 5h18"/>
+      </svg>
+    </button>
+    <button class="code-block-btn code-block-btn-fullscreen" title="Fullscreen" aria-label="Fullscreen">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="m15 15 6 6"/>
+        <path d="m15 9 6-6"/>
+        <path d="M21 16v5h-5"/>
+        <path d="M21 8V3h-5"/>
+        <path d="M3 16v5h5"/>
+        <path d="m3 21 6-6"/>
+        <path d="M3 8V3h5"/>
+        <path d="M9 9 3 3"/>
+      </svg>
+    </button>
+  </div>
+  <pre><code class="hljs language-markdown"><span class="hljs-code">```cloze
+The capital of France is {{c1::Paris}}.
+The capital of Japan is {{c2::Tokyo}}.
+The capital of Vietnam is {{c3::Hanoi}}.
+```</span>
+</code></pre>
+</div></div>
+
+<p>renders as:</p>
+<div class="cloze-block">
+<p>The capital of France is <button type="button" class="cloze" data-cloze-id="c1" aria-pressed="false" aria-label="Reveal cloze answer c1"><span class="cloze-answer">Paris</span></button>.
+The capital of Japan is <button type="button" class="cloze" data-cloze-id="c2" aria-pressed="false" aria-label="Reveal cloze answer c2"><span class="cloze-answer">Tokyo</span></button>.
+The capital of Vietnam is <button type="button" class="cloze" data-cloze-id="c3" aria-pressed="false" aria-label="Reveal cloze answer c3"><span class="cloze-answer">Hanoi</span></button>.</p>
+  <button type="button" class="cloze-reveal-all">Reveal all</button>
+</div>
+
+<div class="callout callout-info"><strong style="display: block; margin-bottom: 8px;">📝 Note</strong><div>Answers are plain text — do not put backticks, <code>**</code> or other markup inside <code>{{cN::}}</code>. In <code>.mdx</code> files the <code>cN</code> id is required: <code>{{answer}}</code> without an id collides with MDX expressions.</div></div>
+<h3 id="highlights" tabindex="-1">Highlights</h3>
+<p>Wrap a phrase in <code>==double equals==</code> to highlight it:</p>
+<div class="code-block-wrapper"><div class="code-block-container" data-code="Remember the ==one key takeaway== of this section.
+">
+  <div class="code-block-toolbar">
+    <button class="code-block-btn code-block-btn-copy" title="Copy code" aria-label="Copy code">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+      </svg>
+    </button>
+    <button class="code-block-btn code-block-btn-wrap" title="Wrap code" aria-label="Wrap code">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m16 16-3 3 3 3"/>
+        <path d="M3 12h14.5a1 1 0 0 1 0 7H13"/>
+        <path d="M3 19h6"/>
+        <path d="M3 5h18"/>
+      </svg>
+    </button>
+    <button class="code-block-btn code-block-btn-fullscreen" title="Fullscreen" aria-label="Fullscreen">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="m15 15 6 6"/>
+        <path d="m15 9 6-6"/>
+        <path d="M21 16v5h-5"/>
+        <path d="M21 8V3h-5"/>
+        <path d="M3 16v5h5"/>
+        <path d="m3 21 6-6"/>
+        <path d="M3 8V3h5"/>
+        <path d="M9 9 3 3"/>
+      </svg>
+    </button>
+  </div>
+  <pre><code class="hljs language-markdown">Remember the ==one key takeaway== of this section.
+</code></pre>
+</div></div>
+
+<p>renders as:</p>
+<p>Remember the <mark>one key takeaway</mark> of this section.</p>
+<h3 id="timelines" tabindex="-1">Timelines</h3>
+<p>A <code>timeline</code> fence holds a JSON array of <code>{ &quot;time&quot;, &quot;title&quot;, &quot;description&quot; }</code> events (<code>description</code> is optional):</p>
+<div class="code-block-wrapper"><div class="code-block-container" data-code="```timeline
+[
+  { &quot;time&quot;: &quot;1995&quot;, &quot;title&quot;: &quot;JavaScript born&quot;, &quot;description&quot;: &quot;Netscape introduced JavaScript.&quot; },
+  { &quot;time&quot;: &quot;2009&quot;, &quot;title&quot;: &quot;Node.js released&quot;, &quot;description&quot;: &quot;JavaScript moves to the server.&quot; },
+  { &quot;time&quot;: &quot;2015&quot;, &quot;title&quot;: &quot;ES6 lands&quot; }
+]
+```
+">
+  <div class="code-block-toolbar">
+    <button class="code-block-btn code-block-btn-copy" title="Copy code" aria-label="Copy code">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+      </svg>
+    </button>
+    <button class="code-block-btn code-block-btn-wrap" title="Wrap code" aria-label="Wrap code">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m16 16-3 3 3 3"/>
+        <path d="M3 12h14.5a1 1 0 0 1 0 7H13"/>
+        <path d="M3 19h6"/>
+        <path d="M3 5h18"/>
+      </svg>
+    </button>
+    <button class="code-block-btn code-block-btn-fullscreen" title="Fullscreen" aria-label="Fullscreen">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="m15 15 6 6"/>
+        <path d="m15 9 6-6"/>
+        <path d="M21 16v5h-5"/>
+        <path d="M21 8V3h-5"/>
+        <path d="M3 16v5h5"/>
+        <path d="m3 21 6-6"/>
+        <path d="M3 8V3h5"/>
+        <path d="M9 9 3 3"/>
+      </svg>
+    </button>
+  </div>
+  <pre><code class="hljs language-markdown"><span class="hljs-code">```timeline
+[
+  { &quot;time&quot;: &quot;1995&quot;, &quot;title&quot;: &quot;JavaScript born&quot;, &quot;description&quot;: &quot;Netscape introduced JavaScript.&quot; },
+  { &quot;time&quot;: &quot;2009&quot;, &quot;title&quot;: &quot;Node.js released&quot;, &quot;description&quot;: &quot;JavaScript moves to the server.&quot; },
+  { &quot;time&quot;: &quot;2015&quot;, &quot;title&quot;: &quot;ES6 lands&quot; }
+]
+```</span>
+</code></pre>
+</div></div>
+
+<p>renders as:</p>
+<div class="timeline">
+  <div class="timeline-item">
+    <div class="timeline-marker" aria-hidden="true"></div>
+    <div class="timeline-time">1995</div>
+    <div class="timeline-body">
+      <div class="timeline-title">JavaScript born</div>
+      <div class="timeline-description">Netscape introduced JavaScript.</div>
+      </div>
+  </div>
+  <div class="timeline-item">
+    <div class="timeline-marker" aria-hidden="true"></div>
+    <div class="timeline-time">2009</div>
+    <div class="timeline-body">
+      <div class="timeline-title">Node.js released</div>
+      <div class="timeline-description">JavaScript moves to the server.</div>
+      </div>
+  </div>
+  <div class="timeline-item">
+    <div class="timeline-marker" aria-hidden="true"></div>
+    <div class="timeline-time">2015</div>
+    <div class="timeline-body">
+      <div class="timeline-title">ES6 lands</div>
+      </div>
+  </div>
+</div>
+
+<h3 id="tabs" tabindex="-1">Tabs</h3>
+<p>A <code>tabs</code> fence holds a JSON array of <code>{ &quot;label&quot;, &quot;content&quot; }</code> panels. Panel content is rendered as full markdown:</p>
+<div class="code-block-wrapper"><div class="code-block-container" data-code="```tabs
+[
+  { &quot;label&quot;: &quot;npm&quot;, &quot;content&quot;: &quot;Run `npm install mdsvr`.&quot; },
+  { &quot;label&quot;: &quot;npx&quot;, &quot;content&quot;: &quot;Run `npx mdsvr ./docs` without installing.&quot; }
+]
+```
+">
+  <div class="code-block-toolbar">
+    <button class="code-block-btn code-block-btn-copy" title="Copy code" aria-label="Copy code">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+      </svg>
+    </button>
+    <button class="code-block-btn code-block-btn-wrap" title="Wrap code" aria-label="Wrap code">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m16 16-3 3 3 3"/>
+        <path d="M3 12h14.5a1 1 0 0 1 0 7H13"/>
+        <path d="M3 19h6"/>
+        <path d="M3 5h18"/>
+      </svg>
+    </button>
+    <button class="code-block-btn code-block-btn-fullscreen" title="Fullscreen" aria-label="Fullscreen">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="m15 15 6 6"/>
+        <path d="m15 9 6-6"/>
+        <path d="M21 16v5h-5"/>
+        <path d="M21 8V3h-5"/>
+        <path d="M3 16v5h5"/>
+        <path d="m3 21 6-6"/>
+        <path d="M3 8V3h5"/>
+        <path d="M9 9 3 3"/>
+      </svg>
+    </button>
+  </div>
+  <pre><code class="hljs language-markdown"><span class="hljs-code">```tabs
+[
+  { &quot;label&quot;: &quot;npm&quot;, &quot;content&quot;: &quot;Run `npm install mdsvr`.&quot; },
+  { &quot;label&quot;: &quot;npx&quot;, &quot;content&quot;: &quot;Run `npx mdsvr ./docs` without installing.&quot; }
+]
+```</span>
+</code></pre>
+</div></div>
+
+<p>renders as:</p>
+<div class="tabs-container">
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" aria-selected="true" data-tab-index="0" class="tab active">npm</button>
+    <button type="button" role="tab" aria-selected="false" data-tab-index="1" class="tab">npx</button>
+  </div>
+  <div role="tabpanel" data-tab-panel="0" class="tab-content">
+<p>Run <code>npm install mdsvr</code>.</p>
+  </div>
+  <div role="tabpanel" data-tab-panel="1" class="tab-content" hidden>
+<p>Run <code>npx mdsvr ./docs</code> without installing.</p>
+  </div>
+</div>
+
 
       </article>
       <nav class="prev-next-nav">
@@ -2620,6 +3472,7 @@ New line starts here.</p>
 <li class="toc-item"><a href="#table-with-alignment">Table with alignment</a></li>
 </ul>
 <li class="toc-item"><a href="#html">HTML</a></li>
+<li class="toc-item"><a href="#collapsible-sections">Collapsible Sections</a></li>
 <li class="toc-item"><a href="#escaping-characters">Escaping Characters</a></li>
 <li class="toc-item"><a href="#line-breaks">Line Breaks</a></li>
 <li class="toc-item"><a href="#emojis">Emojis</a></li>
@@ -2635,6 +3488,14 @@ New line starts here.</p>
 <li class="toc-item"><a href="#mermaid-diagrams">Mermaid Diagrams</a></li>
 <ul class="toc-list toc-level-3">
 <li class="toc-item"><a href="#database-schema-diagram">Database Schema Diagram</a></li>
+</ul>
+<li class="toc-item"><a href="#learning-content-blocks">Learning Content Blocks</a></li>
+<ul class="toc-list toc-level-3">
+<li class="toc-item"><a href="#flashcard-decks">Flashcard Decks</a></li>
+<li class="toc-item"><a href="#cloze-deletions">Cloze Deletions</a></li>
+<li class="toc-item"><a href="#highlights">Highlights</a></li>
+<li class="toc-item"><a href="#timelines">Timelines</a></li>
+<li class="toc-item"><a href="#tabs">Tabs</a></li>
 </ul>
 </ul>
 </ul>
@@ -3650,12 +4511,188 @@ function initQuizzes() {
   });
 }
 
+// Flashcard decks: click the card (or press Enter/Space) to flip front/back
+// with a 3D rotate; the slivers of neighbouring cards on either side are the
+// prev/next controls. Delegated so no per-deck wiring is needed.
+function initFlashcards() {
+  function cardIndex(deck) {
+    var cards = deck.querySelectorAll('.flashcard');
+    for (var i = 0; i < cards.length; i++) {
+      if (!cards[i].hidden && !cards[i].classList.contains('flashcard-exiting')) return i;
+    }
+    return -1;
+  }
+  function updatePeeks(deck) {
+    var cards = deck.querySelectorAll('.flashcard');
+    var idx = cardIndex(deck);
+    var prev = deck.querySelector('.flashcard-peek-prev');
+    var next = deck.querySelector('.flashcard-peek-next');
+    if (prev) prev.hidden = idx <= 0;
+    if (next) next.hidden = idx === -1 || idx >= cards.length - 1;
+    var count = deck.querySelector('.flashcard-touch-count');
+    if (count && idx >= 0) count.textContent = idx + 1 + ' / ' + cards.length;
+  }
+  // Timestamp of the last real swipe; a release click inside 350ms is the
+  // same gesture, not a flip.
+  var suppressClickUntil = 0;
+  function flipCard(card) {
+    if (card) card.classList.toggle('flipped');
+  }
+  function showCard(deck, delta) {
+    var cards = deck.querySelectorAll('.flashcard');
+    var idx = cardIndex(deck);
+    if (idx === -1) return;
+    var next = Math.min(cards.length - 1, Math.max(0, idx + delta));
+    if (next === idx) return;
+    var old = cards[idx];
+    var dir = delta > 0 ? 'next' : 'prev';
+    // The outgoing card slides away in the swipe direction; the incoming
+    // card slides in from the same side, matching the drag motion.
+    old.classList.add('flashcard-exiting', 'flashcard-exit-' + dir);
+    setTimeout(function() {
+      old.hidden = true;
+      old.classList.remove('flashcard-exiting', 'flashcard-exit-next', 'flashcard-exit-prev');
+      old.style.transform = '';
+      old.style.transition = '';
+    }, 250);
+    var card = cards[next];
+    card.hidden = false;
+    card.classList.remove('flipped', 'flashcard-enter-next', 'flashcard-enter-prev');
+    card.style.transform = '';
+    card.style.transition = '';
+    void card.offsetWidth;
+    card.classList.add('flashcard-enter-' + dir);
+    updatePeeks(deck);
+  }
+  document.addEventListener('click', function(e) {
+    var target = e.target && e.target.closest ? e.target : null;
+    if (!target) return;
+    var peek = target.closest('.flashcard-peek');
+    if (peek) {
+      var deck = peek.closest('.flashcard-deck');
+      if (!deck) return;
+      showCard(deck, peek.classList.contains('flashcard-peek-prev') ? -1 : 1);
+      return;
+    }
+    var inner = target.closest('.flashcard-inner');
+    if (inner && Date.now() >= suppressClickUntil) {
+      flipCard(inner.closest('.flashcard'));
+    }
+  });
+  document.addEventListener('keydown', function(e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    var inner = e.target && e.target.closest ? e.target.closest('.flashcard-inner') : null;
+    if (!inner) return;
+    e.preventDefault();
+    flipCard(inner.closest('.flashcard'));
+  });
+  // Touch swipe flips through the deck with an elastic drag; vertical pans
+  // are left to the browser (touch-action: pan-y on .flashcard).
+  document.addEventListener('touchstart', function(e) {
+    var inner = e.target && e.target.closest ? e.target.closest('.flashcard-inner') : null;
+    if (!inner) return;
+    var t = e.touches[0];
+    inner._swipe = { x: t.clientX, y: t.clientY, dx: 0, vx: 0, lastX: t.clientX, lastT: Date.now() };
+  }, { passive: true });
+  document.addEventListener('touchmove', function(e) {
+    var inner = e.target && e.target.closest ? e.target.closest('.flashcard-inner') : null;
+    var s = inner && inner._swipe;
+    if (!s) return;
+    var t = e.touches[0];
+    var dx = t.clientX - s.x;
+    var dy = t.clientY - s.y;
+    if (Math.abs(dy) > Math.abs(dx)) { s.dx = 0; return; }
+    s.dx = dx;
+    var now = Date.now();
+    var dt = now - s.lastT;
+    if (dt > 0) s.vx = (t.clientX - s.lastX) / dt * 1000;
+    s.lastX = t.clientX;
+    s.lastT = now;
+    var card = inner.closest('.flashcard');
+    if (card) {
+      card.style.transition = 'none';
+      card.style.transform = 'translateX(' + dx * 0.18 + 'px)';
+    }
+  }, { passive: true });
+  document.addEventListener('touchend', function(e) {
+    var inner = e.target && e.target.closest ? e.target.closest('.flashcard-inner') : null;
+    var s = inner && inner._swipe;
+    if (!s) return;
+    delete inner._swipe;
+    var card = inner.closest('.flashcard');
+    if (card) {
+      card.style.transition = '';
+      card.style.transform = '';
+    }
+    var dx = s.dx;
+    var swipe = dx < -60 || s.vx < -400 ? 1 : dx > 60 || s.vx > 400 ? -1 : 0;
+    if (Math.abs(dx) > 8 || swipe !== 0) suppressClickUntil = Date.now() + 350;
+    if (swipe !== 0) showCard(inner.closest('.flashcard-deck'), swipe);
+  }, { passive: true });
+  document.addEventListener('touchcancel', function(e) {
+    var inner = e.target && e.target.closest ? e.target.closest('.flashcard-inner') : null;
+    if (inner && inner._swipe) {
+      delete inner._swipe;
+      var card = inner.closest('.flashcard');
+      if (card) {
+        card.style.transition = '';
+        card.style.transform = '';
+      }
+    }
+  }, { passive: true });
+}
+
+// Cloze deletions: click a {{cN::answer}} button to reveal the answer;
+// .cloze-reveal-all opens every marker in its cloze block. Buttons fire
+// click on Enter/Space natively, so no key handling is needed.
+function initClozes() {
+  function reveal(cloze, show) {
+    cloze.classList.toggle('revealed', show);
+    cloze.setAttribute('aria-pressed', String(show));
+    var id = cloze.getAttribute('data-cloze-id');
+    cloze.setAttribute(
+      'aria-label',
+      (show ? 'Hide cloze answer' : 'Reveal cloze answer') + (id ? ' ' + id : ''),
+    );
+  }
+  function syncRevealAll(block) {
+    var btn = block && block.querySelector('.cloze-reveal-all');
+    if (!btn) return;
+    var clozes = block.querySelectorAll('.cloze');
+    var allShown = clozes.length > 0 &&
+      Array.prototype.every.call(clozes, function(c) {
+        return c.classList.contains('revealed');
+      });
+    btn.textContent = allShown ? 'Hide all' : 'Reveal all';
+    btn.setAttribute('aria-pressed', String(allShown));
+  }
+  document.addEventListener('click', function(e) {
+    var target = e.target && e.target.closest ? e.target : null;
+    if (!target) return;
+    var revealAll = target.closest('.cloze-reveal-all');
+    if (revealAll) {
+      var block = revealAll.closest('.cloze-block');
+      if (block) {
+        var show = revealAll.getAttribute('aria-pressed') !== 'true';
+        block.querySelectorAll('.cloze').forEach(function(c) {
+          reveal(c, show);
+        });
+        syncRevealAll(block);
+      }
+      return;
+    }
+    var cloze = target.closest('.cloze');
+    if (cloze) {
+      reveal(cloze, !cloze.classList.contains('revealed'));
+      syncRevealAll(cloze.closest('.cloze-block'));
+    }
+  });
+}
+
 // MDX <Tabs>: panels are pre-rendered with data-tab-panel; one delegated
 // handler switches tabs without React hydration.
 function initTabs() {
-  document.addEventListener('click', function(e) {
-    var tab = e.target && e.target.closest ? e.target.closest('.tabs .tab[data-tab-index]') : null;
-    if (!tab) return;
+  function activate(tab) {
     var container = tab.closest('.tabs-container');
     if (!container) return;
     var index = tab.getAttribute('data-tab-index');
@@ -3667,6 +4704,28 @@ function initTabs() {
     container.querySelectorAll('[data-tab-panel]').forEach(function(panel) {
       panel.hidden = panel.getAttribute('data-tab-panel') !== index;
     });
+  }
+  document.addEventListener('click', function(e) {
+    var tab = e.target && e.target.closest ? e.target.closest('.tabs .tab[data-tab-index]') : null;
+    if (tab) activate(tab);
+  });
+  document.addEventListener('keydown', function(e) {
+    var tab = e.target && e.target.closest ? e.target.closest('.tabs .tab[data-tab-index]') : null;
+    if (!tab) return;
+    var keys = { ArrowLeft: -1, ArrowRight: 1, Home: 'first', End: 'last' };
+    var dir = keys[e.key];
+    if (dir === undefined) return;
+    e.preventDefault();
+    var tabs = Array.prototype.slice.call(
+      tab.closest('.tabs').querySelectorAll('.tab[data-tab-index]'),
+    );
+    var idx = tabs.indexOf(tab);
+    var next =
+      dir === 'first' ? 0 :
+      dir === 'last' ? tabs.length - 1 :
+      (idx + dir + tabs.length) % tabs.length;
+    tabs[next].focus();
+    activate(tabs[next]);
   });
 }
 
@@ -3682,6 +4741,8 @@ if (document.readyState === 'loading') {
     initTableToolbars();
     initQuizzes();
     initTabs();
+    initFlashcards();
+    initClozes();
   });
 } else {
   initSidebarState();
@@ -3693,6 +4754,8 @@ if (document.readyState === 'loading') {
   initTableToolbars();
   initQuizzes();
   initTabs();
+  initFlashcards();
+  initClozes();
 }
   </script>
 </body>
