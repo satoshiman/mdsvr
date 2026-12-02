@@ -2,6 +2,12 @@
 import React from "react";
 import { renderQuizBlock } from "./quiz.js";
 import { renderMermaid } from "./mermaid.js";
+import {
+  renderClozeBlock,
+  renderFlashcardBlock,
+  renderTabsBlock,
+  renderTimelineBlock,
+} from "./content-blocks.js";
 
 interface CalloutProps {
   type?: "info" | "warning" | "danger" | "success" | "tip";
@@ -93,11 +99,17 @@ export function CardGroup({ cols = 2, children }: CardGroupProps) {
 }
 
 interface TabsProps {
-  items: string[];
+  items?: string[];
+  source?: string;
   children: React.ReactNode;
 }
 
-export function Tabs({ items, children }: TabsProps) {
+export function Tabs({ items = [], source, children }: TabsProps) {
+  // ```tabs JSON fences arrive as <Tabs source="..."> — render through the
+  // shared block renderer so both pipelines emit identical markup.
+  if (source !== undefined) {
+    return <div dangerouslySetInnerHTML={{ __html: renderTabsBlock(source) }} />;
+  }
   // No client-side hydration: every panel is rendered and switching is done
   // by the delegated click handler in the page template (initTabs).
   const panels = React.Children.toArray(children);
@@ -153,10 +165,7 @@ export function Accordion({ title, children }: AccordionProps) {
   // the client, so the collapsible uses native <details>/<summary>.
   return (
     <details className="accordion">
-      <summary className="accordion-summary">
-        {title}
-        <span className="accordion-icon">▼</span>
-      </summary>
+      <summary className="accordion-summary">{title}</summary>
       <div className="accordion-content">{children}</div>
     </details>
   );
@@ -285,6 +294,26 @@ export function Quiz({ source }: QuizProps) {
   return <div dangerouslySetInnerHTML={{ __html: renderQuizBlock(source) }} />;
 }
 
+interface SourceProps {
+  source: string;
+}
+
+export function Flashcard({ source }: SourceProps) {
+  return (
+    <div dangerouslySetInnerHTML={{ __html: renderFlashcardBlock(source) }} />
+  );
+}
+
+export function Cloze({ source }: SourceProps) {
+  return <div dangerouslySetInnerHTML={{ __html: renderClozeBlock(source) }} />;
+}
+
+export function Timeline({ source }: SourceProps) {
+  return (
+    <div dangerouslySetInnerHTML={{ __html: renderTimelineBlock(source) }} />
+  );
+}
+
 function escapeHtml(text: string): string {
   const map: Record<string, string> = {
     "&": "&amp;",
@@ -308,4 +337,7 @@ export const builtinComponents = {
   Badge,
   Mermaid,
   Quiz,
+  Flashcard,
+  Cloze,
+  Timeline,
 };

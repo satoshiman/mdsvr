@@ -75,6 +75,8 @@ docs/
 │   └── mermaid.md            # Mermaid diagrams
 ├── 04-reference/                # API/Reference
 │   └── README.md             # CLI reference
+├── 05-agent-skills/             # Agent skills for docs, courses, ebooks
+│   └── README.md             # Skill install & usage
 └── 10-changelog/                # Release notes
     └── README.md             # Version history
 ```
@@ -89,6 +91,7 @@ docs/
 - **[Deployment](./02-settings/)** — Go live
 - **[Features](./03-features/)** — See all features
 - **[CLI Reference](./04-reference/)** — Command reference
+- **[Agent Skills](./05-agent-skills/)** — Generate docs, courses & ebooks with AI agents
 - **[Changelog](./10-changelog/)** - Release notes
 
 ---

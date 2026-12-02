@@ -1,6 +1,6 @@
 ---
 name: mdsvr-to-epub
-description: Convert an mdsvr documentation folder (a doc site served or exported by mdsvr) into a single valid EPUB 3 ebook. Understands mdsvr conventions — README.md directory indexes, numeric-prefix ordering, _mdsvr/settings.json metadata, mdsvr-style internal links (./page, ./dir/, no extension), .mdx files and components (Callout, Mermaid, Steps, Tabs, Card, Badge). Renders ```mermaid blocks to PNG via mermaid.ink, LaTeX math ($..$, $$..$$, ```math) to PNG via latex.codecogs.com, converts ```quiz blocks to static Q&A, and draws wide tables to PNG with Pillow.
+description: Convert an mdsvr documentation folder (a doc site served or exported by mdsvr) into a single valid EPUB 3 ebook. Understands mdsvr conventions — README.md directory indexes, numeric-prefix ordering, _mdsvr/settings.json metadata, mdsvr-style internal links (./page, ./dir/, no extension), .mdx files and components (Callout, Mermaid, Steps, Tabs, Card, Badge, Accordion, Flashcard, Cloze, Timeline). Renders ```mermaid blocks to PNG via mermaid.ink, LaTeX math ($..$, $$..$$, ```math) to PNG via latex.codecogs.com, converts ```quiz blocks to static Q&A and ```flashcard/```timeline/```tabs/```cloze blocks to static equivalents, and draws wide tables to PNG with Pillow.
 argument-hint: "[--input <docs_dir|file> ...] [--output <path>] [--title <t>] [--author <a>] [--language <code>]"
 allowed-tools:
   - read
@@ -75,9 +75,11 @@ Options:
 3. **MDX downgrade.** `.mdx` files (and `.md` files containing components)
    are preprocessed: `import`/`export` lines removed, `<Callout type="…">`
    becomes a styled GitHub alert, `<Mermaid>` becomes a ` ```mermaid `
-   block, `<Steps>`, `<Tabs>`/`<Tab label>` , `<Card>`, `<CardGroup>`,
-   `<Accordion>`, `<CodeGroup>` are unwrapped, `<Badge>x</Badge>` becomes
-   inline code. Interactive behavior is lost — content is preserved.
+   block, `<Flashcard|Cloze|Timeline|Tabs source="…">` becomes the matching
+   fenced block, `<Accordion title="…">` keeps its title as a bold lead-in,
+   `<Steps>`, `<Tabs>`/`<Tab label>` , `<Card>`, `<CardGroup>`,
+   `<CodeGroup>` are unwrapped, `<Badge>x</Badge>` becomes inline code.
+   Interactive behavior is lost — content is preserved.
 4. **Mermaid → PNG.** Every ` ```mermaid ` block renders via the
    mermaid.ink API (e-reader safe — no SVG/JS), landscape diagrams rotate
    90°, and results pad onto the `--mermaid-aspect` canvas. Renders cache
@@ -92,19 +94,26 @@ Options:
    list with an answer key (True/False rendered as A/B options,
    `self-check` shows the model answer in the key). EPUB is not
    interactive, so grading/scoring is dropped.
-7. **Wide tables → PNG.** Tables wider than `--table-image-cols` columns
+7. **Learning blocks & inline marks → static markup.** ` ```flashcard `
+   becomes a numbered front/back card list, ` ```timeline ` a bullet list
+   (`**time** title: description`), ` ```tabs ` labeled markdown panels,
+   ` ```cloze ` its unwrapped passage. Inline `{{cN::answer}}` clozes and
+   `==highlights==` render bold, `- [x]`/`- [ ]` task items become
+   `☑`/`☐`, and `<details>`/`<summary>` unwraps keeping the summary as a
+   bold lead-in. Malformed JSON blocks keep their source with a warning.
+8. **Wide tables → PNG.** Tables wider than `--table-image-cols` columns
    are drawn locally with Pillow into `<doc-dir>/images/tables/`.
-8. **Internal links.** mdsvr-style links are resolved to EPUB chapter
+9. **Internal links.** mdsvr-style links are resolved to EPUB chapter
    links: `./page`, `./page.md`, `./dir/` (→ dir README), `../page`,
    `/absolute/path`, and `#anchor` fragments — including cross-chapter
    anchors (each `##`-split chapter keeps its heading `id`s). Links that
    don't resolve to a doc in the set are left as-is.
-9. **Alerts.** GitHub `> [!NOTE|TIP|WARNING|CAUTION|IMPORTANT]` alerts
-   become styled blockquotes (colored border + background).
-10. **Chapters & TOC.** Each doc file splits into chapters at `## `
+10. **Alerts.** GitHub `> [!NOTE|TIP|WARNING|CAUTION|IMPORTANT]` alerts
+    become styled blockquotes (colored border + background).
+11. **Chapters & TOC.** Each doc file splits into chapters at `## `
     headings; the file becomes a part in the nested `nav.xhtml` TOC, in
     sidebar order.
-11. **Images & cover.** All referenced local images are embedded
+12. **Images & cover.** All referenced local images are embedded
     (`/assets/…` resolves against the docs root); the first image becomes
     the cover unless `--cover` is given.
 

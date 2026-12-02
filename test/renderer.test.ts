@@ -2,6 +2,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert";
 import { renderMarkdown } from "../src/renderer/markdown.js";
 import { renderMdx } from "../src/renderer/mdx.js";
+import { renderPage } from "../src/template/index.js";
 import { SettingsSchema, type Settings } from "../src/settings/index.js";
 
 describe("renderer", () => {
@@ -258,6 +259,30 @@ describe("renderer", () => {
     assert.ok(result.html.includes("accordion-content"));
   });
 
+  it("passes raw <details>/<summary> through and styles them like accordions", async () => {
+    const source =
+      "<details>\n<summary>Title</summary>\n\nBody **text**.\n\n</details>";
+
+    const md = renderMarkdown(source, settings);
+    assert.ok(md.html.includes("<details>"));
+    assert.ok(md.html.includes("<summary>Title</summary>"));
+    assert.ok(md.html.includes("<strong>text</strong>"));
+
+    const mdx = await renderMdx(source, SettingsSchema.parse({}));
+    assert.ok(mdx.html.includes("<details>"));
+    assert.ok(mdx.html.includes("<summary>"));
+
+    const page = renderPage({
+      title: "T",
+      body: md.html,
+      filePath: "/t",
+      settings: SettingsSchema.parse({}),
+      urlPath: "/t",
+    });
+    assert.ok(page.includes(".markdown-body details > summary"));
+    assert.ok(page.includes(".markdown-body details[open]"));
+  });
+
   it("renders mermaid block to SVG with toolbar and source panel", () => {
     const md = "```mermaid\nflowchart TD\n  A --> B\n```";
     const result = renderMarkdown(md, settings);
@@ -335,5 +360,41 @@ describe("renderer", () => {
     const md = "```\n$x + y$\n```";
     const result = renderMarkdown(md, settings);
     assert.ok(!result.html.includes('class="katex"'));
+  });
+
+  it("renders task list checkboxes", () => {
+    const md = "- [x] Completed task\n- [ ] Incomplete task";
+    const result = renderMarkdown(md, settings);
+    assert.ok(result.html.includes('class="task-list-item"'));
+    assert.ok(result.html.includes('type="checkbox"'));
+    assert.ok(result.html.includes("checked"));
+    assert.ok(!result.html.includes("[x]"));
+    assert.ok(!result.html.includes("[ ]"));
+  });
+
+  it("keeps non-task list items unchanged", () => {
+    const md = "- regular item\n- [link](https://example.com)";
+    const result = renderMarkdown(md, settings);
+    assert.ok(!result.html.includes("task-list-item"));
+  });
+
+  it("wraps a standalone image in a centered figure with caption", () => {
+    const md = '![diagram](./assets/flow.png "Pipeline overview")';
+    const result = renderMarkdown(md, settings);
+    assert.ok(result.html.includes('<figure class="md-figure">'));
+    assert.ok(result.html.includes("<figcaption>Pipeline overview</figcaption>"));
+  });
+
+  it("centers a standalone image without caption when no title", () => {
+    const md = "![diagram](./assets/flow.png)";
+    const result = renderMarkdown(md, settings);
+    assert.ok(result.html.includes('<figure class="md-figure">'));
+    assert.ok(!result.html.includes("<figcaption>"));
+  });
+
+  it("keeps inline images inside a paragraph", () => {
+    const md = "Text before ![icon](./assets/icon.png) and after.";
+    const result = renderMarkdown(md, settings);
+    assert.ok(!result.html.includes("md-figure"));
   });
 });

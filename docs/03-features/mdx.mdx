@@ -218,6 +218,8 @@ Create collapsible sections:
   Built-in components are available. Custom components coming in v3!
 </Accordion>
 
+In `.md` files, or in MDX without the component, native `<details>` / `<summary>` markup renders with the same accordion style.
+
 ## Badge
 
 Add status badges inline:
@@ -272,6 +274,42 @@ interactive self-grading quizzes. You can also embed a quiz directly with the
 See [Interactive Quizzes](./quiz) for the full JSON format. Disable the
 component with `"mdx.components": { "Quiz": false }` — quiz fences then render
 as plain code blocks.
+
+## Learning Content Blocks
+
+The learning blocks from [Markdown Formats](./markdown) work in `.mdx` too:
+` ```flashcard `, ` ```timeline `, ` ```tabs ` and ` ```cloze ` fences render
+identically, and inline `{{cN::answer}}` cloze deletions and `==highlights==`
+are supported in body text:
+
+A cloze in MDX: {{c1::the card id is required here}}.
+
+A highlight in MDX: ==works the same as .md==.
+
+```flashcard
+[
+  { "front": "Does MDX support flashcard decks?", "back": "Yes, via flashcard fences." }
+]
+```
+
+<Callout type="warning">
+  In `.mdx` files the `cN` card id is required: bare `{{answer}}` is parsed
+  as an MDX expression and fails to compile. Inside ` ```cloze ` fences any
+  `{{answer}}` form works.
+</Callout>
+
+Each fence maps to a component that takes the raw payload via `source`:
+
+```mdx
+<Flashcard source='[{"front": "Q", "back": "A"}]' />
+<Cloze source="The capital of France is {{c1::Paris}}." />
+<Timeline source='[{"time": "2024", "title": "Event"}]' />
+<Tabs source='[{"label": "npm", "content": "Run `npm install`."}]' />
+```
+
+Disable any of them with `"mdx.components": { "Flashcard": false }` (same for
+`Cloze`, `Timeline`, `Tabs`); the corresponding fence then renders as a plain
+code block.
 
 ## Frontmatter
 

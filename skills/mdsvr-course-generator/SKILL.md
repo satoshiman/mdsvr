@@ -144,6 +144,12 @@ Every lesson contains, in order:
 8. Quiz (only if the learner wanted it)
 9. Summary and Next Steps
 
+Where they aid memorization, sprinkle in the learning blocks from
+`references/mdsvr-rules.md` section 9: ` ```flashcard ` decks for key terms,
+`{{cN::answer}}` cloze deletions in review passages, ` ```timeline ` for
+chronologies, ` ```tabs ` for tool/OS variants, `==highlights==` for the single
+point that must stick.
+
 ### Expert Corner (mandatory in every lesson)
 
 Teach like a practitioner sharing hard-won knowledge. Include a mix of:

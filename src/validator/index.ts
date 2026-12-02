@@ -4,6 +4,10 @@ import { readdir } from "node:fs/promises";
 import GithubSlugger, { slug as githubSlug } from "github-slugger";
 import { slugify } from "../renderer/slugify.js";
 import { parseQuiz } from "../renderer/quiz.js";
+import {
+  parseContentBlock,
+  type JsonBlockLang,
+} from "../renderer/content-blocks.js";
 import { fencedCodeLines } from "../markdown-fences.js";
 
 export interface ValidationError {
@@ -22,7 +26,8 @@ export interface ValidationError {
     | "link-with-extension"
     | "filename-with-dots"
     | "outside-root"
-    | "invalid-quiz";
+    | "invalid-quiz"
+    | "invalid-content-block";
   message: string;
   suggestion?: string;
   autofix?: string;
@@ -879,18 +884,28 @@ function validateFilename(
 }
 
 /**
- * Extract ```quiz fenced blocks with their opening line numbers.
- * Tracks the opening fence marker (``` or ~~~, any length) so quiz examples
- * nested inside longer fences are not mistaken for real blocks.
+ * Extract content-payload fenced blocks (```quiz, ```flashcard, ```tabs,
+ * ```timeline, ```cloze) with their opening line numbers. Tracks the opening
+ * fence marker (``` or ~~~, any length) so examples nested inside longer
+ * fences are not mistaken for real blocks.
  */
-function extractQuizBlocks(
+const CONTENT_FENCE_LANGS = new Set([
+  "quiz",
+  "flashcard",
+  "tabs",
+  "timeline",
+  "cloze",
+]);
+
+function extractContentBlocks(
   content: string,
-): Array<{ json: string; line: number }> {
-  const blocks: Array<{ json: string; line: number }> = [];
+): Array<{ lang: string; body: string; line: number }> {
+  const blocks: Array<{ lang: string; body: string; line: number }> = [];
   const lines = content.split("\n");
 
-  let inQuiz = false;
+  let inBlock = false;
   let inOtherFence = false;
+  let blockLang = "";
   let fenceChar = "";
   let fenceLen = 0;
   let buffer: string[] = [];
@@ -899,14 +914,15 @@ function extractQuizBlocks(
   lines.forEach((line, index) => {
     const m = line.match(/^\s*(`{3,}|~{3,})(.*)$/);
 
-    if (!inQuiz && !inOtherFence) {
+    if (!inBlock && !inOtherFence) {
       if (m) {
         const marker = m[1];
         const info = m[2].trim().split(/\s+/)[0] ?? "";
         fenceChar = marker[0];
         fenceLen = marker.length;
-        if (info === "quiz") {
-          inQuiz = true;
+        if (CONTENT_FENCE_LANGS.has(info)) {
+          inBlock = true;
+          blockLang = info;
           buffer = [];
           startLine = index + 1;
         } else {
@@ -918,47 +934,69 @@ function extractQuizBlocks(
 
     // A fence closes on the same marker char with at least the same length
     if (m && m[1][0] === fenceChar && m[1].length >= fenceLen) {
-      if (inQuiz) {
-        blocks.push({ json: buffer.join("\n"), line: startLine });
+      if (inBlock) {
+        blocks.push({
+          lang: blockLang,
+          body: buffer.join("\n"),
+          line: startLine,
+        });
       }
-      inQuiz = false;
+      inBlock = false;
       inOtherFence = false;
       return;
     }
 
-    if (inQuiz) {
+    if (inBlock) {
       buffer.push(line);
     }
   });
 
-  // markdown-it treats EOF as a fence close, so an unclosed quiz block is
+  // markdown-it treats EOF as a fence close, so an unclosed block is
   // still rendered — validate it too.
-  if (inQuiz) {
-    blocks.push({ json: buffer.join("\n"), line: startLine });
+  if (inBlock) {
+    blocks.push({ lang: blockLang, body: buffer.join("\n"), line: startLine });
   }
 
   return blocks;
 }
 
 /**
- * Validate ```quiz blocks against the quiz JSON schema. No autofix — the
- * author must correct the JSON by hand.
+ * Validate content-payload fenced blocks against their contracts. JSON
+ * fences are schema-checked; a ```cloze fence only needs at least one
+ * {{cN::answer}} marker. No autofix — the author corrects the block by hand.
  */
-function validateQuizBlocks(
+function validateContentBlocks(
   content: string,
   filePath: string,
   rootDir: string,
 ): ValidationError[] {
   const errors: ValidationError[] = [];
-  for (const { json, line } of extractQuizBlocks(content)) {
-    const { error } = parseQuiz(json);
+  for (const { lang, body, line } of extractContentBlocks(content)) {
+    let error: string | undefined;
+    let type: ValidationError["type"];
+    let icon: string;
+    if (lang === "quiz") {
+      error = parseQuiz(body).error;
+      type = "invalid-quiz";
+      icon = "❓";
+    } else if (lang === "cloze") {
+      error = /\{\{[^}]*\}\}/.test(body)
+        ? undefined
+        : "cloze block contains no {{cN::answer}} deletion markers";
+      type = "invalid-content-block";
+      icon = "🧩";
+    } else {
+      error = parseContentBlock(lang as JsonBlockLang, body).error;
+      type = "invalid-content-block";
+      icon = "🧩";
+    }
     if (error) {
       errors.push({
         file: path.relative(rootDir, filePath),
         line,
-        type: "invalid-quiz",
+        type,
         message: error,
-        icon: "❓",
+        icon,
       });
     }
   }
@@ -1166,14 +1204,14 @@ export async function validateMarkdown(
     const structureErrors = checkStructure
       ? validateStructure(content, filePath, rootDir)
       : [];
-    // Quiz schema errors are content errors, not structural — always checked.
-    const quizErrors = validateQuizBlocks(content, filePath, rootDir);
+    // Content-block errors are content errors, not structural — always checked.
+    const blockErrors = validateContentBlocks(content, filePath, rootDir);
 
     errors.push(
       ...linkErrors,
       ...assetErrors,
       ...structureErrors,
-      ...quizErrors,
+      ...blockErrors,
     );
 
     // Apply autofix if enabled

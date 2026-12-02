@@ -7,6 +7,13 @@ import { slugify } from "./slugify.js";
 import { mathPlugin } from "./math.js";
 import { renderQuizBlock } from "./quiz.js";
 import { renderMermaid } from "./mermaid.js";
+import {
+  inlineMarksPlugin,
+  renderClozeBlock,
+  renderFlashcardBlock,
+  renderTabsBlock,
+  renderTimelineBlock,
+} from "./content-blocks.js";
 import { extractToc, type TocItem } from "./toc.js";
 
 // Convert GitHub-style callouts and triple-colon callouts in HTML to callout divs
@@ -55,6 +62,17 @@ export function convertGithubCallouts(html: string): string {
   );
 
   return html;
+}
+
+// Convert "- [x] / - [ ]" list items into checkbox task lists (GitHub GFM style).
+// markdown-it has no task list support; the MDX path gets it via remark-gfm,
+// which emits the same task-list-item markup this function produces.
+export function convertTaskLists(html: string): string {
+  return html.replace(
+    /<li>(\s*<p>)?\s*\[([ xX])\]\s*/g,
+    (_match, p, mark) =>
+      `<li class="task-list-item">${p ?? ""}<input type="checkbox" class="task-list-item-checkbox" disabled${mark.toLowerCase() === "x" ? " checked" : ""}> `,
+  );
 }
 
 export type { TocItem };
@@ -121,6 +139,22 @@ export function wrapTables(html: string): string {
     .replace(/<\/table>/g, "</table></div>");
 }
 
+/**
+ * Wrap a paragraph that contains only an image (optionally inside a link)
+ * in a `<figure>`; an img `title` becomes a muted `<figcaption>`. Applies to
+ * both pipelines — markdown-it and remark emit the same `<p><img></p>` shape.
+ */
+export function wrapStandaloneImages(html: string): string {
+  return html.replace(
+    /<p>\s*(<a[^>]*>)?\s*<img([^>]*)>\s*(<\/a>)?\s*<\/p>/g,
+    (match, aOpen, imgAttrs, aClose) => {
+      const title = imgAttrs.match(/\stitle="([^"]*)"/)?.[1];
+      const caption = title ? `<figcaption>${title}</figcaption>` : "";
+      return `<figure class="md-figure">${aOpen ?? ""}<img${imgAttrs}>${aClose ?? ""}${caption}</figure>`;
+    },
+  );
+}
+
 // Create markdown-it instance with the shared highlight/table/callout rules.
 function createMarkdownIt(): MarkdownIt {
   const md = new MarkdownIt({
@@ -131,6 +165,20 @@ function createMarkdownIt(): MarkdownIt {
       // Quiz blocks render to a <div> that the fence rule passes through
       if (lang === "quiz") {
         return renderQuizBlock(str);
+      }
+
+      // Learning content blocks (JSON fences + cloze text fence)
+      if (lang === "flashcard") {
+        return renderFlashcardBlock(str);
+      }
+      if (lang === "tabs") {
+        return renderTabsBlock(str);
+      }
+      if (lang === "timeline") {
+        return renderTimelineBlock(str);
+      }
+      if (lang === "cloze") {
+        return renderClozeBlock(str);
       }
 
       // Mermaid diagrams render to SVG at render time via Pele: colors
@@ -217,6 +265,9 @@ function createMarkdownIt(): MarkdownIt {
 
   md.use(mathPlugin);
 
+  // {{cN::answer}} cloze deletions and ==highlight== inline marks
+  md.use(inlineMarksPlugin);
+
   // Wrap tables in a scrollable container for mobile responsiveness
   md.renderer.rules.table_open = () => TABLE_OPEN_HTML;
   md.renderer.rules.table_close = () => TABLE_CLOSE_HTML;
@@ -239,6 +290,12 @@ export function renderMarkdown(
   // Convert GitHub-style callouts
   html = convertGithubCallouts(html);
 
+  // Convert task list markers to checkboxes
+  html = convertTaskLists(html);
+
+  // Wrap standalone images in centered figures
+  html = wrapStandaloneImages(html);
+
   // Extract TOC from rendered HTML
   const toc = extractToc(html);
 
@@ -252,6 +309,12 @@ export function renderMarkdownSimple(content: string): string {
 
   // Convert GitHub-style callouts
   html = convertGithubCallouts(html);
+
+  // Convert task list markers to checkboxes
+  html = convertTaskLists(html);
+
+  // Wrap standalone images in centered figures
+  html = wrapStandaloneImages(html);
 
   return html;
 }
