@@ -226,12 +226,15 @@ Configure the sidebar, breadcrumbs, and table of contents:
       "defaultOpen": true
     },
     "breadcrumbs": true,
+    "breadcrumbLabels": "title",
     "prevNextLinks": true,
     "tocEnabled": true,
     "tocMaxDepth": 3
   }
 }
 ```
+
+- `breadcrumbLabels` — `"title"` (default) labels each folder crumb with its README/index title (the same title the sidebar shows) and the final crumb with the page title; `"raw"` shows literal path segment names such as `02-folder-name`
 
 ### Search
 
@@ -394,7 +397,7 @@ Control the file table rendered on directory pages:
 **Options:**
 
 - `enabled`: Render the file table on auto-generated index pages for directories without a README/index (default: `true`)
-- `hideWhenReadme`: When `false` (default), README/index pages also append the file table below the rendered content. Set `true` to render only the document content
+- `hideWhenReadme`: When `false` (default), README/index pages also render the file table between the page title and the content. Set `true` to render only the document content
 
 Frontmatter `dirListing` overrides the README behavior per page:
 
@@ -404,12 +407,15 @@ dirListing: false  # hide the file table on this page
 ---
 ```
 
-Setting `dirListing: true` in frontmatter appends the file table to any document page, not just index files.
+Setting `dirListing: true` in frontmatter renders the file table below the title on any document page, not just index files.
 
-Notes:
+The listing renders as a card:
 
+- The header carries a back-to-parent button (disabled at the docs root), an entry count, and a collapse toggle; the collapsed state persists across pages
+- `.md`/`.mdx` files and folders display their inferred title (frontmatter, first H1, or index title; the same titles the sidebar shows), with the raw filename kept as muted secondary text
 - `.md`/`.mdx` entries link to their rendered doc pages; every other file links to the raw file and opens in a new tab
 - Index files (`README`, `index`) are never listed inside their own directory table
+- A folder containing only its index file renders no table at all, unless `dirListing: true` frontmatter forces it
 
 ### Footer
 
@@ -497,6 +503,7 @@ Here's a complete `_mdsvr/settings.json` with all available options:
       "defaultOpen": true
     },
     "breadcrumbs": true,
+    "breadcrumbLabels": "title",
     "prevNextLinks": true,
     "tocEnabled": true,
     "tocMaxDepth": 3
@@ -2781,9 +2788,24 @@ Example breadcrumb:
 Home / Features / Navigation
 ```
 
+### Label Source
+
+`navigation.breadcrumbLabels` controls how each crumb is labeled:
+
+- `"title"` (default) — folder crumbs use the title inferred from the folder's `README`/`index` file (the same title shown in the sidebar), and the final crumb uses the page title. Folders without a nav entry fall back to the raw segment.
+- `"raw"` — show literal path segment names, e.g. `02-folder-name`.
+
+```json
+{
+  "navigation": {
+    "breadcrumbLabels": "raw"
+  }
+}
+```
+
 ## Table of Contents
 
-The TOC (right sidebar) shows headings from the current page.
+The TOC (right sidebar) shows headings from the current page. Inline formatting in headings (`code`, math, bold, highlights) carries over to the TOC labels.
 
 ```json
 {
@@ -4358,6 +4380,28 @@ Source: https://mdsvr.js.org/docs/10-changelog/
 # Changelog
 
 All notable changes to mdsvr are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [semantic versioning](https://semver.org).
+
+## [2.9.1] - 2026-12-09
+
+### Added
+
+- **`navigation.breadcrumbLabels` setting.** Breadcrumbs now label folder crumbs with the title inferred from each folder's `README`/`index` file (the same title the sidebar shows) instead of humanizing the path segment, so `02-folder-name` no longer renders as `02 folder name`. Set `"raw"` to display literal path segment names; the JSON-LD `BreadcrumbList` uses the same labels.
+
+### Changed
+
+- **Directory file table moved above the page content.** On README/index pages the file table now renders between the page title and the Markdown body instead of being appended at the bottom; pages without an `<h1>` show it at the top.
+- **Directory listings restyled as a collapsible card.** The table loses its `Name`/`Size` header row and the `../` parent row; a card header now carries a back-to-parent button (disabled at the docs root), an entry count, and a collapse toggle whose state persists across pages. `.md`/`.mdx` files and folders display their inferred title (frontmatter, first h1, or index title, matching the sidebar) with the raw filename shown as muted secondary text.
+- **Table of contents keeps inline formatting.** TOC labels previously rendered as plain text; headings containing `code`, KaTeX, bold or highlights now show the same markup in the right sidebar as in the page body.
+
+### Fixed
+
+- **Duplicate breadcrumb level on folder index pages.** The index-file segment (`README.md`/`index.md`) counted as its own crumb, so a folder index rendered `Home / Guides / Guides`. Breadcrumbs now normalize to the canonical directory URL first, yielding `Home / Guides`.
+- **Empty file table below README-only folders.** A folder containing only its `README`/`index` file rendered a directory table with just `../` and an "Empty directory" row. The embedded listing is now skipped when there is nothing besides the index file to list (`dirListing: true` frontmatter still forces it).
+- **Inline markdown and math not rendered inside `==highlights==`.** `==text==` emitted its inner content verbatim, so `**bold**`, `` `code` `` and `$...$` inside a highlight displayed as raw source. The inner text now runs through the inline renderer on both `.md` and `.mdx` pages, and inline code inside a highlight drops its own background so the mark stays continuous (#72).
+- **Inline markdown and LaTeX not rendered inside `<summary>` titles.** In `.md` pages, `<details>` blocks arrive as raw HTML, so `code`, `**bold**` and `$...$` inside `<summary>` displayed literally. Summary titles now run through the inline renderer, matching `.mdx` output (#70, #65).
+- **Math inside `{{cN::...}}` cloze answers not recognized.** A `}` inside the answer (e.g. `$R_{starve}$`) ended the cloze match early and leaked raw source. Cloze scanning is now brace-aware on both `.md` and `.mdx` pages (#67).
+- **Pages deeper than `sidebar.depth` lost prev/next navigation.** The navigation tree stopped recursing at `navigation.sidebar.depth`, so pages below the displayed depth never entered the flattened prev/next list. The full tree is now built; `sidebar.depth` only limits what the sidebar renders (#68).
+- **Accordion `<summary>` titles too heavy.** Titles rendered at weight 600, and an authored `**`/`<strong>` inside them resolved `bolder` to 900 on some engines. Accordion and `<details>` titles now render at normal weight and bold markers inside them no longer add weight (#66). The disclosure `▼` glyph is replaced by a chevron icon that rotates 90° when open.
 
 ## [2.9.0] - 2026-12-02
 

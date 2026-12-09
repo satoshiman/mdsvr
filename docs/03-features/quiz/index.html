@@ -33,10 +33,10 @@
     <meta name="twitter:description" content="mdsvr renders quiz block against the schema and reports invalid-quiz errors with the fence&#x27;s line number — malformed JSON, missing fields, and out-of-range...">
     <meta name="twitter:image" content="https://mdsvr.js.org/docs/public/assets/og/03-features/quiz/index.jpg">
     <meta name="twitter:image:alt" content="Interactive Quizzes">
-    <meta property="article:published_time" content="2026-12-02">
-    <meta property="article:modified_time" content="2026-12-02">
+    <meta property="article:published_time" content="2026-12-09">
+    <meta property="article:modified_time" content="2026-12-09">
     <link rel="sitemap" type="application/xml" href="/docs/sitemap.xml">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"Interactive Quizzes","description":"mdsvr renders quiz block against the schema and reports invalid-quiz errors with the fence's line number — malformed JSON, missing fields, and out-of-range...","url":"https://mdsvr.js.org/docs/03-features/quiz/","image":"https://mdsvr.js.org/docs/public/assets/og/03-features/quiz/index.jpg","datePublished":"2026-12-02","dateModified":"2026-12-02"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://mdsvr.js.org/docs/"},{"@type":"ListItem","position":2,"name":"Features","item":"https://mdsvr.js.org/docs/03-features/"},{"@type":"ListItem","position":3,"name":"Interactive Quizzes","item":"https://mdsvr.js.org/docs/03-features/quiz/"}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"Interactive Quizzes","description":"mdsvr renders quiz block against the schema and reports invalid-quiz errors with the fence's line number — malformed JSON, missing fields, and out-of-range...","url":"https://mdsvr.js.org/docs/03-features/quiz/","image":"https://mdsvr.js.org/docs/public/assets/og/03-features/quiz/index.jpg","datePublished":"2026-12-09","dateModified":"2026-12-09"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://mdsvr.js.org/docs/"},{"@type":"ListItem","position":2,"name":"Features","item":"https://mdsvr.js.org/docs/03-features/"},{"@type":"ListItem","position":3,"name":"Interactive Quizzes","item":"https://mdsvr.js.org/docs/03-features/quiz/"}]}]}</script>
   
   
   
@@ -897,24 +897,78 @@ body {
 .markdown-body tr:nth-child(2n) { background: var(--bg-secondary); }
 
 /* Directory listing (auto-index pages) */
+.dir-listing {
+  margin-bottom: 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.dir-listing-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border);
+}
+.dir-listing.collapsed .dir-listing-header { border-bottom: none; }
+.dir-listing-back, .dir-listing-toggle {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  color: var(--text-muted);
+  text-decoration: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+.dir-listing-back:not(:disabled):hover, .dir-listing-toggle:hover {
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+  color: var(--text);
+}
+.dir-listing-back:disabled { opacity: 0.4; cursor: default; }
+.dir-listing-back:focus-visible, .dir-listing-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.dir-listing-count {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+.dir-listing-toggle svg { transition: transform 0.2s ease; }
+.dir-listing.collapsed .dir-listing-toggle svg { transform: rotate(-90deg); }
 .dir-listing table {
   width: 100%;
   border-collapse: collapse;
-  margin-bottom: 16px;
 }
-.dir-listing th, .dir-listing td {
-  padding: 8px 12px;
+.dir-listing td {
+  padding: 8px 14px;
   text-align: left;
   border: none;
   border-bottom: 1px solid var(--border);
   font-size: 14px;
   white-space: normal;
 }
-.dir-listing th { font-weight: 600; color: var(--text-muted); }
+.dir-listing tr:last-child td { border-bottom: none; }
 .dir-listing tr { background: transparent; }
 .dir-listing td a { color: var(--accent); text-decoration: none; }
 .dir-listing td a:hover { text-decoration: underline; }
-.dir-listing .size { color: var(--text-muted); text-align: right; width: 100px; }
+.dir-listing .dir-name { width: 100%; }
+.dir-listing .dir-file {
+  width: 1%;
+  white-space: nowrap;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+.dir-listing .size { color: var(--text-muted); text-align: right; width: 100px; white-space: nowrap; }
 .dir-listing .empty { color: var(--text-muted); font-style: italic; }
 .markdown-body img { max-width: 100%; height: auto; }
 /* Standalone images render as centered figures; an img title becomes a
@@ -1309,14 +1363,21 @@ a.card:hover .card-title {
 .markdown-body details > summary {
   padding: 12px 16px;
   cursor: pointer;
-  font-weight: 600;
+  font-weight: 400;
   background: var(--bg-secondary);
   border-radius: 6px;
   list-style: none;
   display: flex;
-  justify-content: space-between;
   align-items: center;
   gap: 8px;
+}
+/* authors often wrap whole titles in **...**; keep the title at normal
+   weight instead of resolving bolder (which jumps to 700 or 900). */
+.accordion-summary strong,
+.accordion-summary b,
+.markdown-body details > summary strong,
+.markdown-body details > summary b {
+  font-weight: inherit;
 }
 .accordion-summary::-webkit-details-marker,
 .markdown-body details > summary::-webkit-details-marker {
@@ -1324,8 +1385,14 @@ a.card:hover .card-title {
 }
 .accordion-summary::after,
 .markdown-body details > summary::after {
-  content: "▼";
+  content: "";
+  width: 16px;
+  height: 16px;
   flex-shrink: 0;
+  margin-left: auto;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E") no-repeat center / contain;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E") no-repeat center / contain;
   transition: transform 0.2s;
 }
 .accordion[open],
@@ -1340,7 +1407,7 @@ a.card:hover .card-title {
 }
 .accordion[open] .accordion-summary::after,
 .markdown-body details[open] > summary::after {
-  transform: rotate(180deg);
+  transform: rotate(90deg);
 }
 
 /* Tabs */
@@ -1834,6 +1901,10 @@ mark {
   background: rgba(163, 230, 53, 0.2);
   color: #d9f99d;
 }
+.markdown-body mark code {
+  background: transparent;
+  padding: 0;
+}
 .timeline {
   margin-bottom: 16px;
 }
@@ -2089,6 +2160,7 @@ mark {
   .nav-children, .nav-toggle svg, .nav-link, .nav-item-header,
   .site-logo-name, .sidebar, .sidebar-overlay, .content,
   .search-trigger, .theme-toggle, .view-toggle, .sidebar-toggle,
+  .dir-listing-toggle svg,
   .flashcard, .flashcard-inner, .flashcard-peek {
     transition: none;
   }
@@ -2444,7 +2516,7 @@ code.hljs {
     <main class="content">
       <nav class="breadcrumbs">
     <a href="/docs/">Home</a>
-    <span class="breadcrumb-sep">/</span><a href="/docs/03-features/">03 features</a><span class="breadcrumb-sep">/</span><span class="breadcrumb-current">Quiz</span>
+    <span class="breadcrumb-sep">/</span><a href="/docs/03-features/">Features</a><span class="breadcrumb-sep">/</span><span class="breadcrumb-current">Interactive Quizzes</span>
   </nav>
       <article class="markdown-body">
         <h1 id="interactive-quizzes" tabindex="-1">Interactive Quizzes</h1>
@@ -3508,6 +3580,39 @@ function initTableToolbars() {
   });
 }
 
+// File-listing cards collapse via their header toggle; the state persists
+// across pages in localStorage like the sidebar preference.
+function initDirListings() {
+  var KEY = 'dir-listing-collapsed';
+  var collapsed = false;
+  try { collapsed = localStorage.getItem(KEY) === '1'; } catch (e) {}
+
+  function apply(listing, isCollapsed) {
+    var body = listing.querySelector('.dir-listing-body');
+    var toggle = listing.querySelector('.dir-listing-toggle');
+    if (!body || !toggle) return;
+    body.hidden = isCollapsed;
+    listing.classList.toggle('collapsed', isCollapsed);
+    toggle.setAttribute('aria-expanded', String(!isCollapsed));
+    var label = isCollapsed ? 'Expand file list' : 'Collapse file list';
+    toggle.setAttribute('aria-label', label);
+    toggle.setAttribute('title', label);
+  }
+
+  document.querySelectorAll('.dir-listing').forEach(function(listing) {
+    var toggle = listing.querySelector('.dir-listing-toggle');
+    if (!toggle) return;
+    apply(listing, collapsed);
+    toggle.addEventListener('click', function() {
+      collapsed = toggle.getAttribute('aria-expanded') === 'true';
+      try { localStorage.setItem(KEY, collapsed ? '1' : '0'); } catch (e) {}
+      document.querySelectorAll('.dir-listing').forEach(function(other) {
+        apply(other, collapsed);
+      });
+    });
+  });
+}
+
 // Quiz interactivity: grade answers client-side, persist stats per-user in
 // localStorage. Answers live in data-answer attributes (honor system — this
 // is self-study, not a secure assessment).
@@ -4006,6 +4111,7 @@ if (document.readyState === 'loading') {
     initMermaidToolbars();
     initCodeBlockToolbars();
     initTableToolbars();
+    initDirListings();
     initQuizzes();
     initTabs();
     initFlashcards();
@@ -4019,6 +4125,7 @@ if (document.readyState === 'loading') {
   initMermaidToolbars();
   initCodeBlockToolbars();
   initTableToolbars();
+  initDirListings();
   initQuizzes();
   initTabs();
   initFlashcards();

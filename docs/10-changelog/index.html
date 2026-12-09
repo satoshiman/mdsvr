@@ -33,10 +33,10 @@
     <meta name="twitter:description" content="Release notes and version history for mdsvr">
     <meta name="twitter:image" content="https://mdsvr.js.org/docs/public/assets/og/10-changelog/index.jpg">
     <meta name="twitter:image:alt" content="Changelog">
-    <meta property="article:published_time" content="2026-12-02">
-    <meta property="article:modified_time" content="2026-12-02">
+    <meta property="article:published_time" content="2026-12-09">
+    <meta property="article:modified_time" content="2026-12-09">
     <link rel="sitemap" type="application/xml" href="/docs/sitemap.xml">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"Changelog","description":"Release notes and version history for mdsvr","url":"https://mdsvr.js.org/docs/10-changelog/","image":"https://mdsvr.js.org/docs/public/assets/og/10-changelog/index.jpg","datePublished":"2026-12-02","dateModified":"2026-12-02"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://mdsvr.js.org/docs/"},{"@type":"ListItem","position":2,"name":"Changelog","item":"https://mdsvr.js.org/docs/10-changelog/"}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"Changelog","description":"Release notes and version history for mdsvr","url":"https://mdsvr.js.org/docs/10-changelog/","image":"https://mdsvr.js.org/docs/public/assets/og/10-changelog/index.jpg","datePublished":"2026-12-09","dateModified":"2026-12-09"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://mdsvr.js.org/docs/"},{"@type":"ListItem","position":2,"name":"Changelog","item":"https://mdsvr.js.org/docs/10-changelog/"}]}]}</script>
   
   
   
@@ -897,24 +897,78 @@ body {
 .markdown-body tr:nth-child(2n) { background: var(--bg-secondary); }
 
 /* Directory listing (auto-index pages) */
+.dir-listing {
+  margin-bottom: 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.dir-listing-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border);
+}
+.dir-listing.collapsed .dir-listing-header { border-bottom: none; }
+.dir-listing-back, .dir-listing-toggle {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  color: var(--text-muted);
+  text-decoration: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+.dir-listing-back:not(:disabled):hover, .dir-listing-toggle:hover {
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+  color: var(--text);
+}
+.dir-listing-back:disabled { opacity: 0.4; cursor: default; }
+.dir-listing-back:focus-visible, .dir-listing-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.dir-listing-count {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+.dir-listing-toggle svg { transition: transform 0.2s ease; }
+.dir-listing.collapsed .dir-listing-toggle svg { transform: rotate(-90deg); }
 .dir-listing table {
   width: 100%;
   border-collapse: collapse;
-  margin-bottom: 16px;
 }
-.dir-listing th, .dir-listing td {
-  padding: 8px 12px;
+.dir-listing td {
+  padding: 8px 14px;
   text-align: left;
   border: none;
   border-bottom: 1px solid var(--border);
   font-size: 14px;
   white-space: normal;
 }
-.dir-listing th { font-weight: 600; color: var(--text-muted); }
+.dir-listing tr:last-child td { border-bottom: none; }
 .dir-listing tr { background: transparent; }
 .dir-listing td a { color: var(--accent); text-decoration: none; }
 .dir-listing td a:hover { text-decoration: underline; }
-.dir-listing .size { color: var(--text-muted); text-align: right; width: 100px; }
+.dir-listing .dir-name { width: 100%; }
+.dir-listing .dir-file {
+  width: 1%;
+  white-space: nowrap;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+.dir-listing .size { color: var(--text-muted); text-align: right; width: 100px; white-space: nowrap; }
 .dir-listing .empty { color: var(--text-muted); font-style: italic; }
 .markdown-body img { max-width: 100%; height: auto; }
 /* Standalone images render as centered figures; an img title becomes a
@@ -1309,14 +1363,21 @@ a.card:hover .card-title {
 .markdown-body details > summary {
   padding: 12px 16px;
   cursor: pointer;
-  font-weight: 600;
+  font-weight: 400;
   background: var(--bg-secondary);
   border-radius: 6px;
   list-style: none;
   display: flex;
-  justify-content: space-between;
   align-items: center;
   gap: 8px;
+}
+/* authors often wrap whole titles in **...**; keep the title at normal
+   weight instead of resolving bolder (which jumps to 700 or 900). */
+.accordion-summary strong,
+.accordion-summary b,
+.markdown-body details > summary strong,
+.markdown-body details > summary b {
+  font-weight: inherit;
 }
 .accordion-summary::-webkit-details-marker,
 .markdown-body details > summary::-webkit-details-marker {
@@ -1324,8 +1385,14 @@ a.card:hover .card-title {
 }
 .accordion-summary::after,
 .markdown-body details > summary::after {
-  content: "▼";
+  content: "";
+  width: 16px;
+  height: 16px;
   flex-shrink: 0;
+  margin-left: auto;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E") no-repeat center / contain;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E") no-repeat center / contain;
   transition: transform 0.2s;
 }
 .accordion[open],
@@ -1340,7 +1407,7 @@ a.card:hover .card-title {
 }
 .accordion[open] .accordion-summary::after,
 .markdown-body details[open] > summary::after {
-  transform: rotate(180deg);
+  transform: rotate(90deg);
 }
 
 /* Tabs */
@@ -1834,6 +1901,10 @@ mark {
   background: rgba(163, 230, 53, 0.2);
   color: #d9f99d;
 }
+.markdown-body mark code {
+  background: transparent;
+  padding: 0;
+}
 .timeline {
   margin-bottom: 16px;
 }
@@ -2089,6 +2160,7 @@ mark {
   .nav-children, .nav-toggle svg, .nav-link, .nav-item-header,
   .site-logo-name, .sidebar, .sidebar-overlay, .content,
   .search-trigger, .theme-toggle, .view-toggle, .sidebar-toggle,
+  .dir-listing-toggle svg,
   .flashcard, .flashcard-inner, .flashcard-peek {
     transition: none;
   }
@@ -2444,13 +2516,34 @@ code.hljs {
     <main class="content">
       <nav class="breadcrumbs">
     <a href="/docs/">Home</a>
-    <span class="breadcrumb-sep">/</span><span class="breadcrumb-current">10 changelog</span>
+    <span class="breadcrumb-sep">/</span><span class="breadcrumb-current">Changelog</span>
   </nav>
       <article class="markdown-body">
         <h1 id="changelog" tabindex="-1">Changelog</h1>
 <p>All notable changes to mdsvr are documented here. The format follows <a href="https://keepachangelog.com/en/1.1.0/">Keep a Changelog</a> and the project uses <a href="https://semver.org">semantic versioning</a>.</p>
-<h2 id="290-2026-12-02" tabindex="-1">[2.9.0] - 2026-12-02</h2>
+<h2 id="291-2026-12-09" tabindex="-1">[2.9.1] - 2026-12-09</h2>
 <h3 id="added" tabindex="-1">Added</h3>
+<ul>
+<li><strong><code>navigation.breadcrumbLabels</code> setting.</strong> Breadcrumbs now label folder crumbs with the title inferred from each folder’s <code>README</code>/<code>index</code> file (the same title the sidebar shows) instead of humanizing the path segment, so <code>02-folder-name</code> no longer renders as <code>02 folder name</code>. Set <code>&quot;raw&quot;</code> to display literal path segment names; the JSON-LD <code>BreadcrumbList</code> uses the same labels.</li>
+</ul>
+<h3 id="changed" tabindex="-1">Changed</h3>
+<ul>
+<li><strong>Directory file table moved above the page content.</strong> On README/index pages the file table now renders between the page title and the Markdown body instead of being appended at the bottom; pages without an <code>&lt;h1&gt;</code> show it at the top.</li>
+<li><strong>Directory listings restyled as a collapsible card.</strong> The table loses its <code>Name</code>/<code>Size</code> header row and the <code>../</code> parent row; a card header now carries a back-to-parent button (disabled at the docs root), an entry count, and a collapse toggle whose state persists across pages. <code>.md</code>/<code>.mdx</code> files and folders display their inferred title (frontmatter, first h1, or index title, matching the sidebar) with the raw filename shown as muted secondary text.</li>
+<li><strong>Table of contents keeps inline formatting.</strong> TOC labels previously rendered as plain text; headings containing <code>code</code>, KaTeX, bold or highlights now show the same markup in the right sidebar as in the page body.</li>
+</ul>
+<h3 id="fixed" tabindex="-1">Fixed</h3>
+<ul>
+<li><strong>Duplicate breadcrumb level on folder index pages.</strong> The index-file segment (<code>README.md</code>/<code>index.md</code>) counted as its own crumb, so a folder index rendered <code>Home / Guides / Guides</code>. Breadcrumbs now normalize to the canonical directory URL first, yielding <code>Home / Guides</code>.</li>
+<li><strong>Empty file table below README-only folders.</strong> A folder containing only its <code>README</code>/<code>index</code> file rendered a directory table with just <code>../</code> and an “Empty directory” row. The embedded listing is now skipped when there is nothing besides the index file to list (<code>dirListing: true</code> frontmatter still forces it).</li>
+<li><strong>Inline markdown and math not rendered inside <code>==highlights==</code>.</strong> <code>==text==</code> emitted its inner content verbatim, so <code>**bold**</code>, <code>`code`</code> and <code>$...$</code> inside a highlight displayed as raw source. The inner text now runs through the inline renderer on both <code>.md</code> and <code>.mdx</code> pages, and inline code inside a highlight drops its own background so the mark stays continuous (#72).</li>
+<li><strong>Inline markdown and LaTeX not rendered inside <code>&lt;summary&gt;</code> titles.</strong> In <code>.md</code> pages, <code>&lt;details&gt;</code> blocks arrive as raw HTML, so <code>code</code>, <code>**bold**</code> and <code>$...$</code> inside <code>&lt;summary&gt;</code> displayed literally. Summary titles now run through the inline renderer, matching <code>.mdx</code> output (#70, #65).</li>
+<li><strong>Math inside <code>{{cN::...}}</code> cloze answers not recognized.</strong> A <code>}</code> inside the answer (e.g. <code>$R_{starve}$</code>) ended the cloze match early and leaked raw source. Cloze scanning is now brace-aware on both <code>.md</code> and <code>.mdx</code> pages (#67).</li>
+<li><strong>Pages deeper than <code>sidebar.depth</code> lost prev/next navigation.</strong> The navigation tree stopped recursing at <code>navigation.sidebar.depth</code>, so pages below the displayed depth never entered the flattened prev/next list. The full tree is now built; <code>sidebar.depth</code> only limits what the sidebar renders (#68).</li>
+<li><strong>Accordion <code>&lt;summary&gt;</code> titles too heavy.</strong> Titles rendered at weight 600, and an authored <code>**</code>/<code>&lt;strong&gt;</code> inside them resolved <code>bolder</code> to 900 on some engines. Accordion and <code>&lt;details&gt;</code> titles now render at normal weight and bold markers inside them no longer add weight (#66). The disclosure <code>▼</code> glyph is replaced by a chevron icon that rotates 90° when open.</li>
+</ul>
+<h2 id="290-2026-12-02" tabindex="-1">[2.9.0] - 2026-12-02</h2>
+<h3 id="added-1" tabindex="-1">Added</h3>
 <ul>
 <li><strong>Learning content blocks.</strong> New fenced blocks for study-oriented docs, available in <code>.md</code> and <code>.mdx</code> pages: <code>```flashcard</code> renders a <code>[{front, back}]</code> JSON array as a single centered flip card — click or Enter/Space 3D-flips it, neighbouring cards peek at both edges as prev/next controls, and touch devices swipe through the deck with elastic drag and directional enter/exit animation; <code>```timeline</code> renders <code>[{time, title, description}]</code> as a vertical timeline; <code>```tabs</code> renders <code>[{label, content}]</code> as switchable panels whose content is full markdown; and <code>```cloze</code> renders text carrying <code>{{cN::answer}}</code> deletion markers inside a bordered block with a Reveal all / Hide all toggle. Blocks with malformed JSON render an inline <code>.content-block-error</code> callout instead of breaking the page, matching the broken-quiz contract.</li>
 <li><strong>Inline cloze deletions and highlights.</strong> <code>{{cN::answer}}</code> hides an answer behind an accent-bordered ghost box that reveals on click or Enter/Space, and <code>==text==</code> renders as a <code>&lt;mark&gt;</code> highlight. Both work in body text, headings, tables and inside JSON block fields on <code>.md</code> and <code>.mdx</code> pages. In <code>.mdx</code> the <code>cN</code> card id is required in body text — bare <code>{{answer}}</code> collides with MDX expressions.</li>
@@ -2459,18 +2552,18 @@ code.hljs {
 <li><strong>Native <code>&lt;details&gt;</code>/<code>&lt;summary&gt;</code> render as styled accordions.</strong> Collapsible sections written as raw HTML in <code>.md</code> and <code>.mdx</code> pages now get the accordion look: bordered card, secondary-background header and a rotating arrow, instead of the browser-default disclosure triangle, so <code>.md</code> pages no longer need MDX for collapsible content (#60).</li>
 <li><strong>Agent Skills docs section and skill updates.</strong> New <code>05-agent-skills</code> section documents the skills shipped under <code>skills/</code>: what each generates and how to install or update them. <code>markdown-for-mdsvr</code> and <code>mdsvr-course-generator</code> now emit the learning content blocks where they aid memorization, and <code>mdsvr-to-epub</code> converts them plus task lists, <code>&lt;details&gt;</code> sections and <code>&lt;Accordion&gt;</code> titles to static EPUB markup.</li>
 </ul>
-<h3 id="changed" tabindex="-1">Changed</h3>
+<h3 id="changed-1" tabindex="-1">Changed</h3>
 <ul>
 <li><strong>Tab control restyled as a segmented pill track.</strong> <code>.tabs</code> / <code>&lt;Tabs&gt;</code> buttons sit inside a rounded track and the active tab is a raised pill; Arrow Left/Right, Home and End move between tabs per <code>role=tablist</code>. Panel content margins are normalized so the first/last block does not add uneven padding.</li>
 <li><strong>Plain blockquotes render as a neutral note.</strong> Blockquotes without a <code>[!TYPE]</code> marker now render as a padded box on the secondary background with a left accent bar, matching callout layout without a title or colored scheme (#61).</li>
 <li><strong>Standalone images render as centered figures.</strong> A paragraph containing only an image (optionally inside a link) becomes a centered <code>&lt;figure&gt;</code>; the image <code>title</code> renders as a muted <code>&lt;figcaption&gt;</code> below it. Inline images inside links, tables and text runs are unaffected (#62).</li>
 </ul>
-<h3 id="fixed" tabindex="-1">Fixed</h3>
+<h3 id="fixed-1" tabindex="-1">Fixed</h3>
 <ul>
 <li><strong>Task list items render as checkboxes.</strong> <code>- [x]</code> / <code>- [ ]</code> items in <code>.md</code> pages render as disabled GFM checkboxes instead of literal <code>[x]</code> text, matching the <code>.mdx</code> output already produced by remark-gfm (#59).</li>
 </ul>
 <h2 id="283-2026-11-30" tabindex="-1">[2.8.3] - 2026-11-30</h2>
-<h3 id="fixed-1" tabindex="-1">Fixed</h3>
+<h3 id="fixed-2" tabindex="-1">Fixed</h3>
 <ul>
 <li><strong>Re-release of 2.8.2.</strong> The 2.8.2 tarball was published with stale build output and did not contain the fixes below; install <code>mdsvr@2.8.3</code> or newer instead.</li>
 </ul>
@@ -2478,23 +2571,23 @@ code.hljs {
 <blockquote>
 <p>Superseded by 2.8.3; the published tarball contained stale build output.</p>
 </blockquote>
-<h3 id="added-1" tabindex="-1">Added</h3>
+<h3 id="added-2" tabindex="-1">Added</h3>
 <ul>
 <li><strong><code>dirListing</code> settings and README/index page file tables.</strong> Directory pages built from a <code>README</code>/<code>index</code> file now append the directory file table below the rendered content by default. <code>dirListing.hideWhenReadme</code> restores the previous document-only rendering, <code>dirListing.enabled</code> disables the table entirely, and frontmatter <code>dirListing: true/false</code> overrides per page (#56).</li>
 <li><strong>All non-blocked files are listed and downloadable.</strong> Static export now copies every non-hidden, non-blocked file (not only <code>extensions.serve</code> types), and the dev server serves files outside the serve allowlist as <code>application/octet-stream</code> attachments (#55).</li>
 </ul>
-<h3 id="changed-1" tabindex="-1">Changed</h3>
+<h3 id="changed-2" tabindex="-1">Changed</h3>
 <ul>
 <li><strong>Raw file links in directory listings open in a new tab.</strong> <code>.html</code> artifacts, downloads and other non-document files render <code>target=&quot;_blank&quot; rel=&quot;noopener&quot;</code> so the listing page keeps its site context (#55).</li>
 </ul>
-<h3 id="fixed-2" tabindex="-1">Fixed</h3>
+<h3 id="fixed-3" tabindex="-1">Fixed</h3>
 <ul>
 <li><strong>Static export: <code>.md</code> files listed as folders in auto-index pages.</strong> Auto-index listings were built from the output directory where each page had already become a <code>name/index.html</code> folder, so <code>.md</code> entries rendered with a folder icon, trailing slash and no size. Listings now read the source directory, matching dev-server behavior (#55).</li>
 <li><strong>Binary/non-markdown files missing from listings and export.</strong> Files like <code>.pptx</code> never appeared in auto-index listings and had no download path (#55).</li>
 <li><strong>Source <code>index.html</code> overwritten by auto-index pages.</strong> A directory containing <code>index.html</code> but no README had its index file replaced by a generated listing page during export; it now marks the directory as having an index, matching dev-server behavior.</li>
 </ul>
 <h2 id="281-2026-11-28" tabindex="-1">[2.8.1] - 2026-11-28</h2>
-<h3 id="fixed-3" tabindex="-1">Fixed</h3>
+<h3 id="fixed-4" tabindex="-1">Fixed</h3>
 <ul>
 <li><strong>Quiz blocks: inline math not rendered.</strong> <code>$...$</code> expressions inside <code>```quiz</code> questions, options, explanations and self-check answers displayed as raw source. The quiz inline renderer now loads the KaTeX plugin, matching body content on both <code>.md</code> and <code>.mdx</code> pages.</li>
 <li><strong>Static export: sidebar did not highlight the current page.</strong> Exported pages passed the slash-less URL form to the sidebar, so only the parent folder was marked <code>active</code> while the current leaf item received no <code>active</code> or <code>has-active-child</code> classes.</li>
@@ -2508,13 +2601,13 @@ code.hljs {
 <li><strong><code>&lt;Tab&gt;</code> component is now registered.</strong> The documented <code>&lt;Tab&gt;</code> wrapper inside <code>&lt;Tabs&gt;</code> previously threw “Expected component <code>Tab</code> to be defined”; it now works as a panel marker.</li>
 </ul>
 <h2 id="280-2026-11-27" tabindex="-1">[2.8.0] - 2026-11-27</h2>
-<h3 id="changed-2" tabindex="-1">Changed</h3>
+<h3 id="changed-3" tabindex="-1">Changed</h3>
 <ul>
 <li><strong>Header and sidebar redesigned.</strong> The header is now translucent with a backdrop blur and uses SVG icon buttons instead of <code>☰</code> and emoji glyphs. The site title renders as a monogram mark plus a two-tone <code>Name / Tagline</code> pair split on <code>|</code>, and search opens from a <code>⌘K</code> pill that shows the configured placeholder. The sidebar drops emoji folder icons for chevron-left disclosure rows with <code>aria-expanded</code>, animates expand and collapse, aligns nested items under a tree guide, and marks the active page with a soft accent pill while ancestor sections show accent text only. On mobile the sidebar becomes an overlay drawer with tap-outside dismissal, and all new motion honors <code>prefers-reduced-motion</code>.</li>
 <li><strong>Mermaid diagrams render server-side via Pele.</strong> <code>```mermaid</code> blocks and the MDX <code>&lt;Mermaid&gt;</code> component now compile to SVG at serve/export time using <a href="https://pele.run">Pele</a>, replacing the mermaid.js CDN bundle. Diagrams follow the site theme through CSS variables, so light/dark switching no longer requires a client re-render, and pages ship no client-side diagram library.</li>
 <li><strong>Hidden file patterns support glob-style <code>*</code>.</strong> <code>files.extensions.hidden</code> patterns now match <code>*</code> in any position (e.g. <code>package*.json</code>), not only as a leading wildcard.</li>
 </ul>
-<h3 id="fixed-4" tabindex="-1">Fixed</h3>
+<h3 id="fixed-5" tabindex="-1">Fixed</h3>
 <ul>
 <li><strong>Static export missing <code>basePath</code> on content links.</strong> Relative links and assets inside markdown pages rendered to site-relative routes like <code>/route/</code> without <code>generate.basePath</code>, breaking deployments under a subpath. Directory auto-index listings had the same gap.</li>
 <li><strong>Hidden files served from dot-directories.</strong> The hidden-file check only inspected the basename, so files inside directories like <code>.github/</code> or <code>.hidden/</code> were still served. Every path segment is now checked, and <code>package*.json</code> is blocked by default.</li>
@@ -2523,21 +2616,7 @@ code.hljs {
 </ul>
 <h2 id="earlier-versions" tabindex="-1">Earlier versions</h2>
 <p>See the <a href="https://github.com/satoshiman/mdsvr/commits/main">git history</a> and <a href="https://github.com/satoshiman/mdsvr/releases">releases</a> for changes before 2.8.0.</p>
-<h2>Files</h2>
-<nav class="dir-listing" aria-label="Directory listing">
-    <table>
-      <thead>
-        <tr><th>Name</th><th class="size">Size</th></tr>
-      </thead>
-      <tbody>
-      <tr>
-        <td>📁 <a href="../">../</a></td>
-        <td class="size">-</td>
-      </tr>
-      <tr><td colspan="2" class="empty">Empty directory</td></tr>
-      </tbody>
-    </table>
-</nav>
+
       </article>
       <nav class="prev-next-nav">
         <a href="/docs/05-agent-skills/" class="prev-next-card prev-card"><span class="prev-next-label">← Prev</span><span class="prev-next-title">Agent Skills</span></a>
@@ -2555,30 +2634,36 @@ code.hljs {
 <ul class="toc-list toc-level-1">
 <li class="toc-item"><a href="#changelog">Changelog</a></li>
 <ul class="toc-list toc-level-2">
-<li class="toc-item"><a href="#290-2026-12-02">[2.9.0] - 2026-12-02</a></li>
+<li class="toc-item"><a href="#291-2026-12-09">[2.9.1] - 2026-12-09</a></li>
 <ul class="toc-list toc-level-3">
 <li class="toc-item"><a href="#added">Added</a></li>
 <li class="toc-item"><a href="#changed">Changed</a></li>
 <li class="toc-item"><a href="#fixed">Fixed</a></li>
 </ul>
-<li class="toc-item"><a href="#283-2026-11-30">[2.8.3] - 2026-11-30</a></li>
-<ul class="toc-list toc-level-3">
-<li class="toc-item"><a href="#fixed-1">Fixed</a></li>
-</ul>
-<li class="toc-item"><a href="#282-2026-11-30">[2.8.2] - 2026-11-30</a></li>
+<li class="toc-item"><a href="#290-2026-12-02">[2.9.0] - 2026-12-02</a></li>
 <ul class="toc-list toc-level-3">
 <li class="toc-item"><a href="#added-1">Added</a></li>
 <li class="toc-item"><a href="#changed-1">Changed</a></li>
+<li class="toc-item"><a href="#fixed-1">Fixed</a></li>
+</ul>
+<li class="toc-item"><a href="#283-2026-11-30">[2.8.3] - 2026-11-30</a></li>
+<ul class="toc-list toc-level-3">
 <li class="toc-item"><a href="#fixed-2">Fixed</a></li>
+</ul>
+<li class="toc-item"><a href="#282-2026-11-30">[2.8.2] - 2026-11-30</a></li>
+<ul class="toc-list toc-level-3">
+<li class="toc-item"><a href="#added-2">Added</a></li>
+<li class="toc-item"><a href="#changed-2">Changed</a></li>
+<li class="toc-item"><a href="#fixed-3">Fixed</a></li>
 </ul>
 <li class="toc-item"><a href="#281-2026-11-28">[2.8.1] - 2026-11-28</a></li>
 <ul class="toc-list toc-level-3">
-<li class="toc-item"><a href="#fixed-3">Fixed</a></li>
+<li class="toc-item"><a href="#fixed-4">Fixed</a></li>
 </ul>
 <li class="toc-item"><a href="#280-2026-11-27">[2.8.0] - 2026-11-27</a></li>
 <ul class="toc-list toc-level-3">
-<li class="toc-item"><a href="#changed-2">Changed</a></li>
-<li class="toc-item"><a href="#fixed-4">Fixed</a></li>
+<li class="toc-item"><a href="#changed-3">Changed</a></li>
+<li class="toc-item"><a href="#fixed-5">Fixed</a></li>
 </ul>
 <li class="toc-item"><a href="#earlier-versions">Earlier versions</a></li>
 </ul>
@@ -3325,6 +3410,39 @@ function initTableToolbars() {
   });
 }
 
+// File-listing cards collapse via their header toggle; the state persists
+// across pages in localStorage like the sidebar preference.
+function initDirListings() {
+  var KEY = 'dir-listing-collapsed';
+  var collapsed = false;
+  try { collapsed = localStorage.getItem(KEY) === '1'; } catch (e) {}
+
+  function apply(listing, isCollapsed) {
+    var body = listing.querySelector('.dir-listing-body');
+    var toggle = listing.querySelector('.dir-listing-toggle');
+    if (!body || !toggle) return;
+    body.hidden = isCollapsed;
+    listing.classList.toggle('collapsed', isCollapsed);
+    toggle.setAttribute('aria-expanded', String(!isCollapsed));
+    var label = isCollapsed ? 'Expand file list' : 'Collapse file list';
+    toggle.setAttribute('aria-label', label);
+    toggle.setAttribute('title', label);
+  }
+
+  document.querySelectorAll('.dir-listing').forEach(function(listing) {
+    var toggle = listing.querySelector('.dir-listing-toggle');
+    if (!toggle) return;
+    apply(listing, collapsed);
+    toggle.addEventListener('click', function() {
+      collapsed = toggle.getAttribute('aria-expanded') === 'true';
+      try { localStorage.setItem(KEY, collapsed ? '1' : '0'); } catch (e) {}
+      document.querySelectorAll('.dir-listing').forEach(function(other) {
+        apply(other, collapsed);
+      });
+    });
+  });
+}
+
 // Quiz interactivity: grade answers client-side, persist stats per-user in
 // localStorage. Answers live in data-answer attributes (honor system — this
 // is self-study, not a secure assessment).
@@ -3823,6 +3941,7 @@ if (document.readyState === 'loading') {
     initMermaidToolbars();
     initCodeBlockToolbars();
     initTableToolbars();
+    initDirListings();
     initQuizzes();
     initTabs();
     initFlashcards();
@@ -3836,6 +3955,7 @@ if (document.readyState === 'loading') {
   initMermaidToolbars();
   initCodeBlockToolbars();
   initTableToolbars();
+  initDirListings();
   initQuizzes();
   initTabs();
   initFlashcards();

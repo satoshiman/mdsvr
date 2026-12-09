@@ -350,6 +350,15 @@
           "default": true,
           "description": "Show breadcrumb navigation"
         },
+        "breadcrumbLabels": {
+          "type": "string",
+          "enum": [
+            "title",
+            "raw"
+          ],
+          "default": "title",
+          "description": "Breadcrumb label source: 'title' uses README/sidebar-inferred titles, 'raw' shows literal path segments"
+        },
         "prevNextLinks": {
           "type": "boolean",
           "default": true,
