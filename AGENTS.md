@@ -44,17 +44,40 @@ Use Node.js 22 or newer. Run the most focused relevant tests first, then `npm te
 Patch releases ship through `release/<version>` PRs because the Docker workflow only fires on merged PRs whose head ref contains `release`.
 
 1. Implement the change and keep `npm test` green.
-2. Add a `## [X.Y.Z] - YYYY-MM-DD` entry to `docs/10-changelog/README.md` (Keep a Changelog style).
+2. Add a `## [X.Y.Z] - YYYY-MM-DD` entry to `docs/10-changelog/README.md` (Keep a Changelog style). Before opening the release PR, verify the entry exists, uses the exact version about to be published, and lists every user-visible change in the release.
 3. Bump the version with `npm version patch --no-git-tag-version` (updates `package.json` + `package-lock.json`; the bump rides inside the release commit).
 4. When docs changed, run `npm run start -- ./docs --validate-md` and `npm run docs:generate` first (`gh-pages/docs/` is untracked; CI regenerates it on deploy).
 5. Commit (`fix: ... (X.Y.Z)` / `chore(release): ...`), push a `release/X.Y.Z` branch, open a PR, wait for `pr-check`, merge.
 6. On merge, CI runs `deploy-gh-pages` (when `docs/**` or `gh-pages/**` changed) and `docker-release`, which builds `ghcr.io/satoshiman/mdsvr:X.Y.Z` + `:latest` for amd64 and arm64.
-7. Publish to npm manually; OTP/browser auth makes this user-only:
+7. Create a GitHub Release so `github.com/satoshiman/mdsvr/releases` reflects the published version. Unlike npm publish, this only needs `gh` auth, so the agent can run it after the release PR merges:
 
    ```bash
-   git switch main && git pull   # always publish from merged main, never a stale checkout
-   npm publish                   # prepublishOnly runs build + tests
-   npm view mdsvr dist-tags      # confirm latest -> X.Y.Z
+   gh release create vX.Y.Z --repo satoshiman/mdsvr \
+     --title "vX.Y.Z" --generate-notes
+   ```
+
+8. Publish to npm manually. All of these commands are user-only: they need an interactive npm login session, and `npm publish` additionally requires an OTP that the agent cannot supply (EOTP). The agent must hand this step to the user, never retry it.
+
+   ```bash
+   # 1. Auth check (user-only, may open a browser or prompt for credentials)
+   npm whoami                  # fails with ENEEDAUTH if not logged in
+   npm login                   # run only if npm whoami failed
+
+   # 2. Publish from merged main, never a stale checkout
+   git switch main && git pull
+   npm publish                 # prompts for OTP; prepublishOnly runs build + tests
+
+   # 3. Verify
+   npm view mdsvr dist-tags    # confirm latest -> X.Y.Z
+   npm view mdsvr version      # sanity check published version
+   ```
+
+   Other OTP-gated commands that are also user-only:
+
+   ```bash
+   npm unpublish mdsvr@X.Y.Z            # within the 72h window, for a bad tarball
+   npm deprecate mdsvr@X.Y.Z "reason"   # alternative when outside the 72h window
+   npm dist-tag add mdsvr@X.Y.Z latest  # fix latest after an unpublish
    ```
 
 ### Release pitfalls (seen in practice)
