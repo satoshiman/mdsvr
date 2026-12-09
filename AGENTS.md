@@ -67,9 +67,10 @@ Patch releases ship through `release/<version>` PRs because the Docker workflow 
    git switch main && git pull
    npm publish                 # prompts for OTP; prepublishOnly runs build + tests
 
-   # 3. Verify
-   npm view mdsvr dist-tags    # confirm latest -> X.Y.Z
-   npm view mdsvr version      # sanity check published version
+   # 3. Verify the latest tag on the npm registry
+   npm view mdsvr dist-tags                  # confirm latest -> X.Y.Z
+   npm view mdsvr version                    # sanity check published version
+   npm dist-tag add mdsvr@X.Y.Z latest       # only if latest did not move (OTP-gated)
    ```
 
    Other OTP-gated commands that are also user-only:
