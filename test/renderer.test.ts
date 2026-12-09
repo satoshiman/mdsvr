@@ -38,6 +38,7 @@ describe("renderer", () => {
         orderBy: "alphabetical",
       },
       breadcrumbs: true,
+      breadcrumbLabels: "title",
       prevNextLinks: true,
       tocEnabled: true,
       tocMaxDepth: 3,
@@ -209,6 +210,11 @@ describe("renderer", () => {
       result.toc.map((t) => t.text),
       ["Title x^2", "Heading with code", "Plain"],
     );
+    // `html` keeps the rendered inline markup so the TOC sidebar can show
+    // math/code instead of raw source.
+    assert.match(result.toc[0].html!, /class="katex"/);
+    assert.match(result.toc[1].html!, /<code>code<\/code>/);
+    assert.strictEqual(result.toc[2].html, "Plain");
   });
 
   it("extracts TOC entries from MDX headings", async () => {
@@ -223,6 +229,10 @@ describe("renderer", () => {
       result.toc.map((t) => t.text),
       ["One", "Two a+b", "Three"],
     );
+    // The aria-hidden autolink icon is stripped from `html`, KaTeX is kept.
+    assert.match(result.toc[1].html!, /class="katex"/);
+    assert.ok(!result.toc[1].html!.includes("icon-link"));
+    assert.ok(!result.toc[1].html!.includes("</a>"));
   });
 
   it("renders MDX code blocks with highlighting and toolbar", async () => {

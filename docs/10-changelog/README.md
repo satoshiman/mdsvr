@@ -9,13 +9,25 @@ All notable changes to mdsvr are documented here. The format follows [Keep a Cha
 
 ## [2.9.1] - 2026-12-09
 
+### Added
+
+- **`navigation.breadcrumbLabels` setting.** Breadcrumbs now label folder crumbs with the title inferred from each folder's `README`/`index` file (the same title the sidebar shows) instead of humanizing the path segment, so `02-folder-name` no longer renders as `02 folder name`. Set `"raw"` to display literal path segment names; the JSON-LD `BreadcrumbList` uses the same labels.
+
+### Changed
+
+- **Directory file table moved above the page content.** On README/index pages the file table now renders between the page title and the Markdown body instead of being appended at the bottom; pages without an `<h1>` show it at the top.
+- **Directory listings restyled as a collapsible card.** The table loses its `Name`/`Size` header row and the `../` parent row; a card header now carries a back-to-parent button (disabled at the docs root), an entry count, and a collapse toggle whose state persists across pages. `.md`/`.mdx` files and folders display their inferred title (frontmatter, first h1, or index title, matching the sidebar) with the raw filename shown as muted secondary text.
+- **Table of contents keeps inline formatting.** TOC labels previously rendered as plain text; headings containing `code`, KaTeX, bold or highlights now show the same markup in the right sidebar as in the page body.
+
 ### Fixed
 
-- **Inline markdown and math not rendered inside `==highlights==`.** `==text==` emitted its inner content verbatim, so `**bold**`, `` `code` `` and `$...$` inside a highlight displayed as raw source. The inner text now runs through the inline renderer on both `.md` and `.mdx` pages (#72).
+- **Duplicate breadcrumb level on folder index pages.** The index-file segment (`README.md`/`index.md`) counted as its own crumb, so a folder index rendered `Home / Guides / Guides`. Breadcrumbs now normalize to the canonical directory URL first, yielding `Home / Guides`.
+- **Empty file table below README-only folders.** A folder containing only its `README`/`index` file rendered a directory table with just `../` and an "Empty directory" row. The embedded listing is now skipped when there is nothing besides the index file to list (`dirListing: true` frontmatter still forces it).
+- **Inline markdown and math not rendered inside `==highlights==`.** `==text==` emitted its inner content verbatim, so `**bold**`, `` `code` `` and `$...$` inside a highlight displayed as raw source. The inner text now runs through the inline renderer on both `.md` and `.mdx` pages, and inline code inside a highlight drops its own background so the mark stays continuous (#72).
 - **Inline markdown and LaTeX not rendered inside `<summary>` titles.** In `.md` pages, `<details>` blocks arrive as raw HTML, so `code`, `**bold**` and `$...$` inside `<summary>` displayed literally. Summary titles now run through the inline renderer, matching `.mdx` output (#70, #65).
 - **Math inside `{{cN::...}}` cloze answers not recognized.** A `}` inside the answer (e.g. `$R_{starve}$`) ended the cloze match early and leaked raw source. Cloze scanning is now brace-aware on both `.md` and `.mdx` pages (#67).
 - **Pages deeper than `sidebar.depth` lost prev/next navigation.** The navigation tree stopped recursing at `navigation.sidebar.depth`, so pages below the displayed depth never entered the flattened prev/next list. The full tree is now built; `sidebar.depth` only limits what the sidebar renders (#68).
-- **Bold text inside accordion `<summary>` titles.** Bold markers in `<summary>` did not render in `.md` pages (see above), and `bolder` inside the 600-weight title resolved to 900 on some engines. Authored bold now renders as `<strong>` pinned to weight 700 (#66).
+- **Accordion `<summary>` titles too heavy.** Titles rendered at weight 600, and an authored `**`/`<strong>` inside them resolved `bolder` to 900 on some engines. Accordion and `<details>` titles now render at normal weight and bold markers inside them no longer add weight (#66). The disclosure `▼` glyph is replaced by a chevron icon that rotates 90° when open.
 
 ## [2.9.0] - 2026-12-02
 

@@ -1,5 +1,8 @@
 import type { Settings } from "../settings/index.js";
-import type { NavItem } from "../template/sidebar.js";
+import {
+  resolveBreadcrumbLabel,
+  type NavItem,
+} from "../template/sidebar.js";
 import { getOgImageUrl } from "../og/index.js";
 import { OG_WIDTH, OG_HEIGHT } from "../og/template.js";
 import { extractFirstParagraph } from "./extract.js";
@@ -89,34 +92,6 @@ function resolveAuthor(author: unknown): SeoAuthor | undefined {
   return undefined;
 }
 
-function humanizeSegment(segment: string): string {
-  let decoded = segment;
-  try {
-    decoded = decodeURIComponent(segment);
-  } catch {
-    // Keep the raw segment when it is not valid percent-encoding
-  }
-  return decoded
-    .replace(/^\d+\./, "")
-    .replace(/[-_]/g, " ")
-    .replace(/\.\w+$/, "")
-    .trim()
-    .replace(/^\w/, (c) => c.toUpperCase());
-}
-
-function findNavTitle(items: NavItem[], urlPath: string): string | undefined {
-  const target = urlPath.replace(/\/+$/, "") || "/";
-  for (const item of items) {
-    const href = item.href.replace(/\/+$/, "") || "/";
-    if (href === target) return item.title;
-    if (item.children) {
-      const found = findNavTitle(item.children, urlPath);
-      if (found) return found;
-    }
-  }
-  return undefined;
-}
-
 /**
  * Apply `seo.titleTemplate` to a page title. When the template is unset,
  * defaults to `"<title> | <site title>"` (or the bare title when the site
@@ -194,10 +169,14 @@ export function resolveSeoData(input: ResolveSeoInput): SeoData {
     let acc = "";
     segments.forEach((segment, i) => {
       acc += `/${segment}`;
-      const isLast = i === segments.length - 1;
-      const name = isLast
-        ? resolvedTitle
-        : (findNavTitle(sidebar, acc) ?? humanizeSegment(segment));
+      const name = resolveBreadcrumbLabel({
+        segment,
+        accum: acc,
+        isLast: i === segments.length - 1,
+        pageTitle: resolvedTitle,
+        sidebar,
+        settings,
+      });
       breadcrumbs.push({ name, urlPath: `${acc}/` });
     });
   }

@@ -97,12 +97,15 @@ Configure the sidebar, breadcrumbs, and table of contents:
       "defaultOpen": true
     },
     "breadcrumbs": true,
+    "breadcrumbLabels": "title",
     "prevNextLinks": true,
     "tocEnabled": true,
     "tocMaxDepth": 3
   }
 }
 ```
+
+- `breadcrumbLabels` — `"title"` (default) labels each folder crumb with its README/index title (the same title the sidebar shows) and the final crumb with the page title; `"raw"` shows literal path segment names such as `02-folder-name`
 
 ### Search
 
@@ -265,7 +268,7 @@ Control the file table rendered on directory pages:
 **Options:**
 
 - `enabled`: Render the file table on auto-generated index pages for directories without a README/index (default: `true`)
-- `hideWhenReadme`: When `false` (default), README/index pages also append the file table below the rendered content. Set `true` to render only the document content
+- `hideWhenReadme`: When `false` (default), README/index pages also render the file table between the page title and the content. Set `true` to render only the document content
 
 Frontmatter `dirListing` overrides the README behavior per page:
 
@@ -275,12 +278,15 @@ dirListing: false  # hide the file table on this page
 ---
 ```
 
-Setting `dirListing: true` in frontmatter appends the file table to any document page, not just index files.
+Setting `dirListing: true` in frontmatter renders the file table below the title on any document page, not just index files.
 
-Notes:
+The listing renders as a card:
 
+- The header carries a back-to-parent button (disabled at the docs root), an entry count, and a collapse toggle; the collapsed state persists across pages
+- `.md`/`.mdx` files and folders display their inferred title (frontmatter, first H1, or index title; the same titles the sidebar shows), with the raw filename kept as muted secondary text
 - `.md`/`.mdx` entries link to their rendered doc pages; every other file links to the raw file and opens in a new tab
 - Index files (`README`, `index`) are never listed inside their own directory table
+- A folder containing only its index file renders no table at all, unless `dirListing: true` frontmatter forces it
 
 ### Footer
 
@@ -368,6 +374,7 @@ Here's a complete `_mdsvr/settings.json` with all available options:
       "defaultOpen": true
     },
     "breadcrumbs": true,
+    "breadcrumbLabels": "title",
     "prevNextLinks": true,
     "tocEnabled": true,
     "tocMaxDepth": 3

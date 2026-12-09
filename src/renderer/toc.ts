@@ -10,6 +10,8 @@
 export interface TocItem {
   level: number;
   text: string;
+  /** Inline HTML of the heading label (katex, code, strong); used by renderToc. */
+  html?: string;
   slug: string;
   children?: TocItem[];
 }
@@ -74,13 +76,35 @@ function replaceKatex(inner: string): string {
   return out;
 }
 
+/**
+ * Drop aria-hidden anchors injected by rehype-autolink-headings (MDX), then
+ * unwrap any remaining anchors so heading labels never nest <a> inside the
+ * TOC's own link.
+ */
+function stripAnchors(html: string): string {
+  let out = html.replace(
+    /<a\b[^>]*aria-hidden="true"[^>]*>[\s\S]*?<\/a>/g,
+    "",
+  );
+  out = out.replace(/<a\b[^>]*>([\s\S]*?)<\/a>/g, "$1");
+  return out;
+}
+
 /** Plain-text form of a heading's inner HTML, suitable for TOC labels. */
 function headingText(inner: string): string {
   let text = replaceKatex(inner);
-  // Drop aria-hidden anchors injected by rehype-autolink-headings (MDX).
-  text = text.replace(/<a\b[^>]*aria-hidden="true"[^>]*>[\s\S]*?<\/a>/g, "");
+  text = stripAnchors(text);
   text = text.replace(/<[^>]+>/g, "");
   return decodeEntities(text).replace(/\s+/g, " ").trim();
+}
+
+/**
+ * Inline-HTML form of a heading label. Keeps rendered markup (KaTeX spans,
+ * code, strong, marks) so the TOC can render the heading the same way the
+ * body does; anchors are stripped via stripAnchors.
+ */
+function headingHtml(inner: string): string {
+  return stripAnchors(inner).trim();
 }
 
 /**
@@ -95,7 +119,12 @@ export function extractToc(html: string): TocItem[] {
   while ((match = regex.exec(html)) !== null) {
     const level = parseInt(match[1], 10);
     const slug = match[2];
-    toc.push({ level, text: headingText(match[3]), slug });
+    toc.push({
+      level,
+      text: headingText(match[3]),
+      html: headingHtml(match[3]),
+      slug,
+    });
   }
   return toc;
 }

@@ -1,31 +1,38 @@
+import path from "node:path";
 import type { Dirent } from "node:fs";
+import type { Settings } from "./settings/index.js";
+import { extractTitle, getDirectoryTitle } from "./template/sidebar.js";
+
+const BACK_ICON = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>`;
+const CHEVRON_ICON = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`;
 
 /**
  * Render a directory listing as a body fragment for auto-index pages.
  * The surrounding document (head, navigation, styles) comes from the page
- * template — this returns only `<h1>` + the listing table.
+ * template - this returns an optional `<h1>` plus the listing card.
+ *
+ * The card header carries a back-to-parent button and a collapse toggle;
+ * the body lists every entry. When `listDir` and `settings` are given,
+ * `.md`/`.mdx` files and folders display their inferred title (frontmatter,
+ * first h1, or index file title - the same titles the sidebar shows) with
+ * the raw filename kept as muted secondary text.
  *
  * File links use the canonical clean-URL form: `.md`/`.mdx` entries point to
  * the trailing-slash doc route; index files (README/index) are hidden because
  * they are the page itself.
  */
-export function renderDirectory(params: {
+export async function renderDirectory(params: {
   urlPath: string;
   entries: Dirent[];
-  /** Heading text; defaults to a humanized form of the last URL segment. */
+  /** Page heading rendered above the card (standalone listing pages). */
   title?: string;
-  /** Heading tag level; 1 for standalone listing pages, 2 when embedded. */
-  headingLevel?: 1 | 2;
   /** Site base path prefix for static export links (e.g. "/docs"). */
   basePath?: string;
-}): string {
+  /** Filesystem path of the listed directory; enables title inference. */
+  listDir?: string;
+  settings?: Settings;
+}): Promise<string> {
   const { urlPath, entries } = params;
-  const lastSegment = urlPath.replace(/\/+$/, "").split("/").pop() || "";
-  const title =
-    params.title ??
-    (lastSegment
-      ? decodeURIComponent(lastSegment).replace(/[-_]/g, " ")
-      : "Index");
 
   // Sort: folders first, then files (alphabetically)
   const sorted = [...entries]
@@ -36,11 +43,15 @@ export function renderDirectory(params: {
       return a.name.localeCompare(b.name);
     });
 
+  const labels = await Promise.all(
+    sorted.map((entry) => resolveEntryLabel(entry, params)),
+  );
+
   const basePath = (params.basePath ?? "").replace(/\/+$/, "");
   const base = basePath + urlPath.replace(/\/+$/, "") + "/";
 
   const rows = sorted
-    .map((entry) => {
+    .map((entry, i) => {
       const name = entry.name;
       const isDir = entry.isDirectory();
       const isDoc = /\.(md|mdx)$/i.test(name);
@@ -56,41 +67,66 @@ export function renderDirectory(params: {
       // Raw files (html artifacts, downloads) open in a new tab so the
       // listing page keeps its site context.
       const linkTarget = !isDir && !isDoc ? ` target="_blank" rel="noopener"` : "";
+      const label = labels[i];
 
-      return `      <tr>
-        <td>${icon} <a href="${href}"${linkTarget}>${escapeHtml(name)}${isDir ? "/" : ""}</a></td>
-        <td class="size">${size}</td>
-      </tr>`;
+      return `        <tr>
+          <td class="dir-name">${icon} <a href="${href}"${linkTarget}>${escapeHtml(label.primary)}</a></td>
+          <td class="dir-file">${label.secondary ? escapeHtml(label.secondary) : ""}</td>
+          <td class="size">${size}</td>
+        </tr>`;
     })
     .join("\n");
 
   const hasParent = urlPath !== "" && urlPath !== "/";
-  const headingTag = params.headingLevel === 2 ? "h2" : "h1";
+  const heading = params.title ? `<h1>${escapeHtml(params.title)}</h1>\n` : "";
+  const count = `${sorted.length} item${sorted.length === 1 ? "" : "s"}`;
 
-  return `<${headingTag}>${escapeHtml(title)}</${headingTag}>
-<nav class="dir-listing" aria-label="Directory listing">
+  return `${heading}<nav class="dir-listing" aria-label="Directory listing">
+  <div class="dir-listing-header">
+    ${
+      hasParent
+        ? `<a class="dir-listing-back" href="../" title="Parent directory" aria-label="Parent directory">${BACK_ICON}</a>`
+        : `<button type="button" class="dir-listing-back" disabled title="Parent directory" aria-label="Parent directory">${BACK_ICON}</button>`
+    }
+    <span class="dir-listing-count">${count}</span>
+    <button type="button" class="dir-listing-toggle" aria-expanded="true" aria-label="Collapse file list" title="Collapse file list">${CHEVRON_ICON}</button>
+  </div>
+  <div class="dir-listing-body">
     <table>
-      <thead>
-        <tr><th>Name</th><th class="size">Size</th></tr>
-      </thead>
       <tbody>
-${
-  hasParent
-    ? `      <tr>
-        <td>📁 <a href="../">../</a></td>
-        <td class="size">-</td>
-      </tr>`
-    : ""
-}
-${rows || '      <tr><td colspan="2" class="empty">Empty directory</td></tr>'}
+${rows || '        <tr><td colspan="3" class="empty">Empty directory</td></tr>'}
       </tbody>
     </table>
+  </div>
 </nav>`;
 }
 
-/** Index files render as the directory page itself — hide them in listings. */
+/** Index files render as the directory page itself - hide them in listings. */
 export function isIndexEntry(name: string): boolean {
   return /^(readme|index)\.(md|mdx|html?)$/i.test(name);
+}
+
+/**
+ * Display label for one entry. `primary` is the inferred doc/folder title
+ * when it can be resolved, otherwise the raw name; `secondary` keeps the
+ * raw filename visible when the title replaces it.
+ */
+async function resolveEntryLabel(
+  entry: Dirent,
+  params: { listDir?: string; settings?: Settings },
+): Promise<{ primary: string; secondary?: string }> {
+  const raw = entry.name + (entry.isDirectory() ? "/" : "");
+  if (!params.listDir || !params.settings) return { primary: raw };
+
+  const fullPath = path.join(params.listDir, entry.name);
+  let title: string | undefined;
+  if (entry.isDirectory()) {
+    title = await getDirectoryTitle(fullPath, entry.name, params.settings);
+  } else if (/\.(md|mdx)$/i.test(entry.name)) {
+    title = await extractTitle(fullPath, params.settings);
+  }
+  if (!title) return { primary: raw };
+  return { primary: title, secondary: raw };
 }
 
 function formatSize(bytes: number): string {

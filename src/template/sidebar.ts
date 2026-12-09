@@ -16,7 +16,7 @@ export interface NavItem {
 }
 
 // Extract title from content (first h1 or frontmatter)
-async function extractTitle(
+export async function extractTitle(
   filePath: string,
   settings: Settings,
 ): Promise<string> {
@@ -89,7 +89,7 @@ async function hasDirectoryIndex(
   return false;
 }
 
-async function getDirectoryTitle(
+export async function getDirectoryTitle(
   dirPath: string,
   folderName: string,
   settings: Settings,
@@ -493,7 +493,7 @@ export function renderToc(toc: TocItem[], settings: Settings): string {
     for (const item of items) {
       const hasChildren = item.children && item.children.length > 0;
       subLines.push(
-        `<li class="toc-item"><a href="#${item.slug}">${escapeHtml(item.text)}</a></li>`,
+        `<li class="toc-item"><a href="#${item.slug}">${item.html ?? escapeHtml(item.text)}</a></li>`,
       );
 
       if (hasChildren) {
@@ -575,6 +575,57 @@ export function getPrevNext(
     prev: currentIndex > 0 ? flat[currentIndex - 1] : null,
     next: currentIndex < flat.length - 1 ? flat[currentIndex + 1] : null,
   };
+}
+
+/** Find the nav title for a route, tolerating missing trailing slashes. */
+export function findNavTitle(
+  items: NavItem[],
+  urlPath: string,
+): string | undefined {
+  const target = urlPath.replace(/\/+$/, "") || "/";
+  for (const item of items) {
+    const href = item.href.replace(/\/+$/, "") || "/";
+    if (href === target) return item.title;
+    if (item.children) {
+      const found = findNavTitle(item.children, urlPath);
+      if (found) return found;
+    }
+  }
+  return undefined;
+}
+
+/** Decode a URL path segment for display; keeps raw text on bad encoding. */
+function decodeSegment(segment: string): string {
+  try {
+    return decodeURIComponent(segment);
+  } catch {
+    return segment;
+  }
+}
+
+export interface BreadcrumbLabelInput {
+  /** URL segment for this crumb (still percent-encoded). */
+  segment: string;
+  /** Accumulated route up to and including this segment, e.g. "/guide/setup". */
+  accum: string;
+  isLast: boolean;
+  /** Resolved display title of the current page (last crumb in "title" mode). */
+  pageTitle: string;
+  sidebar: NavItem[];
+  settings: Settings;
+}
+
+/**
+ * Label for one breadcrumb segment. "title" mode resolves folder segments
+ * to their sidebar/README-inferred nav titles and the last crumb to the
+ * page title, falling back to the decoded segment when nothing matches.
+ * "raw" mode shows the decoded path segment verbatim (e.g. "02-folder-name").
+ */
+export function resolveBreadcrumbLabel(input: BreadcrumbLabelInput): string {
+  const raw = decodeSegment(input.segment);
+  if (input.settings.navigation.breadcrumbLabels === "raw") return raw;
+  if (input.isLast) return input.pageTitle;
+  return findNavTitle(input.sidebar, input.accum) ?? raw;
 }
 
 function escapeHtml(text: string): string {
