@@ -1,6 +1,15 @@
-import { describe, it } from "node:test";
+import { describe, it, before, after } from "node:test";
 import assert from "node:assert";
+import { promises as fs } from "node:fs";
+import path from "node:path";
+import os from "node:os";
 import { wrapHtml } from "../src/template.js";
+import {
+  buildSidebar,
+  getPrevNext,
+  renderSidebar,
+} from "../src/template/sidebar.js";
+import { SettingsSchema } from "../src/settings/index.js";
 
 describe("template", () => {
   it("wraps markdown body in HTML", () => {
@@ -36,5 +45,62 @@ describe("template", () => {
     });
 
     assert.ok(html.includes("/docs/readme.md"));
+  });
+});
+
+describe("prev/next navigation", () => {
+  let rootDir: string;
+
+  before(async () => {
+    // Tree deeper than sidebar.depth (2): deep pages must still get
+    // prev/next links (issue #68).
+    rootDir = await fs.mkdtemp(path.join(os.tmpdir(), "mdsvr-prevnext-"));
+    await fs.mkdir(path.join(rootDir, "01-a", "02-b", "03-c"), {
+      recursive: true,
+    });
+    await fs.writeFile(path.join(rootDir, "README.md"), "# Home");
+    await fs.writeFile(path.join(rootDir, "01-a", "README.md"), "# A");
+    await fs.writeFile(path.join(rootDir, "01-a", "02-b", "README.md"), "# B");
+    await fs.writeFile(
+      path.join(rootDir, "01-a", "02-b", "03-c", "README.md"),
+      "# C",
+    );
+    await fs.writeFile(
+      path.join(rootDir, "01-a", "02-b", "03-c", "01-deep.md"),
+      "# Deep One",
+    );
+    await fs.writeFile(
+      path.join(rootDir, "01-a", "02-b", "03-c", "02-deep.md"),
+      "# Deep Two",
+    );
+  });
+
+  after(async () => {
+    await fs.rm(rootDir, { recursive: true, force: true });
+  });
+
+  it("covers pages deeper than sidebar.depth", async () => {
+    const settings = SettingsSchema.parse({});
+    const sidebar = await buildSidebar(
+      rootDir,
+      "/01-a/02-b/03-c/01-deep/",
+      settings,
+    );
+
+    const { prev, next } = getPrevNext(sidebar, "/01-a/02-b/03-c/01-deep/");
+    assert.ok(prev, "deep leaf page must have a prev link");
+    assert.ok(next, "deep leaf page must have a next link");
+    assert.strictEqual(prev.href, "/01-a/02-b/03-c/");
+    assert.strictEqual(next.href, "/01-a/02-b/03-c/02-deep/");
+    assert.strictEqual(next.title, "Deep Two");
+  });
+
+  it("keeps sidebar rendering limited to navigation.sidebar.depth", async () => {
+    const settings = SettingsSchema.parse({});
+    const sidebar = await buildSidebar(rootDir, "/", settings);
+    const html = renderSidebar(sidebar, settings);
+    // depth 2 → levels 0..2 in the sidebar, level 3 stays hidden
+    assert.ok(!html.includes('data-level="3"'));
+    assert.ok(html.includes('data-level="2"'));
   });
 });

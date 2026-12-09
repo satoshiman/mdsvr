@@ -283,6 +283,28 @@ describe("renderer", () => {
     assert.ok(page.includes(".markdown-body details[open]"));
   });
 
+  it("renders inline markdown and math inside <summary> titles", () => {
+    const source =
+      "<details>\n<summary>Dùng `python -m pip` với $\\gamma = 1$ và **bold**</summary>\n\nBody.\n\n</details>";
+    const md = renderMarkdown(source, settings);
+    assert.match(
+      md.html,
+      /<summary>Dùng <code>python -m pip<\/code> với <span class="katex">/,
+    );
+    assert.match(md.html, /<\/span> và <strong>bold<\/strong><\/summary>/);
+  });
+
+  it("keeps raw HTML inside <summary> working", () => {
+    const source =
+      "<details>\n<summary>Dùng <code>x</code> và <strong>b</strong></summary>\n\nBody.\n\n</details>";
+    const md = renderMarkdown(source, settings);
+    assert.ok(
+      md.html.includes(
+        "<summary>Dùng <code>x</code> và <strong>b</strong></summary>",
+      ),
+    );
+  });
+
   it("renders mermaid block to SVG with toolbar and source panel", () => {
     const md = "```mermaid\nflowchart TD\n  A --> B\n```";
     const result = renderMarkdown(md, settings);

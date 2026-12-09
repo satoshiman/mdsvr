@@ -2646,6 +2646,14 @@ a.card:hover .card-title {
   align-items: center;
   gap: 8px;
 }
+/* bolder inside a 600-weight summary resolves to 900 (extra-black) in some
+   engines, so pin authored bold titles to regular bold instead. */
+.accordion-summary strong,
+.accordion-summary b,
+.markdown-body details > summary strong,
+.markdown-body details > summary b {
+  font-weight: 700;
+}
 .accordion-summary::-webkit-details-marker,
 .markdown-body details > summary::-webkit-details-marker {
   display: none;

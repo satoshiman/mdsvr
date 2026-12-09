@@ -152,6 +152,25 @@ describe("markdown inline marks", () => {
     assert.match(html, /<mark>key takeaway<\/mark>/);
   });
 
+  it("renders inline markdown and math inside ==mark==", () => {
+    const { html } = renderMarkdown(
+      "Ý nhờ ==mẫu số $p_c$ triệt tiêu== và ==**bold** `code`==.",
+      settings,
+    );
+    assert.match(html, /<mark>mẫu số <span class="katex">/);
+    assert.match(html, /triệt tiêu<\/mark>/);
+    assert.match(html, /<mark><strong>bold<\/strong> <code>code<\/code><\/mark>/);
+  });
+
+  it("renders math inside a {{cN::}} cloze answer", () => {
+    const { html } = renderMarkdown(
+      "Thành phần {{c9::$`R_{starve}`$}} chống bỏ đói.",
+      settings,
+    );
+    assert.match(html, /data-cloze-id="c9"/);
+    assert.match(html, /cloze-answer"><span class="katex">/);
+  });
+
   it("leaves unterminated markers literal", () => {
     const { html } = renderMarkdown("Open {{c1::Paris and ==x.", settings);
     assert.match(html, /\{\{c1::Paris/);
@@ -239,6 +258,28 @@ describe("mdx integration", () => {
   it("keeps {{cN::}} inside code spans literal", async () => {
     const { html } = await renderMdx("`{{c1::Paris}}` stays code.", settings);
     assert.match(html, /<code>\{\{c1::Paris\}\}<\/code>/);
+  });
+
+  it("renders math and inline markup inside ==mark== in .mdx", async () => {
+    const { html } = await renderMdx(
+      "Ý nhờ ==mẫu số $p_c$ triệt tiêu== và ==**bold** `code`==.",
+      settings,
+    );
+    assert.match(html, /<mark>mẫu số <span class="katex">/);
+    assert.match(html, /triệt tiêu<\/mark>/);
+    assert.match(
+      html,
+      /<mark><strong>bold<\/strong> <code>code<\/code><\/mark>/,
+    );
+  });
+
+  it("renders math inside a {{cN::}} cloze answer in .mdx", async () => {
+    const { html } = await renderMdx(
+      "Thành phần {{c9::$`R_{starve}`$}} chống bỏ đói.",
+      settings,
+    );
+    assert.match(html, /data-cloze-id="c9"/);
+    assert.match(html, /cloze-answer"><span class="katex">/);
   });
 
   it("does not transform fences when the component is disabled", async () => {

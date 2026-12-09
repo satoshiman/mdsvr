@@ -7,6 +7,16 @@ description: Release notes and version history for mdsvr
 
 All notable changes to mdsvr are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [semantic versioning](https://semver.org).
 
+## [2.9.1] - 2026-12-09
+
+### Fixed
+
+- **Inline markdown and math not rendered inside `==highlights==`.** `==text==` emitted its inner content verbatim, so `**bold**`, `` `code` `` and `$...$` inside a highlight displayed as raw source. The inner text now runs through the inline renderer on both `.md` and `.mdx` pages (#72).
+- **Inline markdown and LaTeX not rendered inside `<summary>` titles.** In `.md` pages, `<details>` blocks arrive as raw HTML, so `code`, `**bold**` and `$...$` inside `<summary>` displayed literally. Summary titles now run through the inline renderer, matching `.mdx` output (#70, #65).
+- **Math inside `{{cN::...}}` cloze answers not recognized.** A `}` inside the answer (e.g. `$R_{starve}$`) ended the cloze match early and leaked raw source. Cloze scanning is now brace-aware on both `.md` and `.mdx` pages (#67).
+- **Pages deeper than `sidebar.depth` lost prev/next navigation.** The navigation tree stopped recursing at `navigation.sidebar.depth`, so pages below the displayed depth never entered the flattened prev/next list. The full tree is now built; `sidebar.depth` only limits what the sidebar renders (#68).
+- **Bold text inside accordion `<summary>` titles.** Bold markers in `<summary>` did not render in `.md` pages (see above), and `bolder` inside the 600-weight title resolved to 900 on some engines. Authored bold now renders as `<strong>` pinned to weight 700 (#66).
+
 ## [2.9.0] - 2026-12-02
 
 ### Added
