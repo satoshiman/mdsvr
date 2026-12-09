@@ -33,17 +33,58 @@ function blockError(name: string, error: string): string {
 // nodes in the MDX remark transform.
 // ---------------------------------------------------------------------------
 
-// Tolerates the malformed {{(c4)::x}} shape some generators emit.
-const CLOZE_RE = /^\{\{\s*(?:\(?\s*(c\d+)\s*\)?\s*::)?\s*([^}]+?)\s*\}\}$/;
+// Tolerates the malformed {{(c4)::x}} shape some generators emit. The answer
+// may contain single `}` characters (e.g. $`R_{starve}`$); only `}}` closes.
+const CLOZE_RE =
+  /^\{\{\s*(?:\(?\s*(c\d+)\s*\)?\s*::)?\s*((?:[^}]|\}(?!\}))+?)\s*\}\}$/;
+const CLOZE_PREFIX_RE = /^\{\{\s*(?:\(?\s*c\d+\s*\)?\s*::)?\s*/;
 
-export function renderClozeSpan(id: string | undefined, answer: string): string {
+export function renderClozeOpen(id: string | undefined): string {
   const aria = `Reveal cloze answer${id ? ` ${id}` : ""}`;
   const attr = id ? ` data-cloze-id="${escapeHtml(id)}"` : "";
-  return `<button type="button" class="cloze"${attr} aria-pressed="false" aria-label="${aria}"><span class="cloze-answer">${escapeHtml(answer)}</span></button>`;
+  return `<button type="button" class="cloze"${attr} aria-pressed="false" aria-label="${aria}"><span class="cloze-answer">`;
+}
+
+export function renderClozeClose(): string {
+  return "</span></button>";
+}
+
+export function renderClozeSpan(id: string | undefined, answer: string): string {
+  return renderClozeOpen(id) + escapeHtml(answer) + renderClozeClose();
 }
 
 export function renderMarkSpan(text: string): string {
   return `<mark>${escapeHtml(text)}</mark>`;
+}
+
+/**
+ * Push a paired open/close token and run the full inline chain over the inner
+ * source, so math, code, bold and other marks render inside the wrapper;
+ * the same nested-tokenize trick markdown-it-mark uses for ==...==.
+ */
+function tokenizeWrapped(
+  state: StateInline,
+  silent: boolean,
+  openType: string,
+  closeType: string,
+  openTag: string,
+  innerStart: number,
+  innerEnd: number,
+  afterEnd: number,
+  setOpenAttrs?: (token: ReturnType<StateInline["push"]>) => void,
+): boolean {
+  const max = state.posMax;
+  if (!silent) {
+    const open = state.push(openType, openTag, 1);
+    setOpenAttrs?.(open);
+    state.posMax = innerEnd;
+    state.pos = innerStart;
+    state.md.inline.tokenize(state);
+    state.push(closeType, openTag, -1);
+  }
+  state.pos = afterEnd;
+  state.posMax = max;
+  return true;
 }
 
 function clozeInline(state: StateInline, silent: boolean): boolean {
@@ -63,14 +104,26 @@ function clozeInline(state: StateInline, silent: boolean): boolean {
   const m = CLOZE_RE.exec(raw);
   if (!m) return false;
 
-  if (!silent) {
-    const token = state.push("cloze_inline", "button", 0);
-    token.markup = "{{}}";
-    token.content = m[2];
-    if (m[1]) token.attrSet("data-cloze-id", m[1]);
+  const prefix = CLOZE_PREFIX_RE.exec(raw)![0].length;
+  let innerEnd = closeIdx;
+  while (innerEnd > start + prefix && /\s/.test(state.src[innerEnd - 1])) {
+    innerEnd--;
   }
-  state.pos = closeIdx + 2;
-  return true;
+
+  return tokenizeWrapped(
+    state,
+    silent,
+    "cloze_open",
+    "cloze_close",
+    "button",
+    start + prefix,
+    innerEnd,
+    closeIdx + 2,
+    (open) => {
+      open.markup = "{{";
+      if (m[1]) open.attrSet("data-cloze-id", m[1]);
+    },
+  );
 }
 
 function markInline(state: StateInline, silent: boolean): boolean {
@@ -88,13 +141,19 @@ function markInline(state: StateInline, silent: boolean): boolean {
   const raw = state.src.slice(start + 2, closeIdx);
   if (raw.includes("\n")) return false;
 
-  if (!silent) {
-    const token = state.push("mark_inline", "mark", 0);
-    token.markup = "==";
-    token.content = raw;
-  }
-  state.pos = closeIdx + 2;
-  return true;
+  return tokenizeWrapped(
+    state,
+    silent,
+    "mark_open",
+    "mark_close",
+    "mark",
+    start + 2,
+    closeIdx,
+    closeIdx + 2,
+    (open) => {
+      open.markup = "==";
+    },
+  );
 }
 
 /**
@@ -104,13 +163,9 @@ function markInline(state: StateInline, silent: boolean): boolean {
 export function inlineMarksPlugin(md: MarkdownIt): void {
   md.inline.ruler.push("cloze_inline", clozeInline);
   md.inline.ruler.push("mark_inline", markInline);
-  md.renderer.rules.cloze_inline = (tokens, idx) =>
-    renderClozeSpan(
-      tokens[idx].attrGet("data-cloze-id") ?? undefined,
-      tokens[idx].content,
-    );
-  md.renderer.rules.mark_inline = (tokens, idx) =>
-    renderMarkSpan(tokens[idx].content);
+  md.renderer.rules.cloze_open = (tokens, idx) =>
+    renderClozeOpen(tokens[idx].attrGet("data-cloze-id") ?? undefined);
+  md.renderer.rules.cloze_close = () => renderClozeClose();
 }
 
 // ---------------------------------------------------------------------------
@@ -125,6 +180,26 @@ export function renderBlockInline(text: string): string {
     .use(mathPlugin)
     .use(inlineMarksPlugin);
   return inlineMd.renderInline(text);
+}
+
+// <summary> sits inside an html_block, so the inline parser never touches its
+// content, so this instance re-renders it (math, marks, links, code). html:true
+// keeps inline HTML authors may have written inside the summary working.
+let summaryMd: MarkdownIt | null = null;
+export function renderSummaryInline(text: string): string {
+  summaryMd ??= new MarkdownIt({ html: true, linkify: true })
+    .use(mathPlugin)
+    .use(inlineMarksPlugin);
+  return summaryMd.renderInline(text);
+}
+
+/** Post-process rendered HTML: run the inline parser inside every <summary>. */
+export function renderSummaryMarkdown(html: string): string {
+  return html.replace(
+    /<summary([^>]*)>([\s\S]*?)<\/summary>/gi,
+    (_match, attrs: string, inner: string) =>
+      `<summary${attrs}>${renderSummaryInline(inner.trim())}</summary>`,
+  );
 }
 
 let blockMd: MarkdownIt | null = null;

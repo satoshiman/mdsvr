@@ -149,4 +149,59 @@ describe("render parity (dynamic vs static)", () => {
     assert.ok(!dynamicBody.includes("index.md"));
     assert.ok(!staticBody.includes("index.md"));
   });
+
+  it("skips the embedded listing when the folder only has a README", async () => {
+    const dir = path.join(rootDir, "readme-only");
+    await fs.mkdir(dir, { recursive: true });
+    await fs.writeFile(path.join(dir, "README.md"), "# Readme Only\n");
+    const page = await renderPageService({
+      sourcePath: path.join(dir, "README.md"),
+      urlPath: "/readme-only/",
+      rootDir,
+      settings,
+      mode: "dynamic",
+    });
+    assert.ok(!page.html.includes('class="dir-listing"'));
+  });
+
+  it("keeps the embedded listing when the folder has other entries", async () => {
+    const dir = path.join(rootDir, "with-files");
+    await fs.mkdir(dir, { recursive: true });
+    await fs.writeFile(
+      path.join(dir, "README.md"),
+      "# With Files\n\nIntro paragraph.\n",
+    );
+    await fs.writeFile(path.join(dir, "note.md"), "# Note\n");
+    const page = await renderPageService({
+      sourcePath: path.join(dir, "README.md"),
+      urlPath: "/with-files/",
+      rootDir,
+      settings,
+      mode: "dynamic",
+    });
+    assert.ok(page.html.includes('class="dir-listing"'));
+    assert.ok(page.html.includes("note.md"));
+    // The table renders below the title and above the page content.
+    const h1End = page.html.indexOf("</h1>");
+    const listingAt = page.html.indexOf('class="dir-listing"');
+    assert.ok(h1End !== -1 && listingAt > h1End);
+    assert.ok(listingAt < page.html.indexOf("<p>Intro paragraph"));
+  });
+
+  it("puts the listing at the top when the page has no h1", async () => {
+    const dir = path.join(rootDir, "no-heading");
+    await fs.mkdir(dir, { recursive: true });
+    await fs.writeFile(path.join(dir, "README.md"), "Just a paragraph.\n");
+    await fs.writeFile(path.join(dir, "note.md"), "# Note\n");
+    const page = await renderPageService({
+      sourcePath: path.join(dir, "README.md"),
+      urlPath: "/no-heading/",
+      rootDir,
+      settings,
+      mode: "dynamic",
+    });
+    const listingAt = page.html.indexOf('class="dir-listing"');
+    assert.ok(listingAt !== -1);
+    assert.ok(listingAt < page.html.indexOf("<p>Just a paragraph"));
+  });
 });

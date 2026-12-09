@@ -64,6 +64,10 @@ export const NavigationSchema = z.object({
     })
     .default({}),
   breadcrumbs: z.boolean().default(true),
+  // Breadcrumb label source: "title" uses the sidebar/README-inferred
+  // title for each segment; "raw" shows the literal path segment
+  // (e.g. "02-folder-name").
+  breadcrumbLabels: z.enum(["title", "raw"]).default("title"),
   prevNextLinks: z.boolean().default(true),
   tocEnabled: z.boolean().default(true),
   tocMaxDepth: z.number().default(3),

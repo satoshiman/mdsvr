@@ -38,6 +38,7 @@ describe("renderer", () => {
         orderBy: "alphabetical",
       },
       breadcrumbs: true,
+      breadcrumbLabels: "title",
       prevNextLinks: true,
       tocEnabled: true,
       tocMaxDepth: 3,
@@ -209,6 +210,11 @@ describe("renderer", () => {
       result.toc.map((t) => t.text),
       ["Title x^2", "Heading with code", "Plain"],
     );
+    // `html` keeps the rendered inline markup so the TOC sidebar can show
+    // math/code instead of raw source.
+    assert.match(result.toc[0].html!, /class="katex"/);
+    assert.match(result.toc[1].html!, /<code>code<\/code>/);
+    assert.strictEqual(result.toc[2].html, "Plain");
   });
 
   it("extracts TOC entries from MDX headings", async () => {
@@ -223,6 +229,10 @@ describe("renderer", () => {
       result.toc.map((t) => t.text),
       ["One", "Two a+b", "Three"],
     );
+    // The aria-hidden autolink icon is stripped from `html`, KaTeX is kept.
+    assert.match(result.toc[1].html!, /class="katex"/);
+    assert.ok(!result.toc[1].html!.includes("icon-link"));
+    assert.ok(!result.toc[1].html!.includes("</a>"));
   });
 
   it("renders MDX code blocks with highlighting and toolbar", async () => {
@@ -281,6 +291,28 @@ describe("renderer", () => {
     });
     assert.ok(page.includes(".markdown-body details > summary"));
     assert.ok(page.includes(".markdown-body details[open]"));
+  });
+
+  it("renders inline markdown and math inside <summary> titles", () => {
+    const source =
+      "<details>\n<summary>Dùng `python -m pip` với $\\gamma = 1$ và **bold**</summary>\n\nBody.\n\n</details>";
+    const md = renderMarkdown(source, settings);
+    assert.match(
+      md.html,
+      /<summary>Dùng <code>python -m pip<\/code> với <span class="katex">/,
+    );
+    assert.match(md.html, /<\/span> và <strong>bold<\/strong><\/summary>/);
+  });
+
+  it("keeps raw HTML inside <summary> working", () => {
+    const source =
+      "<details>\n<summary>Dùng <code>x</code> và <strong>b</strong></summary>\n\nBody.\n\n</details>";
+    const md = renderMarkdown(source, settings);
+    assert.ok(
+      md.html.includes(
+        "<summary>Dùng <code>x</code> và <strong>b</strong></summary>",
+      ),
+    );
   });
 
   it("renders mermaid block to SVG with toolbar and source panel", () => {

@@ -272,10 +272,12 @@ describe("static export", () => {
       "utf-8",
     );
 
-    // .md renders as a doc link, not a folder row
+    // .md renders as a doc link, not a folder row. The inferred title is
+    // the link text; the raw filename stays as muted secondary text.
     assert.ok(listing.includes("📄"));
     assert.ok(listing.includes('href="/no-readme-dir/page/"'));
-    assert.ok(listing.includes(">page.md</a>"));
+    assert.ok(listing.includes(">Page</a>"));
+    assert.ok(listing.includes('class="dir-file">page.md</td>'));
     assert.ok(!listing.includes("page.md/"));
 
     // raw files are copied and open in a new tab

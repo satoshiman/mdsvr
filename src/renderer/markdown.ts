@@ -11,6 +11,7 @@ import {
   inlineMarksPlugin,
   renderClozeBlock,
   renderFlashcardBlock,
+  renderSummaryMarkdown,
   renderTabsBlock,
   renderTimelineBlock,
 } from "./content-blocks.js";
@@ -296,6 +297,10 @@ export function renderMarkdown(
   // Wrap standalone images in centered figures
   html = wrapStandaloneImages(html);
 
+  // <details>/<summary> arrive as raw HTML blocks, so render inline markup
+  // (code, bold, math) inside the summary title.
+  html = renderSummaryMarkdown(html);
+
   // Extract TOC from rendered HTML
   const toc = extractToc(html);
 
@@ -315,6 +320,8 @@ export function renderMarkdownSimple(content: string): string {
 
   // Wrap standalone images in centered figures
   html = wrapStandaloneImages(html);
+
+  html = renderSummaryMarkdown(html);
 
   return html;
 }

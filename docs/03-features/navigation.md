@@ -105,9 +105,24 @@ Example breadcrumb:
 Home / Features / Navigation
 ```
 
+### Label Source
+
+`navigation.breadcrumbLabels` controls how each crumb is labeled:
+
+- `"title"` (default) — folder crumbs use the title inferred from the folder's `README`/`index` file (the same title shown in the sidebar), and the final crumb uses the page title. Folders without a nav entry fall back to the raw segment.
+- `"raw"` — show literal path segment names, e.g. `02-folder-name`.
+
+```json
+{
+  "navigation": {
+    "breadcrumbLabels": "raw"
+  }
+}
+```
+
 ## Table of Contents
 
-The TOC (right sidebar) shows headings from the current page.
+The TOC (right sidebar) shows headings from the current page. Inline formatting in headings (`code`, math, bold, highlights) carries over to the TOC labels.
 
 ```json
 {

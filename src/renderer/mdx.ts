@@ -13,7 +13,11 @@ import type { Settings } from "../settings/index.js";
 import { fencedCodeLines } from "../markdown-fences.js";
 import { builtinComponents } from "./components.js";
 import { extractToc, type TocItem } from "./toc.js";
-import { renderClozeSpan } from "./content-blocks.js";
+import {
+  renderBlockInline,
+  renderClozeClose,
+  renderClozeOpen,
+} from "./content-blocks.js";
 import {
   convertGithubCallouts,
   renderCodeBlockWithToolbar,
@@ -90,25 +94,20 @@ function remarkContentBlocks(enabled: ReadonlySet<string>) {
 
 // Split {{cN::answer}} cloze markers and ==highlight== runs inside text nodes
 // into intrinsic JSX elements, matching the markdown-it inlineMarksPlugin
-// output so .md and .mdx pages produce the same markup.
-const INLINE_MARKS_SPLIT_RE = /(\{\{[^}\n]+\}\}|==[^=\n]+==)/g;
-const CLOZE_MARKER_RE =
-  /^\{\{\s*(?:\(?\s*(c\d+)\s*\)?\s*::)?\s*([^}]+?)\s*\}\}$/;
+// output so .md and .mdx pages produce the same markup. Both markers may span
+// sibling inline nodes (`==a $x$==` arrives as text + inlineMath + text), so
+// the transform tracks open/close state across a node's children.
+const CLOZE_ID_PREFIX_RE = /^\s*(?:\(?\s*(c\d+)\s*\)?\s*::)?\s*/;
 
-function jsxText(
+function jsxElement(
   name: string,
   attributes: MdastNode["attributes"],
-  value: string,
+  children: MdastNode[],
 ): MdastNode {
-  return {
-    type: "mdxJsxTextElement",
-    name,
-    attributes,
-    children: [{ type: "text", value }],
-  };
+  return { type: "mdxJsxTextElement", name, attributes, children };
 }
 
-function clozeNode(id: string | undefined, answer: string): MdastNode {
+function clozeNode(id: string | undefined, children: MdastNode[]): MdastNode {
   const attr = (name: string, value: unknown) => ({
     type: "mdxJsxAttribute",
     name,
@@ -121,12 +120,24 @@ function clozeNode(id: string | undefined, answer: string): MdastNode {
     attr("aria-label", `Reveal cloze answer${id ? ` ${id}` : ""}`),
   ];
   if (id) attributes.push(attr("data-cloze-id", id));
-  return {
-    type: "mdxJsxTextElement",
-    name: "button",
-    attributes,
-    children: [jsxText("span", [attr("className", "cloze-answer")], answer)],
-  };
+  return jsxElement("button", attributes, [
+    jsxElement("span", [attr("className", "cloze-answer")], children),
+  ]);
+}
+
+/** Emit {{...}} as a cloze button; leading `cN::` becomes the cloze id. */
+function clozeFromChildren(children: MdastNode[]): MdastNode {
+  let id: string | undefined;
+  const first = children[0];
+  if (first?.type === "text" && first.value) {
+    const m = CLOZE_ID_PREFIX_RE.exec(first.value);
+    if (m) {
+      id = m[1];
+      first.value = first.value.slice(m[0].length);
+      if (!first.value) children = children.slice(1);
+    }
+  }
+  return clozeNode(id, children);
 }
 
 // {{cN::answer}} collides with MDX expressions: {…} is parsed as JSX before
@@ -136,8 +147,63 @@ function clozeNode(id: string | undefined, answer: string): MdastNode {
 // into the same span markup the markdown-it pipeline emits. Only the cN-id
 // form is protected — id-less {{x}} would be indistinguishable from JSX
 // object literals like prop={{k: 1}}.
-const CLOZE_TOKEN_RE = /\{\{\s*\(?\s*(c\d+)\s*\)?\s*::\s*([^}\n]+?)\s*\}\}/g;
+const CLOZE_TOKEN_RE =
+  /^\{\{\s*\(?\s*(c\d+)\s*\)?\s*::\s*((?:[^}\n]|\}(?!\}))+?)\s*\}\}$/;
 const CLOZE_TOKEN_PREFIX = "MDSVRCLOZEx";
+
+/**
+ * Scan one line for {{cN::answer}} markers, skipping `code` spans but allowing
+ * backticks (e.g. $`x`$ math) and single `}` inside the answer itself.
+ */
+function protectClozeLine(line: string): string {
+  const out: string[] = [];
+  let i = 0;
+  let last = 0;
+  const n = line.length;
+  while (i < n) {
+    if (line[i] === "`") {
+      // Inline code span: skip to the matching same-length backtick run.
+      let run = 0;
+      while (line[i + run] === "`") run++;
+      let j = i + run;
+      let close = -1;
+      while (j < n) {
+        if (line[j] === "`") {
+          let r2 = 0;
+          while (line[j + r2] === "`") r2++;
+          if (r2 === run) {
+            close = j + r2;
+            break;
+          }
+          j += r2;
+        } else {
+          j++;
+        }
+      }
+      i = close === -1 ? n : close;
+      continue;
+    }
+    if (line[i] === "{" && line[i + 1] === "{") {
+      const close = line.indexOf("}}", i + 2);
+      if (close !== -1) {
+        const m = CLOZE_TOKEN_RE.exec(line.slice(i, close + 2));
+        if (m) {
+          out.push(line.slice(last, i));
+          const payload = Buffer.from(
+            JSON.stringify({ id: m[1], ans: m[2] }),
+          ).toString("base64url");
+          out.push(`${CLOZE_TOKEN_PREFIX}${payload}`);
+          i = close + 2;
+          last = i;
+          continue;
+        }
+      }
+    }
+    i++;
+  }
+  out.push(line.slice(last));
+  return out.join("");
+}
 
 function protectClozeInline(content: string): string {
   const fenced = fencedCodeLines(content);
@@ -153,23 +219,11 @@ function protectClozeInline(content: string): string {
     }
   }
   return lines
-    .map((line, index) => {
-      if (fenced.has(index) || index <= frontmatterEnd) return line;
-      // Split out `inline code` spans — markers inside stay literal.
-      return line
-        .split(/(`[^`]*`)/g)
-        .map((part, i) =>
-          i % 2 === 1
-            ? part
-            : part.replace(CLOZE_TOKEN_RE, (_m, id: string, ans: string) => {
-                const payload = Buffer.from(
-                  JSON.stringify({ id, ans }),
-                ).toString("base64url");
-                return `${CLOZE_TOKEN_PREFIX}${payload}`;
-              }),
-        )
-        .join("");
-    })
+    .map((line, index) =>
+      fenced.has(index) || index <= frontmatterEnd
+        ? line
+        : protectClozeLine(line),
+    )
     .join("\n");
 }
 
@@ -180,38 +234,98 @@ function restoreClozeInline(html: string): string {
       const { id, ans } = JSON.parse(
         Buffer.from(b64, "base64url").toString(),
       ) as { id: string; ans: string };
-      return renderClozeSpan(id, ans);
+      // The protected answer is raw markdown, so run it through the shared
+      // inline renderer so math and other marks render inside the cloze.
+      return renderClozeOpen(id) + renderBlockInline(ans) + renderClozeClose();
     } catch {
       return raw;
     }
   });
 }
 
+/**
+ * Rebuild a node's children with {{...}} cloze buttons and ==...== marks.
+ * Markers can span multiple sibling nodes (math/link/code split the text),
+ * so an open marker accumulates children until its close marker appears.
+ */
+function processInlineChildren(
+  children: MdastNode[],
+  walk: (node: MdastNode) => void,
+): MdastNode[] {
+  const out: MdastNode[] = [];
+  const stack: { kind: "mark" | "cloze"; children: MdastNode[] }[] = [];
+  const target = () => (stack.length ? stack[stack.length - 1].children : out);
+
+  for (const child of children) {
+    if (child.type !== "text" || !child.value) {
+      walk(child);
+      target().push(child);
+      continue;
+    }
+    const v = child.value;
+    let i = 0;
+    let last = 0;
+    const cut = (end: number) => {
+      if (end > last) {
+        target().push({ type: "text", value: v.slice(last, end) });
+      }
+    };
+    while (i < v.length) {
+      const two = v.slice(i, i + 2);
+      if (two === "==") {
+        if (stack[stack.length - 1]?.kind === "mark") {
+          cut(i);
+          const frame = stack.pop()!;
+          // Empty marks (====) stay literal, matching the .md pipeline.
+          target().push(
+            frame.children.length
+              ? jsxElement("mark", [], frame.children)
+              : { type: "text", value: "====" },
+          );
+        } else {
+          cut(i);
+          stack.push({ kind: "mark", children: [] });
+        }
+        i += 2;
+        last = i;
+        continue;
+      }
+      if (two === "{{") {
+        cut(i);
+        stack.push({ kind: "cloze", children: [] });
+        i += 2;
+        last = i;
+        continue;
+      }
+      if (two === "}}" && stack[stack.length - 1]?.kind === "cloze") {
+        cut(i);
+        const frame = stack.pop()!;
+        target().push(clozeFromChildren(frame.children));
+        i += 2;
+        last = i;
+        continue;
+      }
+      i++;
+    }
+    cut(v.length);
+  }
+
+  // Unclosed markers fall back to literal text.
+  while (stack.length) {
+    const frame = stack.pop()!;
+    target().push(
+      { type: "text", value: frame.kind === "mark" ? "==" : "{{" },
+      ...frame.children,
+    );
+  }
+  return out;
+}
+
 function remarkInlineMarks() {
   return (tree: MdastNode) => {
     const walk = (node: MdastNode) => {
       if (!node.children) return;
-      const out: MdastNode[] = [];
-      for (const child of node.children) {
-        if (child.type !== "text" || !child.value) {
-          walk(child);
-          out.push(child);
-          continue;
-        }
-        const parts = child.value.split(INLINE_MARKS_SPLIT_RE);
-        for (const part of parts) {
-          if (!part) continue;
-          const cloze = part.startsWith("{{") && CLOZE_MARKER_RE.exec(part);
-          if (cloze) {
-            out.push(clozeNode(cloze[1], cloze[2]));
-          } else if (part.startsWith("==") && part.length > 4) {
-            out.push(jsxText("mark", [], part.slice(2, -2)));
-          } else {
-            out.push({ type: "text", value: part });
-          }
-        }
-      }
-      node.children = out;
+      node.children = processInlineChildren(node.children, walk);
     };
     walk(tree);
   };

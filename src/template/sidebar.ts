@@ -16,7 +16,7 @@ export interface NavItem {
 }
 
 // Extract title from content (first h1 or frontmatter)
-async function extractTitle(
+export async function extractTitle(
   filePath: string,
   settings: Settings,
 ): Promise<string> {
@@ -89,7 +89,7 @@ async function hasDirectoryIndex(
   return false;
 }
 
-async function getDirectoryTitle(
+export async function getDirectoryTitle(
   dirPath: string,
   folderName: string,
   settings: Settings,
@@ -154,7 +154,6 @@ async function readDirRecursive(
   currentPath: string,
   settings: Settings,
   isStaticExport: boolean = false,
-  depth: number = 0,
 ): Promise<NavItem[]> {
   const entries = await fs.readdir(dirPath, { withFileTypes: true });
   const items: NavItem[] = [];
@@ -175,20 +174,16 @@ async function readDirRecursive(
         }
       }
 
-      // Check depth - stop recursion if depth exceeds limit
-      const maxDepth = settings.navigation.sidebar.depth;
-      const shouldRecurse = depth < maxDepth;
-
-      const children = shouldRecurse
-        ? await readDirRecursive(
-            fullPath,
-            rootDir,
-            currentPath,
-            settings,
-            isStaticExport,
-            depth + 1,
-          )
-        : [];
+      // Always build the full child tree; prev/next navigation and active
+      // marking need every page, not just the ones the sidebar displays.
+      // navigation.sidebar.depth only limits what renderSidebar shows.
+      const children = await readDirRecursive(
+        fullPath,
+        rootDir,
+        currentPath,
+        settings,
+        isStaticExport,
+      );
 
       // Check if directory has any files (not just .md/.mdx)
       const entries = await fs.readdir(fullPath);
@@ -283,7 +278,6 @@ export async function buildSidebar(
     currentPath,
     settings,
     isStaticExport,
-    0,
   );
 
   // Check for root README.md and add Home item
@@ -383,7 +377,12 @@ export function renderSidebar(
   lines.push(`${indent}<ul class="sidebar-nav" data-level="${level}">`);
 
   for (const item of items) {
-    const hasChildren = item.children && item.children.length > 0;
+    // NavItem trees carry the full page hierarchy for prev/next; the sidebar
+    // itself only expands folders up to navigation.sidebar.depth.
+    const hasChildren =
+      level < settings.navigation.sidebar.depth &&
+      item.children !== undefined &&
+      item.children.length > 0;
     const activeClass = item.active ? " active" : "";
     const folderClass = item.type === "dir" ? " folder" : "";
     const activeChildClass = item.hasActiveChild ? " has-active-child" : "";
@@ -494,7 +493,7 @@ export function renderToc(toc: TocItem[], settings: Settings): string {
     for (const item of items) {
       const hasChildren = item.children && item.children.length > 0;
       subLines.push(
-        `<li class="toc-item"><a href="#${item.slug}">${escapeHtml(item.text)}</a></li>`,
+        `<li class="toc-item"><a href="#${item.slug}">${item.html ?? escapeHtml(item.text)}</a></li>`,
       );
 
       if (hasChildren) {
@@ -576,6 +575,57 @@ export function getPrevNext(
     prev: currentIndex > 0 ? flat[currentIndex - 1] : null,
     next: currentIndex < flat.length - 1 ? flat[currentIndex + 1] : null,
   };
+}
+
+/** Find the nav title for a route, tolerating missing trailing slashes. */
+export function findNavTitle(
+  items: NavItem[],
+  urlPath: string,
+): string | undefined {
+  const target = urlPath.replace(/\/+$/, "") || "/";
+  for (const item of items) {
+    const href = item.href.replace(/\/+$/, "") || "/";
+    if (href === target) return item.title;
+    if (item.children) {
+      const found = findNavTitle(item.children, urlPath);
+      if (found) return found;
+    }
+  }
+  return undefined;
+}
+
+/** Decode a URL path segment for display; keeps raw text on bad encoding. */
+function decodeSegment(segment: string): string {
+  try {
+    return decodeURIComponent(segment);
+  } catch {
+    return segment;
+  }
+}
+
+export interface BreadcrumbLabelInput {
+  /** URL segment for this crumb (still percent-encoded). */
+  segment: string;
+  /** Accumulated route up to and including this segment, e.g. "/guide/setup". */
+  accum: string;
+  isLast: boolean;
+  /** Resolved display title of the current page (last crumb in "title" mode). */
+  pageTitle: string;
+  sidebar: NavItem[];
+  settings: Settings;
+}
+
+/**
+ * Label for one breadcrumb segment. "title" mode resolves folder segments
+ * to their sidebar/README-inferred nav titles and the last crumb to the
+ * page title, falling back to the decoded segment when nothing matches.
+ * "raw" mode shows the decoded path segment verbatim (e.g. "02-folder-name").
+ */
+export function resolveBreadcrumbLabel(input: BreadcrumbLabelInput): string {
+  const raw = decodeSegment(input.segment);
+  if (input.settings.navigation.breadcrumbLabels === "raw") return raw;
+  if (input.isLast) return input.pageTitle;
+  return findNavTitle(input.sidebar, input.accum) ?? raw;
 }
 
 function escapeHtml(text: string): string {

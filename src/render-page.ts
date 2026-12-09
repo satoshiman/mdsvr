@@ -100,7 +100,7 @@ export async function renderPageService(
     isStatic,
     result.frontmatter,
   );
-  if (listing) body += listing;
+  if (listing) body = insertListingAfterTitle(body, listing);
 
   const html = renderPage({
     title,
@@ -182,11 +182,13 @@ export async function renderDirectoryPage(
   const html = renderPage({
     title,
     body: settings.dirListing.enabled
-      ? renderDirectory({
+      ? await renderDirectory({
           urlPath,
           entries: entriesWithSize,
           title,
           basePath: isStatic ? settings.generate.basePath : undefined,
+          listDir,
+          settings,
         })
       : `<h1>${escapeHtmlText(title)}</h1>`,
     filePath: urlPath,
@@ -229,10 +231,19 @@ async function listDirectoryEntries(
   );
 }
 
+/** Insert the listing right below the first <h1> title (top when none). */
+function insertListingAfterTitle(body: string, listing: string): string {
+  const h1 = /<h1\b[\s\S]*?<\/h1>/i.exec(body);
+  if (!h1) return listing + body;
+  const at = h1.index + h1[0].length;
+  return `${body.slice(0, at)}\n${listing}${body.slice(at)}`;
+}
+
 /**
- * Directory listing table appended below a document page. Shown on
- * README/index pages by default; `dirListing.enabled` is the master switch,
- * `dirListing.hideWhenReadme` and frontmatter `dirListing` opt out/in.
+ * Directory listing table rendered between the page title and its content.
+ * Shown on README/index pages by default; `dirListing.enabled` is the
+ * master switch, `dirListing.hideWhenReadme` and frontmatter `dirListing`
+ * opt out/in.
  */
 async function renderEmbeddedDirectoryListing(
   sourcePath: string,
@@ -256,12 +267,19 @@ async function renderEmbeddedDirectoryListing(
   if (relDir.startsWith("..") || path.isAbsolute(relDir)) return "";
 
   const entries = await listDirectoryEntries(listDir, settings);
+  // A folder containing only the index file has nothing to list — skip the
+  // table instead of rendering a lone "../" + "Empty directory" body, unless
+  // frontmatter explicitly forces `dirListing: true`.
+  if (fmOption !== true && !entries.some((entry) => !isIndexEntry(entry.name))) {
+    return "";
+  }
+
   return renderDirectory({
     urlPath: relDir ? `/${relDir}/` : "/",
     entries,
-    title: "Files",
-    headingLevel: 2,
     basePath: isStatic ? settings.generate.basePath : undefined,
+    listDir,
+    settings,
   });
 }
 
