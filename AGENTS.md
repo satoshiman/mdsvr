@@ -80,6 +80,21 @@ Patch releases ship through `release/<version>` PRs because the Docker workflow 
    npm dist-tag add mdsvr@X.Y.Z latest  # fix latest after an unpublish
    ```
 
+9. Post-release housekeeping. Run right after the release PR merges; it does not wait on the npm publish. Bug reports and feature issues the release resolves stay open unless a commit used a closing keyword, so close them explicitly and leave unrelated open issues (feature requests, future work) untouched:
+
+   ```bash
+   # Close issues fixed by the release, referencing the release tag
+   gh issue close <n> --repo satoshiman/mdsvr \
+     --comment "Fixed in [vX.Y.Z](https://github.com/satoshiman/mdsvr/releases/tag/vX.Y.Z)."
+
+   # Delete the merged release branch on the remote and locally
+   git push origin --delete release/X.Y.Z
+   git branch -d release/X.Y.Z
+
+   # Sync local git: fast-forward main and prune stale remote-tracking refs
+   git switch main && git pull --prune
+   ```
+
 ### Release pitfalls (seen in practice)
 
 - A publish from a stale checkout, or a publish interrupted (Ctrl+C) after `prepublishOnly`, can ship a tarball labeled with the new version but containing old `dist/` code. Verify after publishing: `npm pack mdsvr@X.Y.Z` in a temp dir and grep the extracted `dist/` for a new feature string.
