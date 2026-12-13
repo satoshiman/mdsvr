@@ -501,3 +501,7 @@ renders as:
   { "label": "npx", "content": "Run `npx mdsvr ./docs` without installing." }
 ]
 ```
+
+### Slides
+
+A ` ```slide ` fence embeds a full presentation — layouts, transitions and speaker notes — inside the page. See [Markdown Slides](./slides).

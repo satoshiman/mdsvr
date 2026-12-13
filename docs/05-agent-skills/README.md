@@ -64,6 +64,7 @@ Generates a full documentation site: homepage `README.md`, section indexes, cont
 - Page and folder structure planning before writing
 - Mermaid diagrams (full v11 syntax reference in `rules/mermaid.md`)
 - ` ```quiz ` interactive quizzes (`rules/quiz.md`)
+- ` ```slide ` embedded presentations (`rules/slides.md`)
 - LaTeX math via `$...$` / `$$...$$` / ` ```math ` (`rules/math.md`)
 - Learning content blocks — ` ```flashcard `, ` ```cloze `, ` ```timeline `, ` ```tabs `, `{{cN::answer}}`, `==highlights==`, task lists (`rules/learning-content-blocks.md`)
 
@@ -96,7 +97,7 @@ The agent will ask a few short survey rounds before generating — answer them, 
 
 ## mdsvr-to-epub
 
-Converts an mdsvr docs folder into a single valid EPUB 3 ebook — cover, table of contents in sidebar order, embedded images. It understands mdsvr conventions: `README.md` directory indexes, `01-` ordering, extensionless internal links, `_mdsvr/settings.json` metadata, `.mdx` components, ` ```mermaid ` (rendered to PNG), LaTeX math, and ` ```quiz ` (converted to static Q&A).
+Converts an mdsvr docs folder into a single valid EPUB 3 ebook — cover, table of contents in sidebar order, embedded images. It understands mdsvr conventions: `README.md` directory indexes, `01-` ordering, extensionless internal links, `_mdsvr/settings.json` metadata, `.mdx` components, ` ```mermaid ` (rendered to PNG), LaTeX math, ` ```quiz ` (converted to static Q&A), and ` ```slide ` decks (each slide becomes a static section; speaker notes are dropped).
 
 **Run directly:**
 

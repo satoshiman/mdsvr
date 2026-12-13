@@ -130,8 +130,11 @@ Checks all markdown files for:
 - 📝 Heading hierarchy issues
 - 📌 Missing H1 headings
 - 🖼️ Missing assets (images, fonts, etc.)
+- 🎬 Invalid ` ```slide ` decks (bad attributes, early-closed fences, misplaced directives)
 
-The `--autofix` flag automatically fixes broken links using fuzzy matching (e.g., `traget.md` → `target.md`).
+Findings come in two severities: **errors** fail validation, **warnings** (`⚠`) are reported but keep `--validate-md` green — for example a slide `---` separator that looks like a setext heading.
+
+The `--autofix` flag automatically fixes broken links using fuzzy matching (e.g., `traget.md` → `target.md`), inserts blank lines before setext-looking slide separators, and lengthens a slide fence closed early by a nested code fence when the real close line is unambiguous.
 
 ## Environment Variables
 
@@ -144,7 +147,7 @@ The `--autofix` flag automatically fixes broken links using fuzzy matching (e.g.
 
 | Code | Meaning                    |
 | ---- | -------------------------- |
-| `0`  | Success                    |
+| `0`  | Success (validation warnings do not change the exit code) |
 | `1`  | General error              |
 | `2`  | Invalid arguments          |
 | `3`  | Settings validation failed |

@@ -16,6 +16,7 @@ mdsvr comes with everything you need for modern documentation sites:
 | **Mermaid**  | Diagrams and flowcharts               | [mermaid](./mermaid)   |
 | **Math**     | LaTeX mathematical expressions        | [math](./math)         |
 | **Quiz**     | Interactive self-grading quizzes      | [quiz](./quiz)         |
+| **Slides**   | Presentations embedded in pages       | [slides](./slides)     |
 
 ## Navigation & UX
 

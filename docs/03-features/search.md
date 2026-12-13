@@ -53,8 +53,8 @@ The search modal includes:
 The search index includes:
 
 - **Title** — Page titles (highest weight)
-- **Headings** — All H1-H6 headings
-- **Content** — Full text content (stripped of markdown)
+- **Headings** — All H1-H6 headings (slide headings stay in content, not headings)
+- **Content** — Full text content (stripped of markdown); slide slot text is indexed, speaker notes never are
 - **Excerpt** — First 200 characters for previews
 
 ## Scoring
