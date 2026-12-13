@@ -11,14 +11,16 @@ export function getSlidesStyles(): string {
   return `/* --- Markdown slides --- */
 .mdsvr-presentation {
   --slide-transition-duration: 300ms;
-  --slide-transition-easing: ease;
+  --slide-transition-easing: cubic-bezier(0.22, 0.61, 0.36, 1);
   --slide-radius: 12px;
-  --slide-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+  --slide-shadow: 0 1px 2px rgba(16, 24, 40, 0.06), 0 12px 32px rgba(16, 24, 40, 0.08);
   --slide-padding: 56px;
   --slide-gap: 32px;
+  --slide-chrome-size: 14px;
+  --slide-chrome-offset: 16px;
   --slide-content-width: 100%;
   --slide-title-size: 2.6em;
-  --slide-heading-size: 1.8em;
+  --slide-heading-size: 2em;
   --slide-body-size: 24px;
   counter-reset: mdsvr-slide;
   margin: 24px 0;
@@ -92,7 +94,7 @@ export function getSlidesStyles(): string {
   position: relative;
   box-sizing: border-box;
   aspect-ratio: 16 / 9;
-  margin-bottom: 16px;
+  margin-bottom: 24px;
   overflow: hidden;
   background: var(--slide-bg);
   color: var(--slide-fg);
@@ -100,8 +102,18 @@ export function getSlidesStyles(): string {
   border-radius: var(--slide-radius);
   box-shadow: var(--slide-shadow);
   font-family: var(--slide-font-body);
-  font-size: var(--slide-body-size);
   line-height: 1.5;
+  /* Slide scope remaps the site palette so nested markdown (headings,
+     links, blockquotes, tables, code, content blocks) follows the deck
+     theme instead of the site's light/dark mode. */
+  --text: var(--slide-fg);
+  --text-muted: var(--slide-muted);
+  --accent: var(--slide-accent);
+  --bg: var(--slide-bg);
+  --bg-secondary: var(--slide-surface);
+  --border: var(--slide-border);
+  --code-bg: var(--slide-code-bg);
+  --code-inline-bg: color-mix(in srgb, var(--slide-muted) 28%, transparent);
 }
 .mdsvr-presentation[data-ratio="4:3"] .mdsvr-slide { aspect-ratio: 4 / 3; }
 /* Numbering in list view via CSS counter; suppressed when the deck already
@@ -109,9 +121,9 @@ export function getSlidesStyles(): string {
 .mdsvr-presentation:not(.is-enhanced) .mdsvr-slide:not(:has(.mdsvr-slide-number))::after {
   content: counter(mdsvr-slide);
   position: absolute;
-  right: 12px;
-  bottom: 8px;
-  font-size: 14px;
+  right: var(--slide-chrome-offset);
+  bottom: calc(var(--slide-chrome-offset) * 0.5);
+  font-size: var(--slide-chrome-size);
   color: var(--slide-muted);
 }
 
@@ -120,40 +132,110 @@ export function getSlidesStyles(): string {
   height: 100%;
   padding: var(--slide-padding);
   overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--slide-border) transparent;
   display: grid;
   gap: var(--slide-gap);
   align-content: start;
+  font-size: var(--slide-body-size);
+  overflow-wrap: break-word;
+}
+/* Footer and number chrome sit in the padding zone; reserve room so
+   scrollable content never slides underneath them. */
+.mdsvr-slide:not(.mdsvr-layout-full):has(> .mdsvr-slide-footer) .mdsvr-slide-body,
+.mdsvr-slide:not(.mdsvr-layout-full):has(> .mdsvr-slide-number) .mdsvr-slide-body {
+  padding-bottom: calc(var(--slide-padding) + 1.25em);
 }
 .mdsvr-slide-body > * { min-width: 0; }
+/* Block spacing inside a slot comes from margins on the rendered
+   fragment; normalize them to a single em-based rhythm. */
+.mdsvr-slot > * { margin-top: 0; margin-bottom: 0; }
+.mdsvr-slot > * + * { margin-top: 0.75em; }
+
 .mdsvr-slide-body h1, .mdsvr-slide-body h2, .mdsvr-slide-body h3,
 .mdsvr-slide-body h4, .mdsvr-slide-body h5, .mdsvr-slide-body h6 {
   font-family: var(--slide-font-heading);
-  border-bottom: none;
-  padding-bottom: 0;
-  margin-top: 0;
+  color: var(--slide-fg);
+  margin: 0;
+  padding: 0;
+  border: none;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  scroll-margin-top: 0;
+}
+.mdsvr-slide-body h1 { font-size: var(--slide-heading-size); line-height: 1.15; }
+.mdsvr-slide-body h2 { font-size: 1.55em; }
+.mdsvr-slide-body h3 { font-size: 1.3em; }
+.mdsvr-slide-body h4 { font-size: 1.1em; }
+.mdsvr-slide-body h5 { font-size: 1em; }
+.mdsvr-slide-body h6 { font-size: 0.9em; color: var(--slide-muted); }
+.mdsvr-slide-body h1, .mdsvr-slide-body h2, .mdsvr-slide-body h3 { text-wrap: balance; }
+.mdsvr-slide-body a { text-underline-offset: 0.15em; }
+.mdsvr-slide-body ul, .mdsvr-slide-body ol { padding-left: 1.4em; }
+.mdsvr-slide-body li + li { margin-top: 0.3em; }
+.mdsvr-slide-body li::marker { color: var(--slide-accent); }
+.mdsvr-slide-body table { font-size: 0.85em; }
+.mdsvr-slide-body ::selection {
+  background: color-mix(in srgb, var(--slide-accent) 30%, transparent);
 }
 .mdsvr-slide-body pre, .mdsvr-slide-body code { font-family: var(--slide-font-code); }
 .mdsvr-slide-body pre {
   background: var(--slide-code-bg);
   color: var(--slide-code-fg);
   font-size: 0.85em;
+  border-radius: 8px;
+  padding: 1em 1.15em;
+}
+.mdsvr-slide-body .code-block-container {
+  border: 1px solid var(--slide-border);
+  border-radius: 8px;
+}
+.mdsvr-slide-body .code-block-container pre {
+  padding: 1em 1.15em;
+  border-radius: 0;
 }
 .mdsvr-slide-body img { max-height: 100%; object-fit: contain; }
 
 .mdsvr-slide-footer {
   position: absolute;
   left: var(--slide-padding);
-  bottom: 16px;
-  font-size: 14px;
+  bottom: var(--slide-chrome-offset);
+  max-width: 60%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--slide-chrome-size);
+  letter-spacing: 0.01em;
   color: var(--slide-muted);
 }
 .mdsvr-slide-number {
   position: absolute;
-  right: 16px;
-  bottom: 12px;
-  font-size: 14px;
+  right: var(--slide-chrome-offset);
+  bottom: calc(var(--slide-chrome-offset) * 0.75);
+  font-size: var(--slide-chrome-size);
   color: var(--slide-muted);
   font-variant-numeric: tabular-nums;
+}
+
+/* Container queries scale the fixed canvas proportionally in list view
+   (and any narrow context), matching what deck mode does with a transform.
+   Without support the px tokens above apply unchanged. */
+@supports (container-type: inline-size) {
+  .mdsvr-slide { container-type: inline-size; }
+  .mdsvr-presentation {
+    --slide-body-size: 1.875cqw;
+    --slide-padding: 4.375cqw;
+    --slide-gap: 2.5cqw;
+    --slide-chrome-size: 1.1cqw;
+    --slide-chrome-offset: 1.25cqw;
+  }
+  .mdsvr-presentation[data-ratio="4:3"] {
+    --slide-body-size: 2.34375cqw;
+    --slide-padding: 5.46875cqw;
+    --slide-gap: 3.125cqw;
+    --slide-chrome-size: 1.37cqw;
+    --slide-chrome-offset: 1.5625cqw;
+  }
 }
 
 /* Slot regions */
@@ -175,21 +257,39 @@ export function getSlidesStyles(): string {
 .mdsvr-layout-section .mdsvr-slide-body,
 .mdsvr-layout-center .mdsvr-slide-body {
   align-content: center;
+  align-content: safe center;
   justify-items: center;
+  justify-items: safe center;
   text-align: center;
 }
-.mdsvr-layout-cover .mdsvr-slide-body h1:first-child,
-.mdsvr-layout-section .mdsvr-slide-body h1:first-child {
+.mdsvr-layout-cover .mdsvr-slide-body :is(h1, h2):first-child,
+.mdsvr-layout-section .mdsvr-slide-body :is(h1, h2):first-child {
   font-size: var(--slide-title-size);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
 }
-.mdsvr-layout-section .mdsvr-slide-body h1:first-child { color: var(--slide-accent); }
+.mdsvr-layout-section .mdsvr-slide-body :is(h1, h2):first-child { color: var(--slide-accent); }
+.mdsvr-layout-section .mdsvr-slide-body :is(h1, h2):first-child::after {
+  content: "";
+  display: block;
+  width: 64px;
+  height: 3px;
+  margin: 0.35em auto 0;
+  background: var(--slide-accent);
+  border-radius: 2px;
+}
 .mdsvr-layout-quote .mdsvr-slide-body {
   align-content: center;
+  align-content: safe center;
 }
 .mdsvr-layout-quote .mdsvr-slide-body blockquote {
-  font-size: 1.5em;
+  font-size: 1.45em;
   font-style: italic;
+  color: var(--slide-fg);
+  background: transparent;
   border-left: 4px solid var(--slide-accent);
+  border-radius: 0;
+  padding: 0 0 0 1em;
 }
 .mdsvr-layout-two-cols .mdsvr-slide-body {
   grid-template-areas: "default default" "left right";
@@ -222,12 +322,18 @@ export function getSlidesStyles(): string {
 .mdsvr-layout-full .mdsvr-slide-body > * { margin: 0; }
 
 /* --- Deck mode (JS enhanced) --- */
+.mdsvr-presentation:focus-visible {
+  outline: 2px solid var(--accent, #0969da);
+  outline-offset: 3px;
+}
 .mdsvr-presentation.is-enhanced .mdsvr-deck-viewport {
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 9;
   overflow: hidden;
   border-radius: var(--slide-radius);
+  background: var(--slide-bg);
+  box-shadow: var(--slide-shadow);
 }
 .mdsvr-presentation.is-enhanced[data-ratio="4:3"] .mdsvr-deck-viewport { aspect-ratio: 4 / 3; }
 .mdsvr-presentation.is-enhanced .mdsvr-deck-stage {
@@ -276,7 +382,7 @@ export function getSlidesStyles(): string {
 .mdsvr-deck-controls {
   align-items: center;
   gap: 8px;
-  margin-top: 10px;
+  margin-top: 12px;
 }
 .mdsvr-deck-controls button {
   display: inline-flex;
@@ -286,13 +392,27 @@ export function getSlidesStyles(): string {
   height: 32px;
   padding: 0;
   border: 1px solid var(--border, #d0d7de);
-  border-radius: 6px;
+  border-radius: 8px;
   background: var(--bg-secondary, transparent);
   color: var(--text-muted, #57606a);
   cursor: pointer;
+  transition: color 0.15s, background 0.15s, border-color 0.15s, transform 0.05s;
 }
-.mdsvr-deck-controls button:hover { color: var(--text, #24292f); }
+.mdsvr-deck-controls button:hover {
+  color: var(--text, #24292f);
+  background: color-mix(in srgb, var(--text, #24292f) 6%, transparent);
+}
+.mdsvr-deck-controls button:active { transform: translateY(1px); }
+.mdsvr-deck-controls button:focus-visible {
+  outline: 2px solid var(--accent, #0969da);
+  outline-offset: 2px;
+}
+.mdsvr-deck-controls button[aria-pressed="true"] {
+  color: var(--accent, #0969da);
+  border-color: var(--accent, #0969da);
+}
 .mdsvr-deck-counter {
+  padding: 0 2px;
   font-size: 13px;
   color: var(--text-muted, #57606a);
   font-variant-numeric: tabular-nums;
@@ -300,7 +420,8 @@ export function getSlidesStyles(): string {
 .mdsvr-deck-progress {
   flex: 1;
   height: 4px;
-  border-radius: 2px;
+  margin: 0 6px;
+  border-radius: 999px;
   background: var(--border, #d0d7de);
   overflow: hidden;
 }
@@ -308,6 +429,7 @@ export function getSlidesStyles(): string {
   display: block;
   height: 100%;
   width: 0;
+  border-radius: inherit;
   background: var(--accent, #0969da);
   transition: width 0.2s ease;
 }
@@ -339,7 +461,12 @@ export function getSlidesStyles(): string {
   margin: 0;
   background: var(--slide-bg);
 }
-.mdsvr-presentation:fullscreen .mdsvr-deck-viewport { height: 100%; border-radius: 0; }
+.mdsvr-presentation:fullscreen .mdsvr-deck-viewport {
+  height: 100%;
+  border-radius: 0;
+  box-shadow: none;
+}
+.mdsvr-presentation:fullscreen .mdsvr-slide { border-radius: 0; }
 .mdsvr-presentation:fullscreen .mdsvr-deck-controls {
   position: fixed;
   left: 0;
@@ -347,6 +474,9 @@ export function getSlidesStyles(): string {
   bottom: 0;
   padding: 8px 16px;
   margin: 0;
+  background: color-mix(in srgb, var(--slide-bg) 72%, transparent);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
   transition: opacity 0.3s;
 }
 .mdsvr-presentation:fullscreen.is-idle .mdsvr-deck-controls { opacity: 0; }

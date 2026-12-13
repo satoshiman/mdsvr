@@ -15,6 +15,7 @@ import {
 } from "../src/renderer/slides.js";
 import { renderMarkdown } from "../src/renderer/markdown.js";
 import { renderPage } from "../src/template/index.js";
+import { getSlidesStyles } from "../src/template/slides.js";
 import { SettingsSchema } from "../src/settings/index.js";
 
 const settings = SettingsSchema.parse({});
@@ -379,5 +380,21 @@ describe("template injection", () => {
     });
     assert.ok(!plainPage.includes("initSlides"));
     assert.ok(!plainPage.includes("mdsvr-slide-theme"));
+  });
+});
+
+describe("deck styles", () => {
+  it("scales the canvas via container queries in list view", () => {
+    const css = getSlidesStyles();
+    assert.ok(css.includes("container-type: inline-size"));
+    assert.ok(css.includes("--slide-body-size: 1.875cqw"));
+    assert.ok(css.includes('--slide-body-size: 2.34375cqw'));
+  });
+
+  it("scopes the site palette to the slide theme", () => {
+    const css = getSlidesStyles();
+    assert.ok(css.includes("--text: var(--slide-fg)"));
+    assert.ok(css.includes("--accent: var(--slide-accent)"));
+    assert.ok(css.includes("--code-bg: var(--slide-code-bg)"));
   });
 });

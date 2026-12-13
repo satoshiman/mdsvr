@@ -242,6 +242,6 @@ Per-value precedence: slide directive → fence attribute → `slides` setting �
 
 ## Notes & Limitations
 
-- Slides are laid out on a fixed canvas and scaled down — text can get small on narrow screens. The **list view** button stacks slides at natural size.
+- Slides are laid out on a fixed canvas and scaled down — text can get small on narrow screens. The **list view** button stacks every slide with the same scaled canvas; it is also the no-JS fallback.
 - A deck inside an interactive component (quiz, tabs) still works, but the component's keyboard handling takes precedence while focused.
 - Speaker notes are stripped from `llms-full.txt` and the search index regardless of policy.
