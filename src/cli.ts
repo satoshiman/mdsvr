@@ -230,36 +230,50 @@ async function main(): Promise<void> {
         checkAssets: true,
       });
 
-      if (result.valid) {
-        console.log(`\n  ✅ All markdown files are valid\n`);
-        process.exit(0);
-      } else {
-        console.log(
-          `\n  ❌ Found ${result.errors.length} validation error(s):`,
-        );
+      const hardErrors = result.errors.filter(
+        (e) => (e.severity ?? "error") === "error",
+      );
+      const warnings = result.errors.filter((e) => e.severity === "warning");
 
-        // Group errors by file
-        const errorsByFile = new Map();
-        result.errors.forEach((e) => {
-          if (!errorsByFile.has(e.file)) {
-            errorsByFile.set(e.file, []);
-          }
-          errorsByFile.get(e.file).push(e);
+      const printIssues = (issues: any[]) => {
+        const byFile = new Map<string, any[]>();
+        issues.forEach((e) => {
+          if (!byFile.has(e.file)) byFile.set(e.file, []);
+          byFile.get(e.file)!.push(e);
         });
-
-        let errorIndex = 1;
-        errorsByFile.forEach((errors: any[], file: string) => {
+        let index = 1;
+        byFile.forEach((fileErrors: any[], file: string) => {
           console.log(`\n  📄 ${file}`);
-          errors.forEach((e: any) => {
+          fileErrors.forEach((e: any) => {
             const icon = e.icon || "⚠️";
-            console.log(`    ${errorIndex}. ${icon} Line ${e.line}: ${e.type}`);
+            const tag = e.severity === "warning" ? "warning" : "error";
+            console.log(
+              `    ${index}. ${icon} Line ${e.line}: ${e.type} (${tag})`,
+            );
             console.log(`       ${e.message}`);
             if (e.suggestion) {
               console.log(`       ➤ ${e.suggestion}`);
             }
-            errorIndex++;
+            index++;
           });
         });
+      };
+
+      if (result.valid) {
+        if (warnings.length > 0) {
+          console.log(`\n  ⚠ ${warnings.length} validation warning(s):`);
+          printIssues(warnings);
+          console.log(`\n  ✅ All markdown files are valid\n`);
+        } else {
+          console.log(`\n  ✅ All markdown files are valid\n`);
+        }
+        process.exit(0);
+      } else {
+        console.log(
+          `\n  ❌ Found ${hardErrors.length} validation error(s)` +
+            (warnings.length ? ` and ${warnings.length} warning(s):` : ":"),
+        );
+        printIssues(result.errors);
 
         if (args.autofix && result.fixed > 0) {
           console.log(`\n  ✨ Auto-fixed ${result.fixed} error(s)\n`);
