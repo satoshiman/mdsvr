@@ -4003,7 +4003,7 @@ html.mdsvr-presenter-mode .mdsvr-deck-controls { display: none !important; }
 <h2 id="live-demo" tabindex="-1">Live Demo</h2>
 <p>Everything below is a real deck — use the arrow buttons, arrow keys, or swipe to navigate. Press <code>F</code> for fullscreen, <code>N</code> to toggle the notes panel, <code>S</code> to open the presenter view.</p>
 <div class="mdsvr-presentation mdsvr-slide-theme-auto" id="demo"
-     data-ratio="16:9" data-transition="slide" data-count="5"
+     data-ratio="16:9" data-transition="slide" data-count="5" data-notes="true"
      role="region" aria-roledescription="carousel" aria-label="Demo Deck" tabindex="0">
   <div class="mdsvr-deck-viewport">
     <div class="mdsvr-deck-stage">
@@ -4032,6 +4032,9 @@ html.mdsvr-presenter-mode .mdsvr-deck-controls { display: none !important; }
           </div>
         </div>
         <span class="mdsvr-slide-number">2</span>
+        <template class="mdsvr-slide-notes"><p>Mention that slides work in both .md and .mdx, and that this very page
+is a normal docs page.</p>
+</template>
       </section>
       <section class="mdsvr-slide mdsvr-layout-two-cols" id="demo-3"
                data-index="3" data-transition="slide" data-valign="center" data-split="2:1"
@@ -4113,6 +4116,8 @@ html.mdsvr-presenter-mode .mdsvr-deck-controls { display: none !important; }
           </div>
         </div>
         <span class="mdsvr-slide-number">4</span>
+        <template class="mdsvr-slide-notes"><p>Mermaid toolbars are hidden on slides so the diagram owns the space.</p>
+</template>
       </section>
       <section class="mdsvr-slide mdsvr-layout-center" id="demo-5"
                data-index="5" data-transition="slide" data-valign="center"
@@ -4125,6 +4130,8 @@ html.mdsvr-presenter-mode .mdsvr-deck-controls { display: none !important; }
           </div>
         </div>
         <span class="mdsvr-slide-number">5</span>
+        <template class="mdsvr-slide-notes"><p>End the demo here.</p>
+</template>
       </section>
     </div>
     <div class="mdsvr-deck-controls">
@@ -4133,16 +4140,19 @@ html.mdsvr-presenter-mode .mdsvr-deck-controls { display: none !important; }
       <button type="button" class="mdsvr-deck-next" aria-label="Next slide" title="Next slide (→)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
       <button type="button" class="mdsvr-deck-overview" aria-label="Slide overview" title="Slide overview (O)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg></button>
       <button type="button" class="mdsvr-deck-list" aria-pressed="false" aria-label="Toggle list view" title="List view"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="8" x2="21" y1="6" y2="6"/><line x1="8" x2="21" y1="12" y2="12"/><line x1="8" x2="21" y1="18" y2="18"/><line x1="3" x2="3.01" y1="6" y2="6"/><line x1="3" x2="3.01" y1="12" y2="12"/><line x1="3" x2="3.01" y1="18" y2="18"/></svg></button>
+      <button type="button" class="mdsvr-deck-notes-toggle" aria-pressed="false" aria-controls="demo-notes" aria-label="Toggle speaker notes" title="Speaker notes (N)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M8 13h8"/><path d="M8 17h5"/></svg></button>
+      <button type="button" class="mdsvr-deck-presenter" aria-label="Open presenter view" title="Presenter view (S)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="7" r="3.6"/><path d="M3.5 20.5v-1a6.5 6.5 0 0 1 13 0v1"/><circle cx="18.5" cy="4.5" r="1.6" fill="currentColor" stroke="none"/></svg></button>
       <button type="button" class="mdsvr-deck-fullscreen" aria-label="Toggle fullscreen" title="Fullscreen (F)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 15 6 6"/><path d="m15 9 6-6"/><path d="M21 16v5h-5"/><path d="M21 8V3h-5"/><path d="M3 16v5h5"/><path d="m3 21 6-6"/><path d="M3 8V3h5"/><path d="M9 9 3 3"/></svg></button>
       <button type="button" class="mdsvr-deck-more" aria-label="More options" aria-haspopup="menu" title="More options"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button>
     </div>
   </div>
+  <div class="mdsvr-deck-notes-panel" id="demo-notes" hidden></div>
 </div>
 
 <h2 id="full-feature-showcase" tabindex="-1">Full Feature Showcase</h2>
 <p>The deck below condenses (and translates into English) an external Vietnamese article (<a href="https://vuong-docs.web.app/03-ai-ml/01-math-for-ai-faq/09-optimization/">Tối ưu hóa (Optimization) cho AI</a>) into a single presentation that exercises <strong>all eleven layouts</strong> (<code>cover</code>, <code>section</code>, <code>default</code>, <code>center</code>, <code>two-cols</code> with all three <code>split</code> values, <code>three-cols</code>, <code>image-left</code>, <code>image-right</code>, <code>media</code>, <code>quote</code>, <code>full</code>) and every element that renders inside slides: inline and display math, images in <code>media</code> and column slots, a table, a <code>&gt; [!WARNING]</code> callout, a task list, syntax-highlighted code (<code>~~~</code> inner fences), a Mermaid diagram, <code>==highlights==</code>, links and speaker notes.</p>
 <div class="mdsvr-presentation mdsvr-slide-theme-auto" id="optimization"
-     data-ratio="16:9" data-transition="slide" data-count="22"
+     data-ratio="16:9" data-transition="slide" data-count="22" data-notes="true"
      role="region" aria-roledescription="carousel" aria-label="Optimization for AI" tabindex="0">
   <div class="mdsvr-deck-viewport">
     <div class="mdsvr-deck-stage">
@@ -4156,6 +4166,8 @@ html.mdsvr-presenter-mode .mdsvr-deck-controls { display: none !important; }
           </div>
         </div>
         <span class="mdsvr-slide-number">1</span>
+        <template class="mdsvr-slide-notes"><p>Opening: backprop answers “how much does each parameter contribute to the error”. This deck answers the next question: how to use the gradient to reach the bottom quickly, without diverging, and stop at a solution that generalizes well.</p>
+</template>
       </section>
       <section class="mdsvr-slide mdsvr-layout-default" id="optimization-2"
                data-index="2" data-transition="slide" data-valign="center"
@@ -4173,6 +4185,8 @@ html.mdsvr-presenter-mode .mdsvr-deck-controls { display: none !important; }
           </div>
         </div>
         <span class="mdsvr-slide-number">2</span>
+        <template class="mdsvr-slide-notes"><p>Stress the two separate halves of a training step: computing the gradient (backprop) and updating the parameters (optimizer). SGD, Momentum, Adam and AdamW differ only in the second half.</p>
+</template>
       </section>
       <section class="mdsvr-slide mdsvr-layout-image-right" id="optimization-3"
                data-index="3" data-transition="slide" data-valign="center"
@@ -4194,6 +4208,8 @@ html.mdsvr-presenter-mode .mdsvr-deck-controls { display: none !important; }
           </div>
         </div>
         <span class="mdsvr-slide-number">3</span>
+        <template class="mdsvr-slide-notes"><p>Two-layer figure: the surface <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo stretchy="false">(</mo><mi>θ</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">L(\theta)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">L</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0278em;">θ</span><span class="mclose">)</span></span></span></span> on top, the parameter plane with contour lines and the <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mi mathvariant="normal">∇</mi><mi>L</mi></mrow><annotation encoding="application/x-tex">-\nabla L</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">∇</span><span class="mord mathnormal">L</span></span></span></span> field below. The figure-eight contour through the saddle point splits the plane into two basins.</p>
+</template>
       </section>
       <section class="mdsvr-slide mdsvr-layout-image-left" id="optimization-4"
                data-index="4" data-transition="slide" data-valign="center"
@@ -4215,6 +4231,8 @@ html.mdsvr-presenter-mode .mdsvr-deck-controls { display: none !important; }
           </div>
         </div>
         <span class="mdsvr-slide-number">4</span>
+        <template class="mdsvr-slide-notes"><p>With <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mfrac><mi>λ</mi><mn>2</mn></mfrac><msup><mi>θ</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">L = \frac{\lambda}{2}\theta^2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">L</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.2251em;vertical-align:-0.345em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8801em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">2</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.394em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">λ</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">θ</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span>, after <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi></mrow><annotation encoding="application/x-tex">t</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6151em;"></span><span class="mord mathnormal">t</span></span></span></span> steps <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>θ</mi><mi>t</mi></msub><mo>=</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>η</mi><mi>λ</mi><msup><mo stretchy="false">)</mo><mi>t</mi></msup><msub><mi>θ</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">\theta_t = (1-\eta\lambda)^t\theta_0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">θ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.0436em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">η</span><span class="mord mathnormal">λ</span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7936em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span></span></span></span></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">θ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>: the whole behavior lives in the factor <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mi>η</mi><mi>λ</mi></mrow><annotation encoding="application/x-tex">1-\eta\lambda</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">η</span><span class="mord mathnormal">λ</span></span></span></span>. <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>η</mi><mo>=</mo><mn>1</mn><mi mathvariant="normal">/</mi><mi>λ</mi></mrow><annotation encoding="application/x-tex">\eta = 1/\lambda</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">η</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/</span><span class="mord mathnormal">λ</span></span></span></span> reaches the minimum in exactly one step.</p>
+</template>
       </section>
       <section class="mdsvr-slide mdsvr-layout-section" id="optimization-5"
                data-index="5" data-transition="slide" data-valign="center"
@@ -4248,6 +4266,8 @@ html.mdsvr-presenter-mode .mdsvr-deck-controls { display: none !important; }
           </div>
         </div>
         <span class="mdsvr-slide-number">6</span>
+        <template class="mdsvr-slide-notes"><p>Classic example: <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo stretchy="false">(</mo><mi>x</mi><mo separator="true">,</mo><mi>y</mi><mo stretchy="false">)</mo><mo>=</mo><msup><mi>x</mi><mn>2</mn></msup><mo>−</mo><msup><mi>y</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">L(x,y) = x^2 - y^2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">L</span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8974em;vertical-align:-0.0833em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.0085em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span> at the origin has <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo>=</mo><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">g</mi></mrow><mo stretchy="false">(</mo><mn>2</mn><mo separator="true">,</mo><mo>−</mo><mn>2</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">H = \mathrm{diag}(2, -2)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0813em;">H</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathrm" style="margin-right:0.0139em;">diag</span></span><span class="mopen">(</span><span class="mord">2</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">−</span><span class="mord">2</span><span class="mclose">)</span></span></span></span>. Along the <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span> axis it is a minimum, along the <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi></mrow><annotation encoding="application/x-tex">y</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span></span></span></span> axis a maximum.</p>
+</template>
       </section>
       <section class="mdsvr-slide mdsvr-layout-image-right" id="optimization-7"
                data-index="7" data-transition="slide" data-valign="center"
@@ -4268,6 +4288,8 @@ html.mdsvr-presenter-mode .mdsvr-deck-controls { display: none !important; }
           </div>
         </div>
         <span class="mdsvr-slide-number">7</span>
+        <template class="mdsvr-slide-notes"><p>2D intuition warns about “getting stuck in a bad minimum”; in a space with millions of dimensions, most critical points are saddles with many escape directions. GD with random initialization almost never converges to a strict saddle, but it can slow down.</p>
+</template>
       </section>
       <section class="mdsvr-slide mdsvr-layout-image-left" id="optimization-8"
                data-index="8" data-transition="slide" data-valign="center"
@@ -4288,6 +4310,8 @@ html.mdsvr-presenter-mode .mdsvr-deck-controls { display: none !important; }
           </div>
         </div>
         <span class="mdsvr-slide-number">8</span>
+        <template class="mdsvr-slide-notes"><p>For a convex function, GD with a suitable lr is guaranteed to reach the minimum, and there are no saddle points. Permutation symmetry is a neat reason why neural networks are non-convex: the midpoint of two equivalent solutions makes two neurons identical, which is usually much worse.</p>
+</template>
       </section>
       <section class="mdsvr-slide mdsvr-layout-image-right" id="optimization-9"
                data-index="9" data-transition="slide" data-valign="center"
@@ -4309,6 +4333,8 @@ html.mdsvr-presenter-mode .mdsvr-deck-controls { display: none !important; }
           </div>
         </div>
         <span class="mdsvr-slide-number">9</span>
+        <template class="mdsvr-slide-notes"><p>Caveat: “flat generalizes better” is a heuristic, not a theorem (Dinh 2017: reparameterization can make a minimum arbitrarily sharp without changing the function). The idea gave rise to SAM: optimize the worst-case loss in a small neighborhood.</p>
+</template>
       </section>
       <section class="mdsvr-slide mdsvr-layout-section" id="optimization-10"
                data-index="10" data-transition="slide" data-valign="center"
@@ -4352,6 +4378,19 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
           </div>
         </div>
         <span class="mdsvr-slide-number">11</span>
+        <template class="mdsvr-slide-notes"><p><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">v_t</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> is an exponentially decaying weighted sum of past gradients. Nesterov evaluates the gradient at the look-ahead position, which is slightly more stable. The <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mi>κ</mi></msqrt></mrow><annotation encoding="application/x-tex">\sqrt{\kappa}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.04em;vertical-align:-0.2397em;"></span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8003em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord" style="padding-left:0.833em;"><span class="mord mathnormal">κ</span></span></span><span style="top:-2.7603em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.08em" viewBox="0 0 400000 1080" preserveAspectRatio="xMinYMin slice"><path d="M95,702
+c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
+c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54
+c44.2,-33.3,65.8,-50.3,66.5,-51c1.3,-1.3,3,-2,5,-2c4.7,0,8.7,3.3,12,10
+s173,378,173,378c0.7,0,35.3,-71,104,-213c68.7,-142,137.5,-285,206.5,-429
+c69,-144,104.5,-217.7,106.5,-221
+l0 -0
+c5.3,-9.3,12,-14,20,-14
+H400000v40H845.2724
+s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
+c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
+M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2397em;"><span></span></span></span></span></span></span></span></span> rate is optimal by Nesterov’s lower bound.</p>
+</template>
       </section>
       <section class="mdsvr-slide mdsvr-layout-two-cols" id="optimization-12"
                data-index="12" data-transition="slide" data-valign="center" data-split="2:1"
@@ -4400,6 +4439,8 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
           </div>
         </div>
         <span class="mdsvr-slide-number">12</span>
+        <template class="mdsvr-slide-notes"><p>Without bias correction the first step is large rather than small (<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≈</mo><mn>3.16</mn><mtext> </mtext><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">g</mi><mi mathvariant="normal">n</mi></mrow><mo stretchy="false">(</mo><mi>g</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\approx 3.16\,\mathrm{sign}(g)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4831em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">3.16</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathrm">sign</span></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0359em;">g</span><span class="mclose">)</span></span></span></span>), because <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi></mrow><annotation encoding="application/x-tex">v</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span></span></span></span> is pulled toward 0 harder than <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi></mrow><annotation encoding="application/x-tex">m</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">m</span></span></span></span>. Adam acts as a diagonal preconditioner: it equalizes curvature when the valley is axis-aligned.</p>
+</template>
       </section>
       <section class="mdsvr-slide mdsvr-layout-image-right" id="optimization-13"
                data-index="13" data-transition="slide" data-valign="center"
@@ -4431,6 +4472,8 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
           </div>
         </div>
         <span class="mdsvr-slide-number">13</span>
+        <template class="mdsvr-slide-notes"><p>Loshchilov and Hutter 2019. The two hyperparameters <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>η</mi></mrow><annotation encoding="application/x-tex">\eta</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">η</span></span></span></span> and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi></mrow><annotation encoding="application/x-tex">\lambda</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">λ</span></span></span></span> are less coupled, so tuning is easier. PyTorch multiplies decay by the current lr, so decay shrinks along with the schedule. Typical <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi></mrow><annotation encoding="application/x-tex">\lambda</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">λ</span></span></span></span>: 0.01 to 0.1.</p>
+</template>
       </section>
       <section class="mdsvr-slide mdsvr-layout-image-left" id="optimization-14"
                data-index="14" data-transition="slide" data-valign="center"
@@ -4452,6 +4495,8 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
           </div>
         </div>
         <span class="mdsvr-slide-number">14</span>
+        <template class="mdsvr-slide-notes"><p>Three reasons for warmup: the initial curvature is very large (<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>η</mi><mi>max</mi><mo>⁡</mo></msub><mo>&gt;</mo><mn>2</mn><mi mathvariant="normal">/</mi><msub><mi>λ</mi><mi>max</mi><mo>⁡</mo></msub></mrow><annotation encoding="application/x-tex">\eta_{\max} &gt; 2/\lambda_{\max}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7335em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">η</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mop mtight"><span class="mtight">m</span><span class="mtight">a</span><span class="mtight">x</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&gt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2/</span><span class="mord"><span class="mord mathnormal">λ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mop mtight"><span class="mtight">m</span><span class="mtight">a</span><span class="mtight">x</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> diverges immediately), Adam’s estimate of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi></mrow><annotation encoding="application/x-tex">v</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span></span></span></span> is not yet reliable, and large batches need a large peak lr. Post-LN Transformers practically require warmup.</p>
+</template>
       </section>
       <section class="mdsvr-slide mdsvr-layout-two-cols" id="optimization-15"
                data-index="15" data-transition="slide" data-valign="center" data-split="1:1"
@@ -4473,6 +4518,8 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
           </div>
         </div>
         <span class="mdsvr-slide-number">15</span>
+        <template class="mdsvr-slide-notes"><p><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">∣</mo><mi>w</mi><mo stretchy="false">∣</mo></mrow><annotation encoding="application/x-tex">\lvert w \rvert</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">∣</span><span class="mord mathnormal" style="margin-right:0.0269em;">w</span><span class="mclose">∣</span></span></span></span> is not differentiable at 0, so plain GD with L1 oscillates around 0; the standard approach is proximal gradient (ISTA) with soft-thresholding. The more data you have, the more the likelihood dominates the prior.</p>
+</template>
       </section>
       <section class="mdsvr-slide mdsvr-layout-image-right" id="optimization-16"
                data-index="16" data-transition="slide" data-valign="center"
@@ -4494,6 +4541,8 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
           </div>
         </div>
         <span class="mdsvr-slide-number">16</span>
+        <template class="mdsvr-slide-notes"><p>Loss surfaces of RNNs and large Transformers have “cliffs”: narrow regions where the gradient is hundreds of times larger. One huge <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mi>η</mi><mi>g</mi></mrow><annotation encoding="application/x-tex">-\eta g</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.1944em;"></span><span class="mord">−</span><span class="mord mathnormal" style="margin-right:0.0359em;">η</span><span class="mord mathnormal" style="margin-right:0.0359em;">g</span></span></span></span> step destroys what has been learned. With AMP, remember to <code>unscale_</code> before clipping.</p>
+</template>
       </section>
       <section class="mdsvr-slide mdsvr-layout-media" id="optimization-17"
                data-index="17" data-transition="slide" data-valign="top"
@@ -4525,6 +4574,8 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
           </div>
         </div>
         <span class="mdsvr-slide-number">17</span>
+        <template class="mdsvr-slide-notes"><p>Order matters: clip after the gradient exists and before AdamW updates; the scheduler runs last to prepare the lr for the next step.</p>
+</template>
       </section>
       <section class="mdsvr-slide mdsvr-layout-two-cols" id="optimization-18"
                data-index="18" data-transition="slide" data-valign="center" data-split="1:2"
@@ -4605,6 +4656,8 @@ optimizer = torch.optim.AdamW(
           </div>
         </div>
         <span class="mdsvr-slide-number">18</span>
+        <template class="mdsvr-slide-notes"><p>The <code>p.ndim &gt;= 2</code> convention separates biases and LayerNorm (1-dimensional) from weight decay. The scheduler is a linear warmup followed by cosine annealing down to <code>min_ratio = 0.1</code>.</p>
+</template>
       </section>
       <section class="mdsvr-slide mdsvr-layout-default" id="optimization-19"
                data-index="19" data-transition="slide" data-valign="center"
@@ -4651,6 +4704,8 @@ optimizer = torch.optim.AdamW(
           </div>
         </div>
         <span class="mdsvr-slide-number">19</span>
+        <template class="mdsvr-slide-notes"><p>Quick reference table from section 10 of the original article. A train loss that plateaus at a high level usually means being stuck on a plateau or saddle, or an lr that is too small: raise lr, use momentum or Adam, check the initialization.</p>
+</template>
       </section>
       <section class="mdsvr-slide mdsvr-layout-quote" id="optimization-20"
                data-index="20" data-transition="slide" data-valign="center"
@@ -4663,6 +4718,8 @@ optimizer = torch.optim.AdamW(
           </div>
         </div>
         <span class="mdsvr-slide-number">20</span>
+        <template class="mdsvr-slide-notes"><p>This is the “blindfolded hike down a mountain” metaphor from the start of the article: every optimizer is just a strategy for using the slope under your feet.</p>
+</template>
       </section>
       <section class="mdsvr-slide mdsvr-layout-full" id="optimization-21"
                data-index="21" data-transition="slide" data-valign="top"
@@ -4696,6 +4753,8 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
           </div>
         </div>
         <span class="mdsvr-slide-number">22</span>
+        <template class="mdsvr-slide-notes"><p>The safe lr is bounded by the largest curvature; momentum brings the step count from κ down to √κ; AdamW keeps 4 tensors the size of θ, about 16 bytes per parameter in FP32, not counting activations.</p>
+</template>
       </section>
     </div>
     <div class="mdsvr-deck-controls">
@@ -4704,10 +4763,13 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
       <button type="button" class="mdsvr-deck-next" aria-label="Next slide" title="Next slide (→)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
       <button type="button" class="mdsvr-deck-overview" aria-label="Slide overview" title="Slide overview (O)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg></button>
       <button type="button" class="mdsvr-deck-list" aria-pressed="false" aria-label="Toggle list view" title="List view"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="8" x2="21" y1="6" y2="6"/><line x1="8" x2="21" y1="12" y2="12"/><line x1="8" x2="21" y1="18" y2="18"/><line x1="3" x2="3.01" y1="6" y2="6"/><line x1="3" x2="3.01" y1="12" y2="12"/><line x1="3" x2="3.01" y1="18" y2="18"/></svg></button>
+      <button type="button" class="mdsvr-deck-notes-toggle" aria-pressed="false" aria-controls="optimization-notes" aria-label="Toggle speaker notes" title="Speaker notes (N)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M8 13h8"/><path d="M8 17h5"/></svg></button>
+      <button type="button" class="mdsvr-deck-presenter" aria-label="Open presenter view" title="Presenter view (S)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="7" r="3.6"/><path d="M3.5 20.5v-1a6.5 6.5 0 0 1 13 0v1"/><circle cx="18.5" cy="4.5" r="1.6" fill="currentColor" stroke="none"/></svg></button>
       <button type="button" class="mdsvr-deck-fullscreen" aria-label="Toggle fullscreen" title="Fullscreen (F)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 15 6 6"/><path d="m15 9 6-6"/><path d="M21 16v5h-5"/><path d="M21 8V3h-5"/><path d="M3 16v5h5"/><path d="m3 21 6-6"/><path d="M3 8V3h5"/><path d="M9 9 3 3"/></svg></button>
       <button type="button" class="mdsvr-deck-more" aria-label="More options" aria-haspopup="menu" title="More options"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button>
     </div>
   </div>
+  <div class="mdsvr-deck-notes-panel" id="optimization-notes" hidden></div>
 </div>
 
 <h2 id="quick-example" tabindex="-1">Quick Example</h2>

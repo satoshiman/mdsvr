@@ -3987,6 +3987,11 @@ Presentations inside your docs
 - Keyboard, swipe and fullscreen
 - Speaker notes and presenter view
 
+<!-- notes -->
+
+Mention that slides work in both .md and .mdx, and that this very page
+is a normal docs page.
+
 ---
 
 <!-- slide layout=two-cols split=2:1 -->
@@ -4020,12 +4025,19 @@ graph LR
   C --> D[Present]
 ~~~
 
+<!-- notes -->
+
+Mermaid toolbars are hidden on slides so the diagram owns the space.
+
 ---
 
 <!-- slide layout=center -->
 
 > Decks scale to fit — content is laid out on a fixed 1280x720 canvas.
 
+<!-- notes -->
+
+End the demo here.
 ```
 
 ## Full Feature Showcase
@@ -4039,6 +4051,10 @@ The deck below condenses (and translates into English) an external Vietnamese ar
 
 We have the gradient. How do we reach the bottom of the loss?
 
+<!-- notes -->
+
+Opening: backprop answers "how much does each parameter contribute to the error". This deck answers the next question: how to use the gradient to reach the bottom quickly, without diverging, and stop at a solution that generalizes well.
+
 ---
 
 ## Backprop computes $g$, the optimizer decides the step
@@ -4050,6 +4066,10 @@ We have the gradient. How do we reach the bottom of the loss?
 $$\theta_{t+1} = \theta_t - \eta\,\nabla L(\theta_t)$$
 
 Full article: [Optimization for AI](https://vuong-docs.web.app/03-ai-ml/01-math-for-ai-faq/09-optimization/)
+
+<!-- notes -->
+
+Stress the two separate halves of a training step: computing the gradient (backprop) and updating the parameters (optimizer). SGD, Momentum, Adam and AdamW differ only in the second half.
 
 ---
 
@@ -4069,6 +4089,10 @@ Full article: [Optimization for AI](https://vuong-docs.web.app/03-ai-ml/01-math-
 
 ![Two-basin loss surface](https://vuong-docs.web.app/03-ai-ml/01-math-for-ai-faq/assets/opt_gd_two_basins_3d.png)
 
+<!-- notes -->
+
+Two-layer figure: the surface $L(\theta)$ on top, the parameter plane with contour lines and the $-\nabla L$ field below. The figure-eight contour through the saddle point splits the plane into two basins.
+
 ---
 
 <!-- slide layout=image-left -->
@@ -4084,6 +4108,10 @@ Full article: [Optimization for AI](https://vuong-docs.web.app/03-ai-ml/01-math-
 <!-- slot media -->
 
 ![Four learning rate regimes](https://vuong-docs.web.app/03-ai-ml/01-math-for-ai-faq/assets/opt_learning_rate_regimes.png)
+
+<!-- notes -->
+
+With $L = \frac{\lambda}{2}\theta^2$, after $t$ steps $\theta_t = (1-\eta\lambda)^t\theta_0$: the whole behavior lives in the factor $1-\eta\lambda$. $\eta = 1/\lambda$ reaches the minimum in exactly one step.
 
 ---
 
@@ -4117,6 +4145,10 @@ All $\lambda_i < 0$: curves down in every direction, an upside-down bowl
 
 Mixed signs of $\lambda_i$: directions with $\lambda_i < 0$ are escape routes
 
+<!-- notes -->
+
+Classic example: $L(x,y) = x^2 - y^2$ at the origin has $H = \mathrm{diag}(2, -2)$. Along the $x$ axis it is a minimum, along the $y$ axis a maximum.
+
 ---
 
 <!-- slide layout=image-right -->
@@ -4131,6 +4163,10 @@ Mixed signs of $\lambda_i$: directions with $\lambda_i < 0$ are escape routes
 <!-- slot media -->
 
 ![Three kinds of critical points](https://vuong-docs.web.app/03-ai-ml/01-math-for-ai-faq/assets/opt_critical_points_3d.png)
+
+<!-- notes -->
+
+2D intuition warns about "getting stuck in a bad minimum"; in a space with millions of dimensions, most critical points are saddles with many escape directions. GD with random initialization almost never converges to a strict saddle, but it can slow down.
 
 ---
 
@@ -4147,6 +4183,10 @@ Mixed signs of $\lambda_i$: directions with $\lambda_i < 0$ are escape routes
 
 ![Convex and non-convex functions](https://vuong-docs.web.app/03-ai-ml/01-math-for-ai-faq/assets/opt_convex_vs_nonconvex.png)
 
+<!-- notes -->
+
+For a convex function, GD with a suitable lr is guaranteed to reach the minimum, and there are no saddle points. Permutation symmetry is a neat reason why neural networks are non-convex: the midpoint of two equivalent solutions makes two neurons identical, which is usually much worse.
+
 ---
 
 <!-- slide layout=image-right -->
@@ -4162,6 +4202,10 @@ Mixed signs of $\lambda_i$: directions with $\lambda_i < 0$ are escape routes
 <!-- slot media -->
 
 ![Sharp and flat minima](https://vuong-docs.web.app/03-ai-ml/01-math-for-ai-faq/assets/opt_sharp_vs_flat_minima.png)
+
+<!-- notes -->
+
+Caveat: "flat generalizes better" is a heuristic, not a theorem (Dinh 2017: reparameterization can make a minimum arbitrarily sharp without changing the function). The idea gave rise to SAM: optimize the worst-case loss in a small neighborhood.
 
 ---
 
@@ -4186,6 +4230,10 @@ Momentum, RMSProp, bias correction, weight decay
 <!-- slot media -->
 
 ![GD and momentum trajectories](https://vuong-docs.web.app/03-ai-ml/01-math-for-ai-faq/assets/opt_sgd_vs_momentum_trajectory.png)
+
+<!-- notes -->
+
+$v_t$ is an exponentially decaying weighted sum of past gradients. Nesterov evaluates the gradient at the look-ahead position, which is slightly more stable. The $\sqrt{\kappa}$ rate is optimal by Nesterov's lower bound.
 
 ---
 
@@ -4212,6 +4260,10 @@ $\hat m_t = m_t / (1-\beta_1^t)$ corrects the zero-initialization bias
 - Noisy directions are damped; LLMs often use $\beta_2 = 0.95$
 - State of 4 copies of $\theta$ ≈ ==16 bytes/parameter==
 
+<!-- notes -->
+
+Without bias correction the first step is large rather than small ($\approx 3.16\,\mathrm{sign}(g)$), because $v$ is pulled toward 0 harder than $m$. Adam acts as a diagonal preconditioner: it equalizes curvature when the valley is axis-aligned.
+
 ---
 
 <!-- slide layout=image-right -->
@@ -4226,6 +4278,10 @@ $\hat m_t = m_t / (1-\beta_1^t)$ corrects the zero-initialization bias
 <!-- slot media -->
 
 ![Adam + L2 versus AdamW](https://vuong-docs.web.app/03-ai-ml/01-math-for-ai-faq/assets/opt_adam_l2_vs_adamw.png)
+
+<!-- notes -->
+
+Loshchilov and Hutter 2019. The two hyperparameters $\eta$ and $\lambda$ are less coupled, so tuning is easier. PyTorch multiplies decay by the current lr, so decay shrinks along with the schedule. Typical $\lambda$: 0.01 to 0.1.
 
 ---
 
@@ -4242,6 +4298,10 @@ $\hat m_t = m_t / (1-\beta_1^t)$ corrects the zero-initialization bias
 <!-- slot media -->
 
 ![Learning rate schedules](https://vuong-docs.web.app/03-ai-ml/01-math-for-ai-faq/assets/opt_lr_schedules.png)
+
+<!-- notes -->
+
+Three reasons for warmup: the initial curvature is very large ($\eta_{\max} > 2/\lambda_{\max}$ diverges immediately), Adam's estimate of $v$ is not yet reliable, and large batches need a large peak lr. Post-LN Transformers practically require warmup.
 
 ---
 
@@ -4260,6 +4320,10 @@ $\hat m_t = m_t / (1-\beta_1^t)$ corrects the zero-initialization bias
 
 ![Geometry of L1 and L2](https://vuong-docs.web.app/03-ai-ml/01-math-for-ai-faq/assets/opt_l1_vs_l2_geometry.png)
 
+<!-- notes -->
+
+$\lvert w \rvert$ is not differentiable at 0, so plain GD with L1 oscillates around 0; the standard approach is proximal gradient (ISTA) with soft-thresholding. The more data you have, the more the likelihood dominates the prior.
+
 ---
 
 <!-- slide layout=image-right -->
@@ -4276,6 +4340,10 @@ $\hat m_t = m_t / (1-\beta_1^t)$ corrects the zero-initialization bias
 
 ![Clipping by value and by norm](https://vuong-docs.web.app/03-ai-ml/01-math-for-ai-faq/assets/opt_gradient_clipping.png)
 
+<!-- notes -->
+
+Loss surfaces of RNNs and large Transformers have "cliffs": narrow regions where the gradient is hundreds of times larger. One huge $-\eta g$ step destroys what has been learned. With AMP, remember to `unscale_` before clipping.
+
 ---
 
 <!-- slide layout=media -->
@@ -4290,6 +4358,10 @@ graph LR
   B --> C["3 · optimizer.step()<br/>m, v, decay, θ"]
   C --> D["4 · scheduler.step()<br/>next lr"]
 ~~~
+
+<!-- notes -->
+
+Order matters: clip after the gradient exists and before AdamW updates; the scheduler runs last to prepare the lr for the next step.
 
 ---
 
@@ -4323,6 +4395,10 @@ for step, (x, y) in enumerate(loader):
     optimizer.step(); scheduler.step()
 ~~~
 
+<!-- notes -->
+
+The `p.ndim >= 2` convention separates biases and LayerNorm (1-dimensional) from weight decay. The scheduler is a linear warmup followed by cosine annealing down to `min_ratio = 0.1`.
+
 ---
 
 ## Quick diagnosis from the loss curve
@@ -4335,11 +4411,19 @@ for step, (x, y) in enumerate(loader):
 | Low train, high test | Overfitting | More weight decay, early stopping |
 | Oscillation late in training | lr not decayed | Cosine or step decay |
 
+<!-- notes -->
+
+Quick reference table from section 10 of the original article. A train loss that plateaus at a high level usually means being stuck on a plateau or saddle, or an lr that is too small: raise lr, use momentum or Adam, check the initialization.
+
 ---
 
 <!-- slide layout=quote -->
 
 > How long each step is: **learning rate**; carrying speed from previous steps: **momentum**; shorter steps on rough terrain: **Adam**; a pull back toward the origin: **weight decay**.
+
+<!-- notes -->
+
+This is the "blindfolded hike down a mountain" metaphor from the start of the article: every optimizer is just a strategy for using the slope under your feet.
 
 ---
 
@@ -4357,6 +4441,9 @@ $\eta < 2/\lambda_{\max}$ · $\kappa \to \sqrt{\kappa}$ · $16$ bytes/parameter
 
 [Read the full article](https://vuong-docs.web.app/03-ai-ml/01-math-for-ai-faq/09-optimization/)
 
+<!-- notes -->
+
+The safe lr is bounded by the largest curvature; momentum brings the step count from κ down to √κ; AdamW keeps 4 tensors the size of θ, about 16 bytes per parameter in FP32, not counting activations.
 ```
 
 ## Quick Example
