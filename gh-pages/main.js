@@ -395,3 +395,74 @@ if (metricVals.length && !prefersReducedMotion) {
   );
   metricVals.forEach((el) => metricObserver.observe(el));
 }
+
+/* ===========================
+   Slide deck demo
+   =========================== */
+const deckDemo = document.getElementById("deckDemo");
+if (deckDemo) {
+  const slides = deckDemo.querySelectorAll(".deck-slide");
+  const prevBtn = document.getElementById("deckPrev");
+  const nextBtn = document.getElementById("deckNext");
+  const numEl = document.getElementById("deckNum");
+  const progressEl = document.getElementById("deckProgress");
+  let current = 0;
+
+  function goTo(index) {
+    if (index < 0 || index >= slides.length || index === current) return;
+    const back = index < current;
+    slides[current].classList.remove("is-active", "is-enter", "is-back");
+    slides[current].hidden = true;
+    current = index;
+    const slide = slides[current];
+    slide.hidden = false;
+    slide.classList.add("is-active", "is-enter");
+    slide.classList.toggle("is-back", back);
+    numEl.textContent = `${current + 1} / ${slides.length}`;
+    progressEl.style.width = `${((current + 1) / slides.length) * 100}%`;
+    prevBtn.disabled = current === 0;
+    nextBtn.disabled = current === slides.length - 1;
+  }
+
+  prevBtn.addEventListener("click", () => goTo(current - 1));
+  nextBtn.addEventListener("click", () => goTo(current + 1));
+
+  deckDemo.addEventListener("keydown", (e) => {
+    const keys = {
+      ArrowRight: current + 1,
+      ArrowDown: current + 1,
+      PageDown: current + 1,
+      ArrowLeft: current - 1,
+      ArrowUp: current - 1,
+      PageUp: current - 1,
+      Home: 0,
+      End: slides.length - 1,
+    };
+    if (!(e.key in keys) || e.target.closest(".deck-theme")) return;
+    e.preventDefault();
+    goTo(keys[e.key]);
+  });
+
+  let touchX = null;
+  const viewport = deckDemo.querySelector(".deck-viewport");
+  viewport.addEventListener(
+    "touchstart",
+    (e) => (touchX = e.touches[0].clientX),
+    { passive: true },
+  );
+  viewport.addEventListener("touchend", (e) => {
+    if (touchX === null) return;
+    const dx = e.changedTouches[0].clientX - touchX;
+    touchX = null;
+    if (Math.abs(dx) > 40) goTo(current + (dx < 0 ? 1 : -1));
+  });
+
+  deckDemo.querySelectorAll(".deck-theme").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      deckDemo.dataset.slideTheme = btn.dataset.themeName;
+      deckDemo
+        .querySelectorAll(".deck-theme")
+        .forEach((b) => b.classList.toggle("is-active", b === btn));
+    });
+  });
+}

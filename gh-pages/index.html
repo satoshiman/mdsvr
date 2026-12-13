@@ -6,7 +6,7 @@
     <title>mdsvr — Markdown Server &amp; AI Study Companion</title>
     <meta
       name="description"
-      content="Transform any folder of Markdown files into a beautiful documentation website in 10 seconds. Zero config, MDX, quizzes, LaTeX math, and AI agent skills that turn folders into courses and ebooks."
+      content="Transform any folder of Markdown files into a beautiful documentation website in 10 seconds. Zero config, MDX, quizzes, LaTeX math, slide decks, and AI agent skills that turn folders into courses and ebooks."
     />
     <meta
       property="og:title"
@@ -51,6 +51,7 @@
         <div class="nav-links">
           <a href="#features">Features</a>
           <a href="#learn">Learn</a>
+          <a href="#slides">Slides</a>
           <a href="#skills">Skills</a>
           <a href="#seo">SEO</a>
           <a href="#compare">Compare</a>
@@ -147,6 +148,7 @@
       <div class="nav-mobile-menu" id="navMobileMenu">
         <a href="#features">Features</a>
         <a href="#learn">Learn</a>
+        <a href="#slides">Slides</a>
         <a href="#skills">Skills</a>
         <a href="#seo">SEO</a>
         <a href="#compare">Compare</a>
@@ -170,7 +172,8 @@
         </h1>
         <p class="hero-sub">
           Zero config docs in one command — now with interactive quizzes, LaTeX
-          math, and agent skills that turn folders into courses and ebooks.
+          math, slide decks, and agent skills that turn folders into courses and
+          ebooks.
         </p>
 
         <div class="terminal" id="terminal">
@@ -295,6 +298,24 @@
             </p>
           </div>
 
+          <div class="feature-card feature-card--new">
+            <div class="feature-icon">🎬</div>
+            <h3>Markdown Slides <span class="feature-tag">new</span></h3>
+            <p>
+              A <code>```slide</code> block turns into a deck inside the page.
+              11 layouts, 6 themes, keyboard, swipe and fullscreen.
+            </p>
+          </div>
+
+          <div class="feature-card feature-card--new">
+            <div class="feature-icon">🎤</div>
+            <h3>Presenter View <span class="feature-tag">new</span></h3>
+            <p>
+              Press <kbd>S</kbd> for next slide, speaker notes, clock and timer,
+              kept in sync with the audience window.
+            </p>
+          </div>
+
           <div class="feature-card">
             <div class="feature-icon">🌓</div>
             <h3>Dark / Light Mode</h3>
@@ -367,6 +388,16 @@
             <p>
               Path traversal protection, hidden file blocking, sensitive
               extension filtering. Read-only by design.
+            </p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon">✅</div>
+            <h3>Validate &amp; Autofix</h3>
+            <p>
+              <code>--validate-md</code> catches broken links, heading issues,
+              missing assets and invalid slide decks. <code>--autofix</code>
+              repairs what it can.
             </p>
           </div>
         </div>
@@ -512,6 +543,131 @@ x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}
             ></div>
           </div>
         </div>
+      </div>
+    </section>
+
+    <!-- SLIDES -->
+    <section class="slides-section" id="slides">
+      <div class="section-inner">
+        <div class="section-label">Markdown Slides</div>
+        <h2 class="section-title">Your docs page is also a slide deck</h2>
+        <p class="section-sub">
+          Put a <code>```slide</code> block in any <code>.md</code> or
+          <code>.mdx</code> page and it renders as a presentation right there.
+          Slides are split by <code>---</code>, and layouts and speaker notes go
+          in HTML comments, so the file still reads fine on GitHub.
+        </p>
+
+        <div class="learn-grid">
+          <div class="learn-source code-block">
+            <div class="learn-source-tag">talk.md</div>
+            <pre><code><span class="c-comment">```slide</span> id=<span class="c-str">"intro"</span> theme=auto transition=slide
+<span class="c-comment">&lt;!-- slide layout=cover --&gt;</span>
+
+# Ship docs, then present them
+
+Same Markdown, now a deck
+
+---
+
+<span class="c-comment">&lt;!-- slide layout=two-cols --&gt;</span>
+
+## Why slides in docs?
+
+<span class="c-comment">&lt;!-- slot left --&gt;</span>
+- One source of truth
+- Versioned with git
+
+<span class="c-comment">&lt;!-- slot right --&gt;</span>
+~~~bash
+npx mdsvr ./docs
+~~~
+
+<span class="c-comment">&lt;!-- notes --&gt;</span>
+Press S for the presenter view.
+
+---
+
+<span class="c-comment">&lt;!-- slide layout=quote --&gt;</span>
+
+&gt; Write it once. Read it or present it.
+<span class="c-comment">```</span></code></pre>
+          </div>
+          <div class="learn-arrow" aria-hidden="true">
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <line x1="4" y1="12" x2="20" y2="12" />
+              <polyline points="13 5 20 12 13 19" />
+            </svg>
+          </div>
+          <div class="learn-demo">
+            <div
+              class="deck-demo"
+              id="deckDemo"
+              data-slide-theme="auto"
+              tabindex="0"
+              role="region"
+              aria-roledescription="carousel"
+              aria-label="Slide deck demo"
+            >
+              <div class="deck-viewport">
+                <div class="deck-slide deck-slide--cover is-active" aria-label="Slide 1 of 3">
+                  <h3>Ship docs, then present them</h3>
+                  <p>Same Markdown, now a deck</p>
+                </div>
+                <div class="deck-slide deck-slide--cols" aria-label="Slide 2 of 3" hidden>
+                  <h3>Why slides in docs?</h3>
+                  <div class="deck-cols">
+                    <ul>
+                      <li>One source of truth</li>
+                      <li>Versioned with git</li>
+                    </ul>
+                    <pre><code>npx mdsvr ./docs</code></pre>
+                  </div>
+                  <div class="deck-notes">Notes: press S for the presenter view.</div>
+                </div>
+                <div class="deck-slide deck-slide--quote" aria-label="Slide 3 of 3" hidden>
+                  <blockquote>Write it once. Read it or present it.</blockquote>
+                </div>
+                <span class="deck-num" id="deckNum">1 / 3</span>
+              </div>
+              <div class="deck-progress"><span id="deckProgress"></span></div>
+              <div class="deck-bar">
+                <div class="deck-themes" role="group" aria-label="Slide theme">
+                  <button type="button" class="deck-theme is-active" data-theme-name="auto">auto</button>
+                  <button type="button" class="deck-theme" data-theme-name="academic">academic</button>
+                  <button type="button" class="deck-theme" data-theme-name="editorial">editorial</button>
+                  <button type="button" class="deck-theme" data-theme-name="developer">developer</button>
+                </div>
+                <div class="deck-nav">
+                  <button type="button" class="deck-btn" id="deckPrev" aria-label="Previous slide" disabled>&larr;</button>
+                  <button type="button" class="deck-btn" id="deckNext" aria-label="Next slide">&rarr;</button>
+                </div>
+              </div>
+            </div>
+            <p class="deck-hint">
+              Click the deck and use <kbd>&larr;</kbd> <kbd>&rarr;</kbd>, or swipe.
+              Pick a theme to restyle it.
+            </p>
+          </div>
+        </div>
+
+        <ul class="deck-facts">
+          <li><strong>11</strong> layouts: cover, two-cols, media, quote&hellip;</li>
+          <li><strong>6</strong> themes, <code>auto</code> follows light/dark</li>
+          <li><strong>4</strong> transitions: fade, slide, zoom, none</li>
+          <li>Presenter view with notes, clock and timer</li>
+          <li>Deep links like <code>#intro-3</code></li>
+          <li>Prints one slide per page, edge to edge</li>
+        </ul>
       </div>
     </section>
 
@@ -705,6 +861,28 @@ x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}
             </ul>
             <a
               href="https://github.com/satoshiman/mdsvr/tree/main/skills/mdsvr-to-epub"
+              target="_blank"
+              rel="noopener"
+              class="skill-link"
+              >View skill →</a
+            >
+          </div>
+
+          <div class="skill-card">
+            <div class="skill-icon">🎬</div>
+            <h3 class="skill-name"><code>mdsvr-slides</code></h3>
+            <p class="skill-desc">
+              Turns an article, guide or report into a <code>```slide</code>
+              deck embedded in a docs page, or reviews and fixes an existing
+              deck against the mdsvr slide format.
+            </p>
+            <ul class="skill-list">
+              <li>Picks layouts per slide, not one template</li>
+              <li>Speaker notes carry the detail</li>
+              <li>Passes <code>--validate-md</code> out of the box</li>
+            </ul>
+            <a
+              href="https://github.com/satoshiman/mdsvr/tree/main/skills/mdsvr-slides"
               target="_blank"
               rel="noopener"
               class="skill-link"
@@ -932,6 +1110,16 @@ x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}
                 <td><span class="badge-yes">✓ Built-in</span></td>
                 <td>Plugin (Material)</td>
                 <td><span class="badge-no">Shortcode DIY</span></td>
+              </tr>
+              <tr>
+                <td>Slides in Pages</td>
+                <td class="col-mdsvr">
+                  <span class="badge-yes">✓ Built-in</span>
+                </td>
+                <td><span class="badge-no">✗ No</span></td>
+                <td><span class="badge-no">✗ No</span></td>
+                <td><span class="badge-no">✗ No</span></td>
+                <td><span class="badge-no">✗ No</span></td>
               </tr>
               <tr>
                 <td>OG Images</td>
