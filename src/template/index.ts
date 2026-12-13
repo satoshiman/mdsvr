@@ -2076,6 +2076,30 @@ body {
 .markdown-body ul { list-style-type: disc; }
 .markdown-body ol { list-style-type: decimal; }
 .markdown-body li + li { margin-top: 0.25em; }
+.markdown-body dl { margin-top: 0; margin-bottom: 16px; }
+.markdown-body dt { font-weight: 600; margin-top: 16px; }
+.markdown-body dl > dt:first-child { margin-top: 0; }
+.markdown-body dd { margin-left: 2em; margin-bottom: 8px; }
+.markdown-body sup.footnote-ref a,
+.markdown-body sup a[data-footnote-ref] { text-decoration: none; }
+.markdown-body .footnotes {
+  margin-top: 24px;
+  font-size: 0.85em;
+  color: var(--text-muted);
+}
+.markdown-body .footnotes .footnote-item p,
+.markdown-body .footnotes li p { margin-bottom: 8px; }
+.markdown-body .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
 .markdown-body code {
   font-family: ${settings.appearance.fontFamily.code || "'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace"};
   padding: 0.2em 0.4em;

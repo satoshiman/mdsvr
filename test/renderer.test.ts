@@ -439,3 +439,93 @@ describe("renderer", () => {
     assert.ok(!result.html.includes("md-figure"));
   });
 });
+
+describe("markdown extras (emoji, deflist, footnotes)", () => {
+  const settings = SettingsSchema.parse({});
+
+  it("renders emoji shortcodes in .md and leaves unknown codes literal", () => {
+    const result = renderMarkdown(":smile: :heart: :nosuchcode:", settings);
+    assert.ok(result.html.includes("😄"));
+    assert.ok(result.html.includes("❤️"));
+    assert.ok(result.html.includes(":nosuchcode:"));
+    assert.ok(!result.html.includes(":smile:"));
+  });
+
+  it("does not convert emoticons like :) in .md", () => {
+    const result = renderMarkdown("hello :) world", settings);
+    assert.ok(result.html.includes(":)"));
+  });
+
+  it("renders emoji shortcodes in .mdx", async () => {
+    const result = await renderMdx(
+      "Hi :smile: and :star:",
+      SettingsSchema.parse({}),
+    );
+    assert.ok(result.html.includes("😄"));
+    assert.ok(result.html.includes("⭐"));
+  });
+
+  it("renders definition lists in .md", () => {
+    const result = renderMarkdown(
+      "Term 1\n: Definition 1\n\nTerm 2\n: Definition 2a\n: Definition 2b",
+      settings,
+    );
+    assert.ok(result.html.includes("<dl>"));
+    assert.ok(result.html.includes("<dt>Term 1</dt>"));
+    assert.ok(result.html.includes("<dd>Definition 1</dd>"));
+    assert.ok(result.html.includes("<dt>Term 2</dt>"));
+    assert.ok(result.html.includes("<dd>Definition 2a</dd>"));
+    assert.ok(result.html.includes("<dd>Definition 2b</dd>"));
+  });
+
+  it("renders definition lists in .mdx with merged items", async () => {
+    const result = await renderMdx(
+      "Term 1\n: Definition 1\n\nTerm 2\n: Definition **2**",
+      SettingsSchema.parse({}),
+    );
+    assert.strictEqual((result.html.match(/<dl>/g) || []).length, 1);
+    assert.ok(result.html.includes("<dt>Term 1</dt>"));
+    assert.ok(result.html.includes("<dd>Definition 1</dd>"));
+    assert.ok(result.html.includes("<dt>Term 2</dt>"));
+    assert.ok(result.html.includes("<dd>Definition <strong>2</strong></dd>"));
+  });
+
+  it("keeps plain colon lines in .mdx as paragraphs", async () => {
+    const result = await renderMdx(
+      "First line\nSecond line\n: not a list",
+      SettingsSchema.parse({}),
+    );
+    assert.ok(!result.html.includes("<dl>"));
+  });
+
+  it("renders footnotes in .md", () => {
+    const result = renderMarkdown(
+      "A reference[^1].\n\n[^1]: Footnote content.",
+      settings,
+    );
+    assert.ok(result.html.includes('class="footnote-ref"'));
+    assert.ok(result.html.includes('class="footnotes"'));
+    assert.ok(result.html.includes('id="fn1"'));
+    assert.ok(result.html.includes("Footnote content."));
+  });
+
+  it("renders footnotes in .mdx", async () => {
+    const result = await renderMdx(
+      "A reference[^1].\n\n[^1]: Footnote content.",
+      SettingsSchema.parse({}),
+    );
+    assert.ok(result.html.includes("footnotes"));
+    assert.ok(result.html.includes("Footnote content."));
+  });
+
+  it("keeps the screen-reader footnotes heading out of the TOC", async () => {
+    const result = await renderMdx(
+      "# Title\n\nA ref[^1].\n\n[^1]: note.",
+      SettingsSchema.parse({}),
+    );
+    assert.deepStrictEqual(
+      result.toc.map((t) => t.text),
+      ["Title"],
+    );
+  });
+});

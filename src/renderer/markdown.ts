@@ -1,6 +1,9 @@
 import MarkdownIt from "markdown-it";
 import type Token from "markdown-it/lib/token.mjs";
 import markdownItAnchor from "markdown-it-anchor";
+import markdownItDeflist from "markdown-it-deflist";
+import markdownItFootnote from "markdown-it-footnote";
+import { bare as markdownItEmoji } from "markdown-it-emoji";
 import hljs from "highlight.js";
 import matter from "gray-matter";
 import type { Settings } from "../settings/index.js";
@@ -8,6 +11,7 @@ import type { RenderMode } from "../types.js";
 import { SettingsSchema } from "../settings/index.js";
 import { slugify } from "./slugify.js";
 import { mathPlugin } from "./math.js";
+import { emojiDefs } from "./emoji.js";
 import { renderQuizBlock } from "./quiz.js";
 import { renderSlideBlock } from "./slides.js";
 import { renderMermaid } from "./mermaid.js";
@@ -337,6 +341,12 @@ function createMarkdownIt(opts: CreateMarkdownItOptions): MarkdownIt {
     }
     return `<pre><code>${highlighted}</code></pre>\n`;
   };
+
+  // `bare` + the full gemoji map: `:shortcode:` only, no emoticon shortcuts
+  // like `:)`, matching GitHub behavior.
+  md.use(markdownItEmoji, { defs: emojiDefs });
+  md.use(markdownItDeflist);
+  md.use(markdownItFootnote);
 
   md.use(mathPlugin);
 

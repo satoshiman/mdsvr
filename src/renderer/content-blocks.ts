@@ -7,7 +7,9 @@ import MarkdownIt from "markdown-it";
 import type StateInline from "markdown-it/lib/rules_inline/state_inline.mjs";
 import hljs from "highlight.js";
 import { z } from "zod";
+import { bare as markdownItEmoji } from "markdown-it-emoji";
 import { mathPlugin } from "./math.js";
+import { emojiDefs } from "./emoji.js";
 
 function escapeHtml(text: string): string {
   const map: Record<string, string> = {
@@ -177,6 +179,7 @@ export function inlineMarksPlugin(md: MarkdownIt): void {
 let inlineMd: MarkdownIt | null = null;
 export function renderBlockInline(text: string): string {
   inlineMd ??= new MarkdownIt({ html: false, linkify: true })
+    .use(markdownItEmoji, { defs: emojiDefs })
     .use(mathPlugin)
     .use(inlineMarksPlugin);
   return inlineMd.renderInline(text);
@@ -188,6 +191,7 @@ export function renderBlockInline(text: string): string {
 let summaryMd: MarkdownIt | null = null;
 export function renderSummaryInline(text: string): string {
   summaryMd ??= new MarkdownIt({ html: true, linkify: true })
+    .use(markdownItEmoji, { defs: emojiDefs })
     .use(mathPlugin)
     .use(inlineMarksPlugin);
   return summaryMd.renderInline(text);
@@ -218,6 +222,7 @@ export function renderBlockMarkdown(text: string): string {
       return "";
     },
   })
+    .use(markdownItEmoji, { defs: emojiDefs })
     .use(mathPlugin)
     .use(inlineMarksPlugin);
   return blockMd.render(text);
