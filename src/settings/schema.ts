@@ -12,6 +12,7 @@ import {
   SLIDE_RATIOS,
   SLIDE_THEMES,
   SLIDE_TRANSITIONS,
+  SLIDE_VALIGNS,
 } from "../renderer/slides.js";
 
 export const LogoSchema = z.object({
@@ -169,10 +170,15 @@ export const MdxSchema = z.object({
 
 export const SlidesSchema = z.object({
   enabled: z.boolean().default(true),
-  theme: z.enum(SLIDE_THEMES).default("academic"),
+  theme: z.enum(SLIDE_THEMES).default("auto"),
   ratio: z.enum(SLIDE_RATIOS).default("16:9"),
   layout: z.enum(SLIDE_LAYOUTS).default("default"),
   transition: z.enum(SLIDE_TRANSITIONS).default("slide"),
+  // Vertical anchor for slides that underfill the canvas; layout defaults
+  // apply when unset (see LAYOUT_VALIGN).
+  valign: z.enum(SLIDE_VALIGNS).optional(),
+  // Shrink slide text until content fits the canvas (client-side autofit).
+  fit: z.boolean().default(false),
   // Speaker notes: "auto" keeps them in dynamic serve but strips them from
   // static export; "include" always emits; "strip" always drops.
   notes: z.enum(SLIDE_NOTES_POLICIES).default("auto"),

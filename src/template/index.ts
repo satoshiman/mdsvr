@@ -28,11 +28,16 @@ import { dirname, join } from "path";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
-function scopeCss(css: string, selector: string): string {
-  return css.replace(/(^|\n)(\.hljs)/g, `$1${selector} $2`);
+function scopeCss(css: string, selectors: string | string[]): string {
+  const sels = Array.isArray(selectors) ? selectors : [selectors];
+  return css.replace(
+    /(^|\n)(\.hljs[^\s{,]*)/g,
+    (_, head, token) =>
+      `${head}${sels.map((s) => `${s} ${token}`).join(", ")}`,
+  );
 }
 
-function getHighlightJsStyles(settings: Settings): string {
+function getHighlightJsStyles(settings: Settings, hasSlides: boolean): string {
   const lightTheme = settings.appearance.codeTheme.light || "github";
   const darkTheme = settings.appearance.codeTheme.dark || "github-dark";
 
@@ -49,13 +54,41 @@ function getHighlightJsStyles(settings: Settings): string {
       "utf-8",
     );
 
+    // Slides carry their own theme independent of the site's light/dark
+    // mode, so hljs inside a deck follows the slide theme's luminance:
+    // dark slide themes get the dark code palette, the rest get light.
+    // Presenter "next" previews live in a detached container, so their
+    // scope is listed explicitly. Emitted only on pages with a deck.
+    const slideScopes = hasSlides
+      ? `
+${scopeCss(lightCss, [
+  ".mdsvr-presentation .mdsvr-slide",
+  ".mdsvr-presenter-bar .mdsvr-slide",
+])}
+${scopeCss(darkCss, [
+  ".mdsvr-slide-theme-dark .mdsvr-slide",
+  ".mdsvr-slide-theme-developer .mdsvr-slide",
+])}
+@media screen {
+${scopeCss(darkCss, [
+  'html[data-theme="dark"] .mdsvr-slide-theme-auto .mdsvr-slide',
+])}
+}
+.mdsvr-presentation .mdsvr-slide .hljs,
+.mdsvr-presenter-bar .mdsvr-slide .hljs,
+.mdsvr-slide-theme-dark .mdsvr-slide .hljs,
+.mdsvr-slide-theme-developer .mdsvr-slide .hljs,
+html[data-theme="dark"] .mdsvr-slide-theme-auto .mdsvr-slide .hljs { background: var(--slide-code-bg); }
+`
+      : "";
+
     return `
 ${scopeCss(lightCss, ':root[data-theme="light"]')}
 :root[data-theme="light"] .hljs { background: var(--code-bg); }
 
 ${scopeCss(darkCss, ':root[data-theme="dark"]')}
 :root[data-theme="dark"] .hljs { background: var(--code-bg); }
-`;
+${slideScopes}`;
   } catch (error) {
     console.error("Error loading highlight.js styles:", error);
     // Fallback if CSS files not found
@@ -233,7 +266,7 @@ export function renderPage(params: TemplateParams): string {
   ${body.includes('class="katex') ? '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css" crossorigin="anonymous">' : ""}
   <style>
 ${getBaseStyles(settings)}
-${getHighlightJsStyles(settings)}
+${getHighlightJsStyles(settings, hasSlides)}
 ${hasSlides ? getSlidesStyles() : ""}
   </style>
   ${analyticsHeadTags}

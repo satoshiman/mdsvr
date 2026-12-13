@@ -7,6 +7,33 @@ description: Release notes and version history for mdsvr
 
 All notable changes to mdsvr are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [semantic versioning](https://semver.org).
 
+## [Unreleased]
+
+### Added
+
+- **`auto` slide theme (new default).** Decks without an explicit theme now follow the site's effective light/dark mode: the color palette swaps between light and dark while fonts stay the same. Named themes (`academic`, `dark`, `editorial`, `corporate`, `developer`) keep fixed palettes as before. Mermaid diagrams and syntax highlighting inside an `auto` deck swap along with it. Set `slides.theme` or the `theme` fence attribute to pin a palette.
+- **`media` slide layout.** A title band in the `default` slot plus a `media` slot that fills the rest of the canvas; Mermaid diagrams and images scale up to fit it instead of rendering at natural size. A new `body` slot in `image-left`/`image-right` holds the column text while `default` becomes a header band spanning the slide top.
+- **`valign` and `fit` slide attributes.** `valign` (`top`/`center`/`bottom`, fence, directive or `slides.valign`) anchors underfilled slides vertically; `fit=true` shrinks the slide's text stepwise down to 60% until the body stops overflowing.
+
+### Changed
+
+- **`image-left` and `image-right` gained a header band.** The `default` slot now spans the slide top instead of sharing the text column, so a slide heading is no longer squeezed next to the media; put the column's text in the new `body` slot.
+- **Underfilled `default` slides center vertically.** The single-column layout uses `align-content: safe center` so sparse slides read centered while overflowing ones keep top anchoring and nothing clips.
+- **Nested-block toolbars are hidden inside slides.** Code block copy/wrap/fullscreen, Mermaid view/zoom and table fullscreen toolbars no longer overlay slide content; code blocks inside slides wrap long lines instead of scrolling horizontally.
+- **Slide toolbar is chromeless.** The floating deck controls dropped their pill background, border and backdrop blur so they cover less slide content; glyphs keep a faint slide-colored halo for readability over busy slides.
+
+### Fixed
+
+- **Media overflows the slide canvas no longer.** A paragraph holding only an image and Mermaid diagrams flex into leftover slot space: images letterbox with `object-fit: contain` and `svg.pele` diagrams scale to fill, so a tall image on a `full` slide fits instead of scrolling.
+- **Slide chrome stays readable over images.** The footer and slide number now sit on a translucent slide-colored pill with a backdrop blur, so they remain legible on `full` and `media` slides where they overlay content.
+- **Presenter view slide fills the available space.** The page `.markdown-body` `max-width` was shrinking the deck to a centered column; presenter mode removes it, gives the letterbox area a neutral gray background and frames the slide with a shadow.
+- **Printing a page with decks outputs only the slides, edge to edge.** Previously the whole page printed with slides styled as landscape cards; now each slide fills its own page sized to the deck ratio (named `@page` per ratio), slides print borderless and `auto` decks resolve to the light palette on paper.
+- **Slide enter transitions now animate.** The incoming slide previously appeared instantly because `is-enter-from` was itself transitioned into; only the outgoing slide animated. `fade`, `slide` and `zoom` now animate both directions.
+- **Deck frame renders correctly in both site modes.** The deck keeps a fixed `border` on the viewport (on the stage in fullscreen/presenter, where the viewport is a letterbox) plus the `box-shadow`, so the slide edge stays visible on dark backgrounds. Slides themselves carry no chrome, so no card edges sweep across the frame mid-transition; no `border-radius` anywhere in deck mode, so nothing bleeds past the corner clip. List view, presenter previews and print output keep per-slide card styling.
+- **Presenter view follows the site theme.** The letterbox backdrop used to stay light gray in dark mode; it now uses a dark surface color under `data-theme="dark"`.
+- **Syntax highlighting inside slides follows the slide theme.** hljs colors were bound to the site's light/dark mode, so enabling site dark mode left dark-palette tokens illegible on light-themed slides. Slides now resolve the light code palette for light themes and the dark palette for `dark`/`developer` regardless of site mode.
+- **Presenter and overview slide previews render with correct padding.** Cloned slides live outside `.mdsvr-presentation` so structural `--slide-*` tokens were undefined and `padding` collapsed to 0; previews now restate the tokens and look like real slides.
+
 ## [2.10.0] - 2026-12-13
 
 ### Added

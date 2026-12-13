@@ -13,6 +13,7 @@ import type { RenderMode } from "../types.js";
 import type { Settings } from "../settings/index.js";
 
 export const SLIDE_THEMES = [
+  "auto",
   "academic",
   "dark",
   "editorial",
@@ -29,11 +30,13 @@ export const SLIDE_LAYOUTS = [
   "three-cols",
   "image-left",
   "image-right",
+  "media",
   "quote",
   "full",
 ] as const;
 export const SLIDE_TRANSITIONS = ["none", "fade", "slide", "zoom"] as const;
 export const SLIDE_SPLITS = ["1:1", "2:1", "1:2"] as const;
+export const SLIDE_VALIGNS = ["top", "center", "bottom"] as const;
 export const SLIDE_NOTES_POLICIES = ["auto", "include", "strip"] as const;
 
 export type SlideTheme = (typeof SLIDE_THEMES)[number];
@@ -41,6 +44,7 @@ export type SlideRatio = (typeof SLIDE_RATIOS)[number];
 export type SlideLayout = (typeof SLIDE_LAYOUTS)[number];
 export type SlideTransition = (typeof SLIDE_TRANSITIONS)[number];
 export type SlideSplit = (typeof SLIDE_SPLITS)[number];
+export type SlideValign = (typeof SLIDE_VALIGNS)[number];
 export type SlideNotesPolicy = (typeof SLIDE_NOTES_POLICIES)[number];
 
 /** Named content regions each layout exposes. Content before the first
@@ -52,10 +56,28 @@ export const LAYOUT_SLOTS: Record<SlideLayout, readonly string[]> = {
   center: ["default"],
   "two-cols": ["default", "left", "right"],
   "three-cols": ["default", "left", "middle", "right"],
-  "image-left": ["default", "media"],
-  "image-right": ["default", "media"],
+  "image-left": ["default", "body", "media"],
+  "image-right": ["default", "body", "media"],
+  media: ["default", "media"],
   quote: ["default"],
   full: ["default"],
+};
+
+/** Vertical anchor applied when a slide does not declare `valign`. Sparse
+ * single-block slides read better centered; column layouts keep top
+ * alignment so each column starts on the same line. */
+export const LAYOUT_VALIGN: Record<SlideLayout, SlideValign> = {
+  default: "center",
+  cover: "center",
+  section: "center",
+  center: "center",
+  "two-cols": "top",
+  "three-cols": "top",
+  "image-left": "top",
+  "image-right": "top",
+  media: "top",
+  quote: "center",
+  full: "top",
 };
 
 /** Logical canvas each deck is laid out on before uniform scaling. */
@@ -73,8 +95,17 @@ const FENCE_ATTRS = new Set([
   "layout",
   "transition",
   "numbers",
+  "valign",
+  "fit",
 ]);
-const DIRECTIVE_ATTRS = new Set(["layout", "transition", "split", "numbers"]);
+const DIRECTIVE_ATTRS = new Set([
+  "layout",
+  "transition",
+  "split",
+  "numbers",
+  "valign",
+  "fit",
+]);
 const DECK_ONLY_DIRECTIVE_ATTRS = new Set(["theme", "ratio"]);
 
 export type SlideDiagnosticCode =
@@ -128,6 +159,9 @@ export interface SlideDeckConfig {
   layout: SlideLayout;
   transition: SlideTransition;
   numbers: boolean;
+  /** Deck-level valign override; undefined falls back to LAYOUT_VALIGN. */
+  valign?: SlideValign;
+  fit: boolean;
 }
 
 export interface ParsedSlideDeck {
@@ -489,6 +523,8 @@ export interface SlideSettingsDefaults {
   ratio: SlideRatio;
   layout: SlideLayout;
   transition: SlideTransition;
+  valign?: SlideValign;
+  fit?: boolean;
 }
 
 function pickEnum<T extends string>(
@@ -564,6 +600,11 @@ export function resolveDeckConfig(
         ) ?? defaults.transition,
       numbers:
         pickBool(fenceAttrs.numbers, "numbers", 0, diagnostics) ?? false,
+      valign:
+        pickEnum(fenceAttrs.valign, SLIDE_VALIGNS, "valign", 0, diagnostics) ??
+        defaults.valign,
+      fit:
+        pickBool(fenceAttrs.fit, "fit", 0, diagnostics) ?? defaults.fit ?? false,
     },
     diagnostics,
   };
@@ -574,6 +615,8 @@ export interface ResolvedSlide {
   transition: SlideTransition;
   split: SlideSplit;
   numbers: boolean;
+  valign: SlideValign;
+  fit: boolean;
   /** Merged slot source per declared slot name of the resolved layout. */
   slots: Record<string, string>;
   diagnostics: SlideDiagnostic[];
@@ -626,6 +669,20 @@ export function resolveSlideConfig(
     pickBool(slide.directive.numbers, "numbers", slide.line, diagnostics) ??
     deck.numbers;
 
+  const valign =
+    pickEnum(
+      slide.directive.valign,
+      SLIDE_VALIGNS,
+      "valign",
+      slide.line,
+      diagnostics,
+    ) ??
+    deck.valign ??
+    LAYOUT_VALIGN[layout];
+
+  const fit =
+    pickBool(slide.directive.fit, "fit", slide.line, diagnostics) ?? deck.fit;
+
   const valid = LAYOUT_SLOTS[layout];
   const slots: Record<string, string> = {};
   const seen = new Set<string>();
@@ -652,7 +709,7 @@ export function resolveSlideConfig(
     slots[name] = slots[name] ? `${slots[name]}\n\n${part.source}` : part.source;
   }
 
-  return { layout, transition, split, numbers, slots, diagnostics };
+  return { layout, transition, split, numbers, valign, fit, slots, diagnostics };
 }
 
 // ---------------------------------------------------------------------------
@@ -822,7 +879,10 @@ const DECK_ICONS = {
   next: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>',
   list: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="8" x2="21" y1="6" y2="6"/><line x1="8" x2="21" y1="12" y2="12"/><line x1="8" x2="21" y1="18" y2="18"/><line x1="3" x2="3.01" y1="6" y2="6"/><line x1="3" x2="3.01" y1="12" y2="12"/><line x1="3" x2="3.01" y1="18" y2="18"/></svg>',
   presenter:
-    '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m10 12-1.7 6.1a.5.5 0 0 0 .8.5l2.9-1.7 2.9 1.7a.5.5 0 0 0 .8-.5L14 12"/></svg>',
+    '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="7" r="3.6"/><path d="M3.5 20.5v-1a6.5 6.5 0 0 1 13 0v1"/><circle cx="18.5" cy="4.5" r="1.6" fill="currentColor" stroke="none"/></svg>',
+  overview:
+    '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>',
+  more: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>',
   fullscreen:
     '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 15 6 6"/><path d="m15 9 6-6"/><path d="M21 16v5h-5"/><path d="M21 8V3h-5"/><path d="M3 16v5h5"/><path d="m3 21 6-6"/><path d="M3 8V3h5"/><path d="M9 9 3 3"/></svg>',
 };
@@ -906,9 +966,10 @@ export function renderSlideBlock(
         resolved.layout === "two-cols"
           ? ` data-split="${resolved.split}"`
           : "";
+      const fitAttr = resolved.fit ? ` data-fit="true"` : "";
 
       const section = `      <section class="mdsvr-slide mdsvr-layout-${resolved.layout}" id="${deckId}-${slide.index}"
-               data-index="${slide.index}" data-transition="${resolved.transition}"${splitAttr}
+               data-index="${slide.index}" data-transition="${resolved.transition}" data-valign="${resolved.valign}"${splitAttr}${fitAttr}
                role="group" aria-roledescription="slide" aria-label="${slide.index} / ${count}">
         <div class="mdsvr-slide-body">
 ${slotDivs}
@@ -922,7 +983,7 @@ ${footerHtml}${numberHtml}${notesHtml}      </section>`;
     const hasNotes = emitNotes && anyNotes;
 
     const presenterBtn = hasNotes
-      ? `    <button type="button" class="mdsvr-deck-presenter" aria-label="Open presenter view">${DECK_ICONS.presenter}</button>\n`
+      ? `      <button type="button" class="mdsvr-deck-presenter" aria-label="Open presenter view" title="Presenter view (S)">${DECK_ICONS.presenter}</button>\n`
       : "";
     const notesPanel = hasNotes
       ? `  <div class="mdsvr-deck-notes-panel" hidden></div>\n`
@@ -935,14 +996,15 @@ ${footerHtml}${numberHtml}${notesHtml}      </section>`;
     <div class="mdsvr-deck-stage">
 ${sections.join("\n")}
     </div>
-  </div>
-  <div class="mdsvr-deck-controls">
-    <button type="button" class="mdsvr-deck-prev" aria-label="Previous slide">${DECK_ICONS.prev}</button>
-    <span class="mdsvr-deck-counter" aria-live="polite">1 / ${count}</span>
-    <button type="button" class="mdsvr-deck-next" aria-label="Next slide">${DECK_ICONS.next}</button>
-    <div class="mdsvr-deck-progress"><span></span></div>
-    <button type="button" class="mdsvr-deck-list" aria-pressed="false" aria-label="Toggle list view">${DECK_ICONS.list}</button>
-${presenterBtn}    <button type="button" class="mdsvr-deck-fullscreen" aria-label="Toggle fullscreen">${DECK_ICONS.fullscreen}</button>
+    <div class="mdsvr-deck-controls">
+      <button type="button" class="mdsvr-deck-prev" aria-label="Previous slide" title="Previous slide (←)">${DECK_ICONS.prev}</button>
+      <button type="button" class="mdsvr-deck-goto" aria-label="Go to slide" title="Go to slide (G)"><span class="mdsvr-deck-counter" aria-live="polite">1 / ${count}</span></button>
+      <button type="button" class="mdsvr-deck-next" aria-label="Next slide" title="Next slide (→)">${DECK_ICONS.next}</button>
+      <button type="button" class="mdsvr-deck-overview" aria-label="Slide overview" title="Slide overview (O)">${DECK_ICONS.overview}</button>
+      <button type="button" class="mdsvr-deck-list" aria-pressed="false" aria-label="Toggle list view" title="List view">${DECK_ICONS.list}</button>
+${presenterBtn}      <button type="button" class="mdsvr-deck-fullscreen" aria-label="Toggle fullscreen" title="Fullscreen (F)">${DECK_ICONS.fullscreen}</button>
+      <button type="button" class="mdsvr-deck-more" aria-label="More options" aria-haspopup="menu" title="More options">${DECK_ICONS.more}</button>
+    </div>
   </div>
 ${notesPanel}</div>\n`;
   } catch (err) {

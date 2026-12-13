@@ -236,10 +236,11 @@ Configure embedded presentations (` ```slide ` fenced blocks):
 {
   "slides": {
     "enabled": true,
-    "theme": "academic",
+    "theme": "auto",
     "ratio": "16:9",
     "layout": "default",
     "transition": "slide",
+    "fit": false,
     "notes": "auto"
   }
 }
@@ -248,10 +249,12 @@ Configure embedded presentations (` ```slide ` fenced blocks):
 | Key          | Values                                                            | Default     |
 | ------------ | ----------------------------------------------------------------- | ----------- |
 | `enabled`    | `true`, `false` — `false` renders slide fences as code blocks     | `true`      |
-| `theme`      | `academic`, `dark`, `editorial`, `corporate`, `developer`         | `academic`  |
+| `theme`      | `auto`, `academic`, `dark`, `editorial`, `corporate`, `developer` | `auto`      |
 | `ratio`      | `16:9` (1280x720), `4:3` (1024x768)                               | `16:9`      |
-| `layout`     | `default`, `cover`, `section`, `center`, `two-cols`, `three-cols`, `image-left`, `image-right`, `quote`, `full` | `default` |
+| `layout`     | `default`, `cover`, `section`, `center`, `two-cols`, `three-cols`, `image-left`, `image-right`, `media`, `quote`, `full` | `default` |
 | `transition` | `none`, `fade`, `slide`, `zoom`                                   | `slide`     |
+| `valign`     | `top`, `center`, `bottom` — vertical anchor for underfilled slides | per layout |
+| `fit`        | `true`, `false` — shrink slide text until content fits the canvas | `false`     |
 | `notes`      | `auto`, `include`, `strip` — `auto` strips notes on static export | `auto`      |
 
 Each value can be overridden per deck (fence attributes) and per slide (`<!-- slide ... -->` directive): directive > fence > settings > default. See [Slides](../03-features/slides).

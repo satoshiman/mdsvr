@@ -8,7 +8,7 @@ verify two decks coexist on one page.
 
 # Layout Tour
 
-All ten layouts in one deck
+All eleven layouts in one deck
 
 <!-- notes -->
 
@@ -90,6 +90,13 @@ Right
 
 ## Image left
 
+Header spans the slide; body is the column beside the media.
+
+<!-- slot body -->
+
+- Body column left of nothing
+- Media sits on the left
+
 <!-- slot media -->
 
 ~~~mermaid
@@ -103,11 +110,34 @@ flowchart LR
 
 ## Image right
 
+Header spans the slide; body is the column beside the media.
+
+<!-- slot body -->
+
+- Body column on the left
+- Media sits on the right
+
 <!-- slot media -->
 
 ~~~mermaid
 flowchart LR
   B --> C
+~~~
+
+---
+
+<!-- slide layout=media -->
+
+## Media layout
+
+Title band on top, diagram fills the rest.
+
+<!-- slot media -->
+
+~~~mermaid
+flowchart LR
+  A[Title] --> B[Media fills]
+  B --> C[Letterboxed]
 ~~~
 
 ---

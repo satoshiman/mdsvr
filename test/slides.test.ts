@@ -188,6 +188,67 @@ describe("resolveDeckConfig / resolveSlideConfig", () => {
     const resolved = resolveSlideConfig(slide, deck);
     assert.ok(resolved.diagnostics.some((d) => d.code === "misplaced-split"));
   });
+
+  it("resolves valign per layout when unset", () => {
+    const deck = resolveDeckConfig({}, DECK_DEFAULTS).config;
+    const cases: [string, string][] = [
+      ["", "center"], // default layout centers underfilled content
+      ["layout=two-cols", "top"],
+      ["layout=three-cols", "top"],
+      ["layout=media", "top"],
+      ["layout=image-left", "top"],
+      ["layout=full", "top"],
+    ];
+    for (const [directive, expected] of cases) {
+      const slide = parseSlideBlock(
+        directive ? `<!-- slide ${directive} -->\nA` : "A",
+        "",
+      ).slides[0];
+      assert.strictEqual(resolveSlideConfig(slide, deck).valign, expected);
+    }
+  });
+
+  it("lets deck attr and slide directive override valign", () => {
+    const deck = resolveDeckConfig({ valign: "bottom" }, DECK_DEFAULTS).config;
+    const slide = parseSlideBlock(
+      "<!-- slide layout=two-cols valign=center -->\nA",
+      "",
+    ).slides[0];
+    assert.strictEqual(resolveSlideConfig(slide, deck).valign, "center");
+    const plain = parseSlideBlock(
+      "<!-- slide layout=two-cols -->\nA",
+      "",
+    ).slides[0];
+    assert.strictEqual(resolveSlideConfig(plain, deck).valign, "bottom");
+  });
+
+  it("reports invalid valign and fit values as errors", () => {
+    const { diagnostics: deckDiags } = resolveDeckConfig(
+      { valign: "middle", fit: "yes" },
+      DECK_DEFAULTS,
+    );
+    assert.strictEqual(
+      deckDiags.filter((d) => d.code === "invalid-value").length,
+      2,
+    );
+    const deck = resolveDeckConfig({}, DECK_DEFAULTS).config;
+    const slide = parseSlideBlock("<!-- slide valign=middle -->\nA", "").slides[0];
+    assert.ok(
+      resolveSlideConfig(slide, deck).diagnostics.some(
+        (d) => d.code === "invalid-value",
+      ),
+    );
+  });
+
+  it("resolves fit from deck attr and slide directive", () => {
+    const deckOff = resolveDeckConfig({}, DECK_DEFAULTS).config;
+    const deckOn = resolveDeckConfig({ fit: "true" }, DECK_DEFAULTS).config;
+    const plain = parseSlideBlock("A", "").slides[0];
+    assert.strictEqual(resolveSlideConfig(plain, deckOff).fit, false);
+    assert.strictEqual(resolveSlideConfig(plain, deckOn).fit, true);
+    const off = parseSlideBlock("<!-- slide fit=false -->\nA", "").slides[0];
+    assert.strictEqual(resolveSlideConfig(off, deckOn).fit, false);
+  });
 });
 
 describe("findSlideFences", () => {
@@ -260,6 +321,17 @@ describe("renderSlideBlock", () => {
     assert.ok(html.includes('class="mdsvr-slide-number"'));
     assert.ok(html.includes('class="mdsvr-deck-controls"'));
     assert.ok(!html.includes("mdsvr-slide-notes"));
+    assert.ok(!html.includes("mdsvr-deck-progress"));
+    // Controls live inside the viewport so the toolbar hugs the slide's
+    // bottom edge instead of overlapping the notes panel below.
+    assert.ok(
+      html.indexOf('class="mdsvr-deck-controls"') >
+        html.indexOf('class="mdsvr-deck-stage"'),
+    );
+    assert.ok(
+      html.indexOf('class="mdsvr-deck-controls"') <
+        html.indexOf("</div>\n</div>"),
+    );
   });
 
   it("emits notes template and presenter controls in dynamic mode", () => {
@@ -314,6 +386,41 @@ describe("renderSlideBlock", () => {
     assert.ok(html.includes('class="mdsvr-slot mdsvr-slot-left"'));
     assert.ok(html.includes('class="mdsvr-slot mdsvr-slot-right"'));
     assert.ok(html.includes('data-split="1:1"'));
+  });
+
+  it("renders the media layout with a media slot", () => {
+    const html = renderSlideBlock(
+      "<!-- slide layout=media -->\nH\n<!-- slot media -->\nM",
+      "",
+      makeCtx(),
+    )!;
+    assert.ok(html.includes("mdsvr-layout-media"));
+    assert.ok(html.includes('class="mdsvr-slot mdsvr-slot-default"'));
+    assert.ok(html.includes('class="mdsvr-slot mdsvr-slot-media"'));
+    assert.ok(html.includes('data-valign="top"'));
+  });
+
+  it("renders a header band and body column for image layouts", () => {
+    const html = renderSlideBlock(
+      "<!-- slide layout=image-right -->\nH\n<!-- slot body -->\nB\n<!-- slot media -->\nM",
+      "",
+      makeCtx(),
+    )!;
+    assert.ok(html.includes("mdsvr-layout-image-right"));
+    assert.ok(html.includes('class="mdsvr-slot mdsvr-slot-default"'));
+    assert.ok(html.includes('class="mdsvr-slot mdsvr-slot-body"'));
+    assert.ok(html.includes('class="mdsvr-slot mdsvr-slot-media"'));
+  });
+
+  it("emits data-valign and data-fit on slide sections", () => {
+    const html = renderSlideBlock(
+      "Sparse\n---\n<!-- slide valign=bottom fit=true -->\nDense",
+      "fit=true",
+      makeCtx(),
+    )!;
+    assert.ok(html.includes('data-valign="center"'));
+    assert.ok(html.includes('data-valign="bottom"'));
+    assert.ok(html.includes('data-fit="true"'));
   });
 });
 
@@ -391,10 +498,70 @@ describe("deck styles", () => {
     assert.ok(css.includes('--slide-body-size: 2.34375cqw'));
   });
 
+  it("hides the floating controls in list view", () => {
+    const css = getSlidesStyles();
+    assert.ok(
+      css.includes(
+        ".mdsvr-presentation.is-list .mdsvr-deck-controls { display: none; }",
+      ),
+    );
+  });
+
+  it("hides the floating toolbar until the bottom edge is hovered", () => {
+    const css = getSlidesStyles();
+    assert.ok(css.includes(".mdsvr-presentation.is-enhanced .mdsvr-deck-controls"));
+    assert.ok(css.includes("pointer-events: none;"));
+    assert.ok(css.includes(".mdsvr-presentation.is-enhanced.is-chrome .mdsvr-deck-controls"));
+  });
+
+  it("hides non-target decks in presenter mode", () => {
+    const css = getSlidesStyles();
+    assert.ok(
+      css.includes(
+        "html.mdsvr-presenter-mode .mdsvr-presentation:not(.is-presenter)",
+      ),
+    );
+  });
+
   it("scopes the site palette to the slide theme", () => {
     const css = getSlidesStyles();
     assert.ok(css.includes("--text: var(--slide-fg)"));
     assert.ok(css.includes("--accent: var(--slide-accent)"));
     assert.ok(css.includes("--code-bg: var(--slide-code-bg)"));
+  });
+
+  it("suppresses transitions on the enter-from state so entering slides animate", () => {
+    const css = getSlidesStyles();
+    assert.ok(
+      css.includes(
+        ".mdsvr-presentation.is-enhanced .mdsvr-slide.is-enter-from { transition: none; }",
+      ),
+    );
+  });
+
+  it("scopes hljs colors to the slide theme instead of the site theme", () => {
+    const page = renderPage({
+      title: "T",
+      body: '<div class="mdsvr-presentation mdsvr-slide-theme-academic"></div>',
+      filePath: "x.md",
+      toc: [],
+      sidebar: [],
+      urlPath: "/x",
+      settings,
+      isStaticExport: false,
+    });
+    assert.ok(
+      page.includes(
+        ".mdsvr-presentation .mdsvr-slide .hljs-keyword, .mdsvr-presenter-bar .mdsvr-slide .hljs-keyword",
+      ),
+    );
+    assert.ok(
+      page.includes(".mdsvr-slide-theme-dark .mdsvr-slide .hljs-keyword"),
+    );
+    assert.ok(
+      page.includes(
+        ".mdsvr-slide-theme-developer .mdsvr-slide .hljs-keyword",
+      ),
+    );
   });
 });

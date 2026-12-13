@@ -111,6 +111,7 @@ describe("renderer", () => {
       ratio: "16:9",
       layout: "default",
       transition: "slide",
+      fit: false,
       notes: "auto",
     },
   };
