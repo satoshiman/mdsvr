@@ -33,10 +33,10 @@
     <meta name="twitter:description" content="Release notes and version history for mdsvr">
     <meta name="twitter:image" content="https://mdsvr.js.org/docs/public/assets/og/10-changelog/index.jpg">
     <meta name="twitter:image:alt" content="Changelog">
-    <meta property="article:published_time" content="2026-12-09">
-    <meta property="article:modified_time" content="2026-12-09">
+    <meta property="article:published_time" content="2026-12-13">
+    <meta property="article:modified_time" content="2026-12-13">
     <link rel="sitemap" type="application/xml" href="/docs/sitemap.xml">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"Changelog","description":"Release notes and version history for mdsvr","url":"https://mdsvr.js.org/docs/10-changelog/","image":"https://mdsvr.js.org/docs/public/assets/og/10-changelog/index.jpg","datePublished":"2026-12-09","dateModified":"2026-12-09"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://mdsvr.js.org/docs/"},{"@type":"ListItem","position":2,"name":"Changelog","item":"https://mdsvr.js.org/docs/10-changelog/"}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"Changelog","description":"Release notes and version history for mdsvr","url":"https://mdsvr.js.org/docs/10-changelog/","image":"https://mdsvr.js.org/docs/public/assets/og/10-changelog/index.jpg","datePublished":"2026-12-13","dateModified":"2026-12-13"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://mdsvr.js.org/docs/"},{"@type":"ListItem","position":2,"name":"Changelog","item":"https://mdsvr.js.org/docs/10-changelog/"}]}]}</script>
   
   
   
@@ -669,6 +669,30 @@ body {
 .markdown-body ul { list-style-type: disc; }
 .markdown-body ol { list-style-type: decimal; }
 .markdown-body li + li { margin-top: 0.25em; }
+.markdown-body dl { margin-top: 0; margin-bottom: 16px; }
+.markdown-body dt { font-weight: 600; margin-top: 16px; }
+.markdown-body dl > dt:first-child { margin-top: 0; }
+.markdown-body dd { margin-left: 2em; margin-bottom: 8px; }
+.markdown-body sup.footnote-ref a,
+.markdown-body sup a[data-footnote-ref] { text-decoration: none; }
+.markdown-body .footnotes {
+  margin-top: 24px;
+  font-size: 0.85em;
+  color: var(--text-muted);
+}
+.markdown-body .footnotes .footnote-item p,
+.markdown-body .footnotes li p { margin-bottom: 8px; }
+.markdown-body .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
 .markdown-body code {
   font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
   padding: 0.2em 0.4em;
@@ -2417,6 +2441,7 @@ code.hljs {
 }
 :root[data-theme="dark"] .hljs { background: var(--code-bg); }
 
+
   </style>
   
 </head>
@@ -2498,6 +2523,9 @@ code.hljs {
         <a href="/docs/03-features/seo/" class="nav-link">SEO</a>
       </li>
       <li class="nav-item" data-type="file">
+        <a href="/docs/03-features/slides/" class="nav-link">Slides</a>
+      </li>
+      <li class="nav-item" data-type="file">
         <a href="/docs/03-features/theming/" class="nav-link">Theming</a>
       </li>
     </ul>
@@ -2521,18 +2549,60 @@ code.hljs {
       <article class="markdown-body">
         <h1 id="changelog" tabindex="-1">Changelog</h1>
 <p>All notable changes to mdsvr are documented here. The format follows <a href="https://keepachangelog.com/en/1.1.0/">Keep a Changelog</a> and the project uses <a href="https://semver.org">semantic versioning</a>.</p>
-<h2 id="291-2026-12-09" tabindex="-1">[2.9.1] - 2026-12-09</h2>
+<h2 id="unreleased" tabindex="-1">[Unreleased]</h2>
+<h2 id="2100-2026-12-13" tabindex="-1">[2.10.0] - 2026-12-13</h2>
 <h3 id="added" tabindex="-1">Added</h3>
+<ul>
+<li><strong>Markdown Slides.</strong> A new <code>```slide</code> fenced block embeds an interactive presentation inside any <code>.md</code> or <code>.mdx</code> page. Slides are separated by <code>---</code> lines; <code>&lt;!-- slide ... --&gt;</code> directives set per-slide <code>layout</code>, <code>transition</code>, <code>split</code> and <code>numbers</code>; <code>&lt;!-- slot name --&gt;</code> markers fill named regions; <code>&lt;!-- notes --&gt;</code> adds speaker notes. Eleven layouts (<code>cover</code>, <code>section</code>, <code>center</code>, <code>two-cols</code>, <code>three-cols</code>, <code>image-left</code>, <code>image-right</code>, <code>media</code>, <code>quote</code>, <code>full</code>, <code>default</code>), four transitions (<code>none</code>, <code>fade</code>, <code>slide</code>, <code>zoom</code>) and six themes (<code>auto</code>, <code>academic</code>, <code>dark</code>, <code>editorial</code>, <code>corporate</code>, <code>developer</code>) ship built-in. Decks render on a fixed 1280x720 (or 1024x768 at <code>4:3</code>) canvas scaled to fit, navigate by arrows/keys/swipe, support fullscreen, deep links (<code>#&lt;deck-id&gt;-&lt;n&gt;</code>), a no-JS list view and one-slide-per-landscape-page printing.</li>
+<li><strong>Presenter view and speaker notes.</strong> <code>S</code> opens the page at <code>?presenter=&lt;deck-id&gt;</code>: site chrome is hidden and a presenter bar shows the next slide, current notes, a clock, an elapsed timer and the counter, synchronized both ways over <code>BroadcastChannel</code>. <code>N</code> toggles an inline notes panel (the fallback when popups or <code>BroadcastChannel</code> are unavailable). The <code>slides.notes</code> policy controls where notes land: <code>auto</code> keeps them in dynamic serve but strips them from static export, <code>llms-full.txt</code> and the search index; <code>include</code> keeps them everywhere; <code>strip</code> always drops them.</li>
+<li><strong><code>slides</code> settings group.</strong> Site defaults for <code>enabled</code>, <code>theme</code>, <code>ratio</code>, <code>layout</code>, <code>transition</code> and <code>notes</code> in <code>_mdsvr/settings.json</code>. Per-value precedence: slide directive &gt; fence attribute &gt; settings &gt; default.</li>
+<li><strong><code>Slides</code> MDX component.</strong> The <code>```slide</code> fence compiles to <code>&lt;Slides&gt;</code> in <code>.mdx</code> files and renders identically to <code>.md</code>; slide slots accept Markdown only (no JSX). Disable via <code>&quot;mdx.components&quot;: { &quot;Slides&quot;: false }</code> to render slide fences as code blocks.</li>
+<li><strong><code>invalid-slides</code> validator checks.</strong> <code>--validate-md</code> runs every slide fence through the shared parser: invalid attribute values and ids, nested fences that close the slide fence early (errors), plus unknown attributes, setext-looking separators, empty slides, misplaced directives and slot problems (warnings). <code>--autofix</code> inserts the blank line before a setext-looking <code>---</code> and lengthens a slide fence closed early when the real close line is unambiguous.</li>
+<li><strong>Validator warnings.</strong> <code>ValidationError</code> now carries <code>severity</code> — warnings are printed marked as such but no longer fail <code>--validate-md</code> (exit code still follows errors only).</li>
+<li><strong><code>auto</code> slide theme (new default).</strong> Decks without an explicit theme now follow the site’s effective light/dark mode: the color palette swaps between light and dark while fonts stay the same. Named themes (<code>academic</code>, <code>dark</code>, <code>editorial</code>, <code>corporate</code>, <code>developer</code>) keep fixed palettes as before. Mermaid diagrams and syntax highlighting inside an <code>auto</code> deck swap along with it. Set <code>slides.theme</code> or the <code>theme</code> fence attribute to pin a palette.</li>
+<li><strong><code>media</code> slide layout.</strong> A title band in the <code>default</code> slot plus a <code>media</code> slot that fills the rest of the canvas; Mermaid diagrams and images scale up to fit it instead of rendering at natural size. A new <code>body</code> slot in <code>image-left</code>/<code>image-right</code> holds the column text while <code>default</code> becomes a header band spanning the slide top.</li>
+<li><strong><code>valign</code> and <code>fit</code> slide attributes.</strong> <code>valign</code> (<code>top</code>/<code>center</code>/<code>bottom</code>, fence, directive or <code>slides.valign</code>) anchors underfilled slides vertically; <code>fit=true</code> shrinks the slide’s text stepwise down to 60% until the body stops overflowing.</li>
+<li><strong>Speaker notes toolbar button.</strong> Decks with notes get a notes button in the floating toolbar (and a “Show speaker notes” item in the more-options menu) that toggles the inline notes panel below the slide, same as <code>N</code>, so readers can follow the notes while reading the page without opening the presenter view.</li>
+<li><strong>Emoji shortcodes, definition lists and footnotes.</strong> <code>.md</code> pages now render <code>:smile:</code>-style shortcodes (full emoji map, no emoticon shortcuts), <code>Term</code>/<code>: Definition</code> definition lists and <code>[^n]</code> footnotes via <code>markdown-it-emoji</code>, <code>markdown-it-deflist</code> and <code>markdown-it-footnote</code>. <code>.mdx</code> pages get matching output: <code>remark-gfm</code> already covered footnotes, and built-in remark transforms now handle shortcodes and definition lists with the same markup.</li>
+<li><strong>Update check.</strong> On startup (dev server, <code>--export</code>, <code>--validate-md</code>, <code>--validate</code>, <code>--init</code>) mdsvr compares the running version with <code>mdsvr@latest</code> on the npm registry and prints a one-line notice when a newer release exists, e.g. <code>[!] mdsvr 2.11.0 is available</code>. The result caches for 24 hours in the user cache dir, the check never blocks startup and fails silently offline. Opt out with <code>--no-update-check</code> or <code>MDSVR_NO_UPDATE_CHECK=1</code>.</li>
+</ul>
+<h3 id="changed" tabindex="-1">Changed</h3>
+<ul>
+<li><strong>Slide headings stay out of the page TOC.</strong> Headings rendered inside a deck carry <code>data-slide-heading</code> and are skipped by <code>extractToc</code>; their text is indexed as page content, and speaker notes never reach the search index.</li>
+<li><strong>Validator output separates warnings from errors.</strong> <code>--validate-md</code> prints warnings with a <code>⚠</code> summary line while errors keep failing validation; the docs exit-codes table now states warnings do not change the exit code.</li>
+<li><strong>First export after upgrade may re-render all pages.</strong> The generated <code>settings.json</code> fingerprint now includes the <code>slides</code> key, so sites without an existing <code>settings.json</code> render every page once on the next export.</li>
+<li><strong><code>image-left</code> and <code>image-right</code> gained a header band.</strong> The <code>default</code> slot now spans the slide top instead of sharing the text column, so a slide heading is no longer squeezed next to the media; put the column’s text in the new <code>body</code> slot.</li>
+<li><strong>Underfilled <code>default</code> slides center vertically.</strong> The single-column layout uses <code>align-content: safe center</code> so sparse slides read centered while overflowing ones keep top anchoring and nothing clips. A slide that opens with a <code>#</code>/<code>##</code> heading keeps that heading pinned to the top and centers only the content below.</li>
+<li><strong>Nested-block toolbars are hidden inside slides.</strong> Code block copy/wrap/fullscreen, Mermaid view/zoom and table fullscreen toolbars no longer overlay slide content; code blocks inside slides wrap long lines instead of scrolling horizontally.</li>
+<li><strong>Column layouts center their content below the header.</strong> <code>two-cols</code>, <code>three-cols</code>, <code>image-left</code> and <code>image-right</code> now default to <code>valign=center</code>: the header band stays on top and each column centers in the space below it. Set <code>valign=top</code> to restore top alignment.</li>
+<li><strong>Slide headings share the theme accent color.</strong> Every heading (<code>h1</code>-<code>h5</code>) in every layout uses <code>--slide-accent</code>, not only <code>section</code> titles; <code>h6</code> stays muted.</li>
+<li><strong><code>full</code> slides keep a thin padding.</strong> Content on a <code>full</code> slide sits inside a <code>--slide-gap</code> inset instead of touching the slide edges.</li>
+<li><strong>Slide toolbar is chromeless.</strong> The floating deck controls dropped their pill background, border and backdrop blur so they cover less slide content; glyphs keep a faint slide-colored halo for readability over busy slides.</li>
+</ul>
+<h3 id="fixed" tabindex="-1">Fixed</h3>
+<ul>
+<li><strong>Media overflows the slide canvas no longer.</strong> A paragraph holding only an image and Mermaid diagrams flex into leftover slot space: images letterbox with <code>object-fit: contain</code> and <code>svg.pele</code> diagrams scale to fill, so a tall image on a <code>full</code> slide fits instead of scrolling.</li>
+<li><strong>Slide chrome stays readable over images.</strong> The footer and slide number now sit on a translucent slide-colored pill with a backdrop blur, so they remain legible on <code>full</code> and <code>media</code> slides where they overlay content.</li>
+<li><strong>Presenter view slide fills the available space.</strong> The page <code>.markdown-body</code> <code>max-width</code> was shrinking the deck to a centered column; presenter mode removes it, gives the letterbox area a neutral gray background and frames the slide with a shadow.</li>
+<li><strong>Printing a page with decks outputs only the slides, edge to edge.</strong> Previously the whole page printed with slides styled as landscape cards; now each slide fills its own page sized to the deck ratio (named <code>@page</code> per ratio), slides print borderless and <code>auto</code> decks resolve to the light palette on paper.</li>
+<li><strong>Slide enter transitions now animate.</strong> The incoming slide previously appeared instantly because <code>is-enter-from</code> was itself transitioned into; only the outgoing slide animated. <code>fade</code>, <code>slide</code> and <code>zoom</code> now animate both directions.</li>
+<li><strong>Deck frame renders correctly in both site modes.</strong> The deck keeps a fixed <code>border</code> on the viewport (on the stage in fullscreen/presenter, where the viewport is a letterbox) plus the <code>box-shadow</code>, so the slide edge stays visible on dark backgrounds. Slides themselves carry no chrome, so no card edges sweep across the frame mid-transition; no <code>border-radius</code> anywhere in deck mode, so nothing bleeds past the corner clip. List view, presenter previews and print output keep per-slide card styling.</li>
+<li><strong>Presenter view follows the site theme.</strong> The letterbox backdrop used to stay light gray in dark mode; it now uses a dark surface color under <code>data-theme=&quot;dark&quot;</code>.</li>
+<li><strong>Syntax highlighting inside slides follows the slide theme.</strong> hljs colors were bound to the site’s light/dark mode, so enabling site dark mode left dark-palette tokens illegible on light-themed slides. Slides now resolve the light code palette for light themes and the dark palette for <code>dark</code>/<code>developer</code> regardless of site mode.</li>
+<li><strong>Presenter and overview slide previews render with correct padding.</strong> Cloned slides live outside <code>.mdsvr-presentation</code> so structural <code>--slide-*</code> tokens were undefined and <code>padding</code> collapsed to 0; previews now restate the tokens and look like real slides.</li>
+</ul>
+<h2 id="291-2026-12-09" tabindex="-1">[2.9.1] - 2026-12-09</h2>
+<h3 id="added-1" tabindex="-1">Added</h3>
 <ul>
 <li><strong><code>navigation.breadcrumbLabels</code> setting.</strong> Breadcrumbs now label folder crumbs with the title inferred from each folder’s <code>README</code>/<code>index</code> file (the same title the sidebar shows) instead of humanizing the path segment, so <code>02-folder-name</code> no longer renders as <code>02 folder name</code>. Set <code>&quot;raw&quot;</code> to display literal path segment names; the JSON-LD <code>BreadcrumbList</code> uses the same labels.</li>
 </ul>
-<h3 id="changed" tabindex="-1">Changed</h3>
+<h3 id="changed-1" tabindex="-1">Changed</h3>
 <ul>
 <li><strong>Directory file table moved above the page content.</strong> On README/index pages the file table now renders between the page title and the Markdown body instead of being appended at the bottom; pages without an <code>&lt;h1&gt;</code> show it at the top.</li>
 <li><strong>Directory listings restyled as a collapsible card.</strong> The table loses its <code>Name</code>/<code>Size</code> header row and the <code>../</code> parent row; a card header now carries a back-to-parent button (disabled at the docs root), an entry count, and a collapse toggle whose state persists across pages. <code>.md</code>/<code>.mdx</code> files and folders display their inferred title (frontmatter, first h1, or index title, matching the sidebar) with the raw filename shown as muted secondary text.</li>
 <li><strong>Table of contents keeps inline formatting.</strong> TOC labels previously rendered as plain text; headings containing <code>code</code>, KaTeX, bold or highlights now show the same markup in the right sidebar as in the page body.</li>
 </ul>
-<h3 id="fixed" tabindex="-1">Fixed</h3>
+<h3 id="fixed-1" tabindex="-1">Fixed</h3>
 <ul>
 <li><strong>Duplicate breadcrumb level on folder index pages.</strong> The index-file segment (<code>README.md</code>/<code>index.md</code>) counted as its own crumb, so a folder index rendered <code>Home / Guides / Guides</code>. Breadcrumbs now normalize to the canonical directory URL first, yielding <code>Home / Guides</code>.</li>
 <li><strong>Empty file table below README-only folders.</strong> A folder containing only its <code>README</code>/<code>index</code> file rendered a directory table with just <code>../</code> and an “Empty directory” row. The embedded listing is now skipped when there is nothing besides the index file to list (<code>dirListing: true</code> frontmatter still forces it).</li>
@@ -2543,7 +2613,7 @@ code.hljs {
 <li><strong>Accordion <code>&lt;summary&gt;</code> titles too heavy.</strong> Titles rendered at weight 600, and an authored <code>**</code>/<code>&lt;strong&gt;</code> inside them resolved <code>bolder</code> to 900 on some engines. Accordion and <code>&lt;details&gt;</code> titles now render at normal weight and bold markers inside them no longer add weight (#66). The disclosure <code>▼</code> glyph is replaced by a chevron icon that rotates 90° when open.</li>
 </ul>
 <h2 id="290-2026-12-02" tabindex="-1">[2.9.0] - 2026-12-02</h2>
-<h3 id="added-1" tabindex="-1">Added</h3>
+<h3 id="added-2" tabindex="-1">Added</h3>
 <ul>
 <li><strong>Learning content blocks.</strong> New fenced blocks for study-oriented docs, available in <code>.md</code> and <code>.mdx</code> pages: <code>```flashcard</code> renders a <code>[{front, back}]</code> JSON array as a single centered flip card — click or Enter/Space 3D-flips it, neighbouring cards peek at both edges as prev/next controls, and touch devices swipe through the deck with elastic drag and directional enter/exit animation; <code>```timeline</code> renders <code>[{time, title, description}]</code> as a vertical timeline; <code>```tabs</code> renders <code>[{label, content}]</code> as switchable panels whose content is full markdown; and <code>```cloze</code> renders text carrying <code>{{cN::answer}}</code> deletion markers inside a bordered block with a Reveal all / Hide all toggle. Blocks with malformed JSON render an inline <code>.content-block-error</code> callout instead of breaking the page, matching the broken-quiz contract.</li>
 <li><strong>Inline cloze deletions and highlights.</strong> <code>{{cN::answer}}</code> hides an answer behind an accent-bordered ghost box that reveals on click or Enter/Space, and <code>==text==</code> renders as a <code>&lt;mark&gt;</code> highlight. Both work in body text, headings, tables and inside JSON block fields on <code>.md</code> and <code>.mdx</code> pages. In <code>.mdx</code> the <code>cN</code> card id is required in body text — bare <code>{{answer}}</code> collides with MDX expressions.</li>
@@ -2552,18 +2622,18 @@ code.hljs {
 <li><strong>Native <code>&lt;details&gt;</code>/<code>&lt;summary&gt;</code> render as styled accordions.</strong> Collapsible sections written as raw HTML in <code>.md</code> and <code>.mdx</code> pages now get the accordion look: bordered card, secondary-background header and a rotating arrow, instead of the browser-default disclosure triangle, so <code>.md</code> pages no longer need MDX for collapsible content (#60).</li>
 <li><strong>Agent Skills docs section and skill updates.</strong> New <code>05-agent-skills</code> section documents the skills shipped under <code>skills/</code>: what each generates and how to install or update them. <code>markdown-for-mdsvr</code> and <code>mdsvr-course-generator</code> now emit the learning content blocks where they aid memorization, and <code>mdsvr-to-epub</code> converts them plus task lists, <code>&lt;details&gt;</code> sections and <code>&lt;Accordion&gt;</code> titles to static EPUB markup.</li>
 </ul>
-<h3 id="changed-1" tabindex="-1">Changed</h3>
+<h3 id="changed-2" tabindex="-1">Changed</h3>
 <ul>
 <li><strong>Tab control restyled as a segmented pill track.</strong> <code>.tabs</code> / <code>&lt;Tabs&gt;</code> buttons sit inside a rounded track and the active tab is a raised pill; Arrow Left/Right, Home and End move between tabs per <code>role=tablist</code>. Panel content margins are normalized so the first/last block does not add uneven padding.</li>
 <li><strong>Plain blockquotes render as a neutral note.</strong> Blockquotes without a <code>[!TYPE]</code> marker now render as a padded box on the secondary background with a left accent bar, matching callout layout without a title or colored scheme (#61).</li>
 <li><strong>Standalone images render as centered figures.</strong> A paragraph containing only an image (optionally inside a link) becomes a centered <code>&lt;figure&gt;</code>; the image <code>title</code> renders as a muted <code>&lt;figcaption&gt;</code> below it. Inline images inside links, tables and text runs are unaffected (#62).</li>
 </ul>
-<h3 id="fixed-1" tabindex="-1">Fixed</h3>
+<h3 id="fixed-2" tabindex="-1">Fixed</h3>
 <ul>
 <li><strong>Task list items render as checkboxes.</strong> <code>- [x]</code> / <code>- [ ]</code> items in <code>.md</code> pages render as disabled GFM checkboxes instead of literal <code>[x]</code> text, matching the <code>.mdx</code> output already produced by remark-gfm (#59).</li>
 </ul>
 <h2 id="283-2026-11-30" tabindex="-1">[2.8.3] - 2026-11-30</h2>
-<h3 id="fixed-2" tabindex="-1">Fixed</h3>
+<h3 id="fixed-3" tabindex="-1">Fixed</h3>
 <ul>
 <li><strong>Re-release of 2.8.2.</strong> The 2.8.2 tarball was published with stale build output and did not contain the fixes below; install <code>mdsvr@2.8.3</code> or newer instead.</li>
 </ul>
@@ -2571,23 +2641,23 @@ code.hljs {
 <blockquote>
 <p>Superseded by 2.8.3; the published tarball contained stale build output.</p>
 </blockquote>
-<h3 id="added-2" tabindex="-1">Added</h3>
+<h3 id="added-3" tabindex="-1">Added</h3>
 <ul>
 <li><strong><code>dirListing</code> settings and README/index page file tables.</strong> Directory pages built from a <code>README</code>/<code>index</code> file now append the directory file table below the rendered content by default. <code>dirListing.hideWhenReadme</code> restores the previous document-only rendering, <code>dirListing.enabled</code> disables the table entirely, and frontmatter <code>dirListing: true/false</code> overrides per page (#56).</li>
 <li><strong>All non-blocked files are listed and downloadable.</strong> Static export now copies every non-hidden, non-blocked file (not only <code>extensions.serve</code> types), and the dev server serves files outside the serve allowlist as <code>application/octet-stream</code> attachments (#55).</li>
 </ul>
-<h3 id="changed-2" tabindex="-1">Changed</h3>
+<h3 id="changed-3" tabindex="-1">Changed</h3>
 <ul>
 <li><strong>Raw file links in directory listings open in a new tab.</strong> <code>.html</code> artifacts, downloads and other non-document files render <code>target=&quot;_blank&quot; rel=&quot;noopener&quot;</code> so the listing page keeps its site context (#55).</li>
 </ul>
-<h3 id="fixed-3" tabindex="-1">Fixed</h3>
+<h3 id="fixed-4" tabindex="-1">Fixed</h3>
 <ul>
 <li><strong>Static export: <code>.md</code> files listed as folders in auto-index pages.</strong> Auto-index listings were built from the output directory where each page had already become a <code>name/index.html</code> folder, so <code>.md</code> entries rendered with a folder icon, trailing slash and no size. Listings now read the source directory, matching dev-server behavior (#55).</li>
 <li><strong>Binary/non-markdown files missing from listings and export.</strong> Files like <code>.pptx</code> never appeared in auto-index listings and had no download path (#55).</li>
 <li><strong>Source <code>index.html</code> overwritten by auto-index pages.</strong> A directory containing <code>index.html</code> but no README had its index file replaced by a generated listing page during export; it now marks the directory as having an index, matching dev-server behavior.</li>
 </ul>
 <h2 id="281-2026-11-28" tabindex="-1">[2.8.1] - 2026-11-28</h2>
-<h3 id="fixed-4" tabindex="-1">Fixed</h3>
+<h3 id="fixed-5" tabindex="-1">Fixed</h3>
 <ul>
 <li><strong>Quiz blocks: inline math not rendered.</strong> <code>$...$</code> expressions inside <code>```quiz</code> questions, options, explanations and self-check answers displayed as raw source. The quiz inline renderer now loads the KaTeX plugin, matching body content on both <code>.md</code> and <code>.mdx</code> pages.</li>
 <li><strong>Static export: sidebar did not highlight the current page.</strong> Exported pages passed the slash-less URL form to the sidebar, so only the parent folder was marked <code>active</code> while the current leaf item received no <code>active</code> or <code>has-active-child</code> classes.</li>
@@ -2601,13 +2671,13 @@ code.hljs {
 <li><strong><code>&lt;Tab&gt;</code> component is now registered.</strong> The documented <code>&lt;Tab&gt;</code> wrapper inside <code>&lt;Tabs&gt;</code> previously threw “Expected component <code>Tab</code> to be defined”; it now works as a panel marker.</li>
 </ul>
 <h2 id="280-2026-11-27" tabindex="-1">[2.8.0] - 2026-11-27</h2>
-<h3 id="changed-3" tabindex="-1">Changed</h3>
+<h3 id="changed-4" tabindex="-1">Changed</h3>
 <ul>
 <li><strong>Header and sidebar redesigned.</strong> The header is now translucent with a backdrop blur and uses SVG icon buttons instead of <code>☰</code> and emoji glyphs. The site title renders as a monogram mark plus a two-tone <code>Name / Tagline</code> pair split on <code>|</code>, and search opens from a <code>⌘K</code> pill that shows the configured placeholder. The sidebar drops emoji folder icons for chevron-left disclosure rows with <code>aria-expanded</code>, animates expand and collapse, aligns nested items under a tree guide, and marks the active page with a soft accent pill while ancestor sections show accent text only. On mobile the sidebar becomes an overlay drawer with tap-outside dismissal, and all new motion honors <code>prefers-reduced-motion</code>.</li>
 <li><strong>Mermaid diagrams render server-side via Pele.</strong> <code>```mermaid</code> blocks and the MDX <code>&lt;Mermaid&gt;</code> component now compile to SVG at serve/export time using <a href="https://pele.run">Pele</a>, replacing the mermaid.js CDN bundle. Diagrams follow the site theme through CSS variables, so light/dark switching no longer requires a client re-render, and pages ship no client-side diagram library.</li>
 <li><strong>Hidden file patterns support glob-style <code>*</code>.</strong> <code>files.extensions.hidden</code> patterns now match <code>*</code> in any position (e.g. <code>package*.json</code>), not only as a leading wildcard.</li>
 </ul>
-<h3 id="fixed-5" tabindex="-1">Fixed</h3>
+<h3 id="fixed-6" tabindex="-1">Fixed</h3>
 <ul>
 <li><strong>Static export missing <code>basePath</code> on content links.</strong> Relative links and assets inside markdown pages rendered to site-relative routes like <code>/route/</code> without <code>generate.basePath</code>, breaking deployments under a subpath. Directory auto-index listings had the same gap.</li>
 <li><strong>Hidden files served from dot-directories.</strong> The hidden-file check only inspected the basename, so files inside directories like <code>.github/</code> or <code>.hidden/</code> were still served. Every path segment is now checked, and <code>package*.json</code> is blocked by default.</li>
@@ -2634,36 +2704,43 @@ code.hljs {
 <ul class="toc-list toc-level-1">
 <li class="toc-item"><a href="#changelog">Changelog</a></li>
 <ul class="toc-list toc-level-2">
-<li class="toc-item"><a href="#291-2026-12-09">[2.9.1] - 2026-12-09</a></li>
+<li class="toc-item"><a href="#unreleased">[Unreleased]</a></li>
+<li class="toc-item"><a href="#2100-2026-12-13">[2.10.0] - 2026-12-13</a></li>
 <ul class="toc-list toc-level-3">
 <li class="toc-item"><a href="#added">Added</a></li>
 <li class="toc-item"><a href="#changed">Changed</a></li>
 <li class="toc-item"><a href="#fixed">Fixed</a></li>
 </ul>
-<li class="toc-item"><a href="#290-2026-12-02">[2.9.0] - 2026-12-02</a></li>
+<li class="toc-item"><a href="#291-2026-12-09">[2.9.1] - 2026-12-09</a></li>
 <ul class="toc-list toc-level-3">
 <li class="toc-item"><a href="#added-1">Added</a></li>
 <li class="toc-item"><a href="#changed-1">Changed</a></li>
 <li class="toc-item"><a href="#fixed-1">Fixed</a></li>
 </ul>
-<li class="toc-item"><a href="#283-2026-11-30">[2.8.3] - 2026-11-30</a></li>
-<ul class="toc-list toc-level-3">
-<li class="toc-item"><a href="#fixed-2">Fixed</a></li>
-</ul>
-<li class="toc-item"><a href="#282-2026-11-30">[2.8.2] - 2026-11-30</a></li>
+<li class="toc-item"><a href="#290-2026-12-02">[2.9.0] - 2026-12-02</a></li>
 <ul class="toc-list toc-level-3">
 <li class="toc-item"><a href="#added-2">Added</a></li>
 <li class="toc-item"><a href="#changed-2">Changed</a></li>
+<li class="toc-item"><a href="#fixed-2">Fixed</a></li>
+</ul>
+<li class="toc-item"><a href="#283-2026-11-30">[2.8.3] - 2026-11-30</a></li>
+<ul class="toc-list toc-level-3">
 <li class="toc-item"><a href="#fixed-3">Fixed</a></li>
+</ul>
+<li class="toc-item"><a href="#282-2026-11-30">[2.8.2] - 2026-11-30</a></li>
+<ul class="toc-list toc-level-3">
+<li class="toc-item"><a href="#added-3">Added</a></li>
+<li class="toc-item"><a href="#changed-3">Changed</a></li>
+<li class="toc-item"><a href="#fixed-4">Fixed</a></li>
 </ul>
 <li class="toc-item"><a href="#281-2026-11-28">[2.8.1] - 2026-11-28</a></li>
 <ul class="toc-list toc-level-3">
-<li class="toc-item"><a href="#fixed-4">Fixed</a></li>
+<li class="toc-item"><a href="#fixed-5">Fixed</a></li>
 </ul>
 <li class="toc-item"><a href="#280-2026-11-27">[2.8.0] - 2026-11-27</a></li>
 <ul class="toc-list toc-level-3">
-<li class="toc-item"><a href="#changed-3">Changed</a></li>
-<li class="toc-item"><a href="#fixed-5">Fixed</a></li>
+<li class="toc-item"><a href="#changed-4">Changed</a></li>
+<li class="toc-item"><a href="#fixed-6">Fixed</a></li>
 </ul>
 <li class="toc-item"><a href="#earlier-versions">Earlier versions</a></li>
 </ul>
@@ -3931,6 +4008,8 @@ function initTabs() {
   });
 }
 
+
+
 // Initialize sidebar toggle on DOM ready
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', function() {
@@ -3946,6 +4025,7 @@ if (document.readyState === 'loading') {
     initTabs();
     initFlashcards();
     initClozes();
+    
   });
 } else {
   initSidebarState();
@@ -3960,6 +4040,7 @@ if (document.readyState === 'loading') {
   initTabs();
   initFlashcards();
   initClozes();
+  
 }
   </script>
 </body>

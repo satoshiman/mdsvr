@@ -33,10 +33,10 @@
     <meta name="twitter:description" content="Detailed guides for configuring, writing, and deploying your mdsvr documentation">
     <meta name="twitter:image" content="https://mdsvr.js.org/docs/public/assets/og/02-settings/index.jpg">
     <meta name="twitter:image:alt" content="Guides">
-    <meta property="article:published_time" content="2026-12-09">
-    <meta property="article:modified_time" content="2026-12-09">
+    <meta property="article:published_time" content="2026-12-13">
+    <meta property="article:modified_time" content="2026-12-13">
     <link rel="sitemap" type="application/xml" href="/docs/sitemap.xml">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"Guides","description":"Detailed guides for configuring, writing, and deploying your mdsvr documentation","url":"https://mdsvr.js.org/docs/02-settings/","image":"https://mdsvr.js.org/docs/public/assets/og/02-settings/index.jpg","datePublished":"2026-12-09","dateModified":"2026-12-09"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://mdsvr.js.org/docs/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://mdsvr.js.org/docs/02-settings/"}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"Guides","description":"Detailed guides for configuring, writing, and deploying your mdsvr documentation","url":"https://mdsvr.js.org/docs/02-settings/","image":"https://mdsvr.js.org/docs/public/assets/og/02-settings/index.jpg","datePublished":"2026-12-13","dateModified":"2026-12-13"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://mdsvr.js.org/docs/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://mdsvr.js.org/docs/02-settings/"}]}]}</script>
   
   
   
@@ -669,6 +669,30 @@ body {
 .markdown-body ul { list-style-type: disc; }
 .markdown-body ol { list-style-type: decimal; }
 .markdown-body li + li { margin-top: 0.25em; }
+.markdown-body dl { margin-top: 0; margin-bottom: 16px; }
+.markdown-body dt { font-weight: 600; margin-top: 16px; }
+.markdown-body dl > dt:first-child { margin-top: 0; }
+.markdown-body dd { margin-left: 2em; margin-bottom: 8px; }
+.markdown-body sup.footnote-ref a,
+.markdown-body sup a[data-footnote-ref] { text-decoration: none; }
+.markdown-body .footnotes {
+  margin-top: 24px;
+  font-size: 0.85em;
+  color: var(--text-muted);
+}
+.markdown-body .footnotes .footnote-item p,
+.markdown-body .footnotes li p { margin-bottom: 8px; }
+.markdown-body .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
 .markdown-body code {
   font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
   padding: 0.2em 0.4em;
@@ -2417,6 +2441,7 @@ code.hljs {
 }
 :root[data-theme="dark"] .hljs { background: var(--code-bg); }
 
+
   </style>
   
 </head>
@@ -2496,6 +2521,9 @@ code.hljs {
       </li>
       <li class="nav-item" data-type="file">
         <a href="/docs/03-features/seo/" class="nav-link">SEO</a>
+      </li>
+      <li class="nav-item" data-type="file">
+        <a href="/docs/03-features/slides/" class="nav-link">Slides</a>
       </li>
       <li class="nav-item" data-type="file">
         <a href="/docs/03-features/theming/" class="nav-link">Theming</a>
@@ -3052,7 +3080,11 @@ code.hljs {
       &quot;Accordion&quot;: true,
       &quot;Badge&quot;: true,
       &quot;Mermaid&quot;: true,
-      &quot;Quiz&quot;: true
+      &quot;Quiz&quot;: true,
+      &quot;Flashcard&quot;: true,
+      &quot;Cloze&quot;: true,
+      &quot;Timeline&quot;: true,
+      &quot;Slides&quot;: true
     }
   }
 }
@@ -3098,13 +3130,125 @@ code.hljs {
       <span class="hljs-attr">&quot;Accordion&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">true</span></span><span class="hljs-punctuation">,</span>
       <span class="hljs-attr">&quot;Badge&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">true</span></span><span class="hljs-punctuation">,</span>
       <span class="hljs-attr">&quot;Mermaid&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">true</span></span><span class="hljs-punctuation">,</span>
-      <span class="hljs-attr">&quot;Quiz&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">true</span></span>
+      <span class="hljs-attr">&quot;Quiz&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">true</span></span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;Flashcard&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">true</span></span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;Cloze&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">true</span></span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;Timeline&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">true</span></span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;Slides&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">true</span></span>
     <span class="hljs-punctuation">}</span>
   <span class="hljs-punctuation">}</span>
 <span class="hljs-punctuation">}</span>
 </code></pre>
 </div></div>
 
+<h3 id="slides" tabindex="-1">Slides</h3>
+<p>Configure embedded presentations (<code>```slide</code> fenced blocks):</p>
+<div class="code-block-wrapper"><div class="code-block-container" data-code="{
+  &quot;slides&quot;: {
+    &quot;enabled&quot;: true,
+    &quot;theme&quot;: &quot;auto&quot;,
+    &quot;ratio&quot;: &quot;16:9&quot;,
+    &quot;layout&quot;: &quot;default&quot;,
+    &quot;transition&quot;: &quot;slide&quot;,
+    &quot;fit&quot;: false,
+    &quot;notes&quot;: &quot;auto&quot;
+  }
+}
+">
+  <div class="code-block-toolbar">
+    <button class="code-block-btn code-block-btn-copy" title="Copy code" aria-label="Copy code">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+      </svg>
+    </button>
+    <button class="code-block-btn code-block-btn-wrap" title="Wrap code" aria-label="Wrap code">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m16 16-3 3 3 3"/>
+        <path d="M3 12h14.5a1 1 0 0 1 0 7H13"/>
+        <path d="M3 19h6"/>
+        <path d="M3 5h18"/>
+      </svg>
+    </button>
+    <button class="code-block-btn code-block-btn-fullscreen" title="Fullscreen" aria-label="Fullscreen">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="m15 15 6 6"/>
+        <path d="m15 9 6-6"/>
+        <path d="M21 16v5h-5"/>
+        <path d="M21 8V3h-5"/>
+        <path d="M3 16v5h5"/>
+        <path d="m3 21 6-6"/>
+        <path d="M3 8V3h5"/>
+        <path d="M9 9 3 3"/>
+      </svg>
+    </button>
+  </div>
+  <pre><code class="hljs language-json"><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;slides&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+    <span class="hljs-attr">&quot;enabled&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">true</span></span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;theme&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;auto&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;ratio&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;16:9&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;layout&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;default&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;transition&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;slide&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;fit&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">false</span></span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;notes&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;auto&quot;</span>
+  <span class="hljs-punctuation">}</span>
+<span class="hljs-punctuation">}</span>
+</code></pre>
+</div></div>
+
+<div class="table-wrapper"><div class="table-toolbar"><button class="table-btn-fullscreen" type="button" title="Fullscreen table" aria-label="Fullscreen table"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 15 6 6"/><path d="m15 9 6-6"/><path d="M21 16v5h-5"/><path d="M21 8V3h-5"/><path d="M3 16v5h5"/><path d="M9 9 3 3"/></svg></button></div><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Values</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>enabled</code></td>
+<td><code>true</code>, <code>false</code> — <code>false</code> renders slide fences as code blocks</td>
+<td><code>true</code></td>
+</tr>
+<tr>
+<td><code>theme</code></td>
+<td><code>auto</code>, <code>academic</code>, <code>dark</code>, <code>editorial</code>, <code>corporate</code>, <code>developer</code></td>
+<td><code>auto</code></td>
+</tr>
+<tr>
+<td><code>ratio</code></td>
+<td><code>16:9</code> (1280x720), <code>4:3</code> (1024x768)</td>
+<td><code>16:9</code></td>
+</tr>
+<tr>
+<td><code>layout</code></td>
+<td><code>default</code>, <code>cover</code>, <code>section</code>, <code>center</code>, <code>two-cols</code>, <code>three-cols</code>, <code>image-left</code>, <code>image-right</code>, <code>media</code>, <code>quote</code>, <code>full</code></td>
+<td><code>default</code></td>
+</tr>
+<tr>
+<td><code>transition</code></td>
+<td><code>none</code>, <code>fade</code>, <code>slide</code>, <code>zoom</code></td>
+<td><code>slide</code></td>
+</tr>
+<tr>
+<td><code>valign</code></td>
+<td><code>top</code>, <code>center</code>, <code>bottom</code> — vertical anchor for underfilled slides</td>
+<td>per layout</td>
+</tr>
+<tr>
+<td><code>fit</code></td>
+<td><code>true</code>, <code>false</code> — shrink slide text until content fits the canvas</td>
+<td><code>false</code></td>
+</tr>
+<tr>
+<td><code>notes</code></td>
+<td><code>auto</code>, <code>include</code>, <code>strip</code> — <code>auto</code> strips notes on static export</td>
+<td><code>auto</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Each value can be overridden per deck (fence attributes) and per slide (<code>&lt;!-- slide ... --&gt;</code> directive): directive &gt; fence &gt; settings &gt; default. See <a href="/docs/03-features/slides/">Slides</a>.</p>
 <h3 id="files" tabindex="-1">Files</h3>
 <p>Control which files are served, blocked, or hidden:</p>
 <div class="code-block-wrapper"><div class="code-block-container" data-code="{
@@ -3530,7 +3674,11 @@ dirListing: false  # hide the file table on this page
       &quot;Accordion&quot;: true,
       &quot;Badge&quot;: true,
       &quot;Mermaid&quot;: true,
-      &quot;Quiz&quot;: true
+      &quot;Quiz&quot;: true,
+      &quot;Flashcard&quot;: true,
+      &quot;Cloze&quot;: true,
+      &quot;Timeline&quot;: true,
+      &quot;Slides&quot;: true
     }
   },
   &quot;footer&quot;: {
@@ -3646,7 +3794,11 @@ dirListing: false  # hide the file table on this page
       <span class="hljs-attr">&quot;Accordion&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">true</span></span><span class="hljs-punctuation">,</span>
       <span class="hljs-attr">&quot;Badge&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">true</span></span><span class="hljs-punctuation">,</span>
       <span class="hljs-attr">&quot;Mermaid&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">true</span></span><span class="hljs-punctuation">,</span>
-      <span class="hljs-attr">&quot;Quiz&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">true</span></span>
+      <span class="hljs-attr">&quot;Quiz&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">true</span></span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;Flashcard&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">true</span></span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;Cloze&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">true</span></span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;Timeline&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">true</span></span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;Slides&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">true</span></span>
     <span class="hljs-punctuation">}</span>
   <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
   <span class="hljs-attr">&quot;footer&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
@@ -4758,6 +4910,7 @@ server {
 <li class="toc-item"><a href="#seo">SEO</a></li>
 <li class="toc-item"><a href="#analytics">Analytics</a></li>
 <li class="toc-item"><a href="#mdx">MDX</a></li>
+<li class="toc-item"><a href="#slides">Slides</a></li>
 <li class="toc-item"><a href="#files">Files</a></li>
 <li class="toc-item"><a href="#directory-listing">Directory Listing</a></li>
 <li class="toc-item"><a href="#footer">Footer</a></li>
@@ -6062,6 +6215,8 @@ function initTabs() {
   });
 }
 
+
+
 // Initialize sidebar toggle on DOM ready
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', function() {
@@ -6077,6 +6232,7 @@ if (document.readyState === 'loading') {
     initTabs();
     initFlashcards();
     initClozes();
+    
   });
 } else {
   initSidebarState();
@@ -6091,6 +6247,7 @@ if (document.readyState === 'loading') {
   initTabs();
   initFlashcards();
   initClozes();
+  
 }
   </script>
 </body>

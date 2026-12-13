@@ -33,8 +33,8 @@
     <meta name="twitter:description" content="Full-featured documentation website server with MDX support, site settings, SEO, and navigation">
     <meta name="twitter:image" content="https://mdsvr.js.org/docs/public/assets/og/index.jpg">
     <meta name="twitter:image:alt" content="Welcome">
-    <meta property="article:published_time" content="2026-12-09">
-    <meta property="article:modified_time" content="2026-12-09">
+    <meta property="article:published_time" content="2026-12-13">
+    <meta property="article:modified_time" content="2026-12-13">
     <link rel="sitemap" type="application/xml" href="/docs/sitemap.xml">
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"MDSVR | Markdown Documentation Server","url":"https://mdsvr.js.org/docs/","description":"Full-featured documentation website server with MDX support, site settings, SEO, and navigation","potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://mdsvr.js.org/docs/?q={search_term_string}"},"query-input":"required name=search_term_string"}}]}</script>
   
@@ -669,6 +669,30 @@ body {
 .markdown-body ul { list-style-type: disc; }
 .markdown-body ol { list-style-type: decimal; }
 .markdown-body li + li { margin-top: 0.25em; }
+.markdown-body dl { margin-top: 0; margin-bottom: 16px; }
+.markdown-body dt { font-weight: 600; margin-top: 16px; }
+.markdown-body dl > dt:first-child { margin-top: 0; }
+.markdown-body dd { margin-left: 2em; margin-bottom: 8px; }
+.markdown-body sup.footnote-ref a,
+.markdown-body sup a[data-footnote-ref] { text-decoration: none; }
+.markdown-body .footnotes {
+  margin-top: 24px;
+  font-size: 0.85em;
+  color: var(--text-muted);
+}
+.markdown-body .footnotes .footnote-item p,
+.markdown-body .footnotes li p { margin-bottom: 8px; }
+.markdown-body .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
 .markdown-body code {
   font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
   padding: 0.2em 0.4em;
@@ -2417,6 +2441,7 @@ code.hljs {
 }
 :root[data-theme="dark"] .hljs { background: var(--code-bg); }
 
+
   </style>
   
 </head>
@@ -2496,6 +2521,9 @@ code.hljs {
       </li>
       <li class="nav-item" data-type="file">
         <a href="/docs/03-features/seo/" class="nav-link">SEO</a>
+      </li>
+      <li class="nav-item" data-type="file">
+        <a href="/docs/03-features/slides/" class="nav-link">Slides</a>
       </li>
       <li class="nav-item" data-type="file">
         <a href="/docs/03-features/theming/" class="nav-link">Theming</a>
@@ -2748,6 +2776,10 @@ echo &quot;# Hello World&quot; &gt; docs/readme.md
 <td>Sitemap, RSS feed, Open Graph, and Twitter Cards</td>
 </tr>
 <tr>
+<td>🎬 <a href="/docs/03-features/slides/">Slides</a></td>
+<td>Presentations with layouts, transitions and speaker notes</td>
+</tr>
+<tr>
 <td>⚙️ <a href="/docs/02-settings/">Settings</a></td>
 <td>Configure everything via settings.json</td>
 </tr>
@@ -2770,7 +2802,10 @@ echo &quot;# Hello World&quot; &gt; docs/readme.md
 │   ├── search.md             # Search functionality
 │   ├── navigation.md         # Navigation features
 │   ├── seo.md                # SEO features
-│   └── mermaid.md            # Mermaid diagrams
+│   ├── mermaid.md            # Mermaid diagrams
+│   ├── math.md               # LaTeX math expressions
+│   ├── quiz.md               # Interactive quizzes
+│   └── slides.md             # Embedded presentations
 ├── 04-reference/                # API/Reference
 │   └── README.md             # CLI reference
 ├── 05-agent-skills/             # Agent skills for docs, courses, ebooks
@@ -2822,7 +2857,10 @@ echo &quot;# Hello World&quot; &gt; docs/readme.md
 │   ├── search.md             # Search functionality
 │   ├── navigation.md         # Navigation features
 │   ├── seo.md                # SEO features
-│   └── mermaid.md            # Mermaid diagrams
+│   ├── mermaid.md            # Mermaid diagrams
+│   ├── math.md               # LaTeX math expressions
+│   ├── quiz.md               # Interactive quizzes
+│   └── slides.md             # Embedded presentations
 ├── 04-reference/                # API/Reference
 │   └── README.md             # CLI reference
 ├── 05-agent-skills/             # Agent skills for docs, courses, ebooks
@@ -4137,6 +4175,8 @@ function initTabs() {
   });
 }
 
+
+
 // Initialize sidebar toggle on DOM ready
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', function() {
@@ -4152,6 +4192,7 @@ if (document.readyState === 'loading') {
     initTabs();
     initFlashcards();
     initClozes();
+    
   });
 } else {
   initSidebarState();
@@ -4166,6 +4207,7 @@ if (document.readyState === 'loading') {
   initTabs();
   initFlashcards();
   initClozes();
+  
 }
   </script>
 </body>

@@ -347,11 +347,46 @@ Enable MDX support and configure available components:
       "Accordion": true,
       "Badge": true,
       "Mermaid": true,
-      "Quiz": true
+      "Quiz": true,
+      "Flashcard": true,
+      "Cloze": true,
+      "Timeline": true,
+      "Slides": true
     }
   }
 }
 ```
+
+### Slides
+
+Configure embedded presentations (` ```slide ` fenced blocks):
+
+```json
+{
+  "slides": {
+    "enabled": true,
+    "theme": "auto",
+    "ratio": "16:9",
+    "layout": "default",
+    "transition": "slide",
+    "fit": false,
+    "notes": "auto"
+  }
+}
+```
+
+| Key          | Values                                                            | Default     |
+| ------------ | ----------------------------------------------------------------- | ----------- |
+| `enabled`    | `true`, `false` — `false` renders slide fences as code blocks     | `true`      |
+| `theme`      | `auto`, `academic`, `dark`, `editorial`, `corporate`, `developer` | `auto`      |
+| `ratio`      | `16:9` (1280x720), `4:3` (1024x768)                               | `16:9`      |
+| `layout`     | `default`, `cover`, `section`, `center`, `two-cols`, `three-cols`, `image-left`, `image-right`, `media`, `quote`, `full` | `default` |
+| `transition` | `none`, `fade`, `slide`, `zoom`                                   | `slide`     |
+| `valign`     | `top`, `center`, `bottom` — vertical anchor for underfilled slides | per layout |
+| `fit`        | `true`, `false` — shrink slide text until content fits the canvas | `false`     |
+| `notes`      | `auto`, `include`, `strip` — `auto` strips notes on static export | `auto`      |
+
+Each value can be overridden per deck (fence attributes) and per slide (`<!-- slide ... -->` directive): directive > fence > settings > default. See [Slides](../03-features/slides).
 
 ### Files
 
@@ -555,7 +590,11 @@ Here's a complete `_mdsvr/settings.json` with all available options:
       "Accordion": true,
       "Badge": true,
       "Mermaid": true,
-      "Quiz": true
+      "Quiz": true,
+      "Flashcard": true,
+      "Cloze": true,
+      "Timeline": true,
+      "Slides": true
     }
   },
   "footer": {
@@ -1138,7 +1177,7 @@ Or use double line break for new paragraph.
 
 ## Emojis
 
-:smile: :heart: :star: (if GFM is enabled)
+Emoji shortcodes render as glyphs: :smile: :heart: :star:
 
 ## Automatic Links
 
@@ -1146,7 +1185,7 @@ Or use double line break for new paragraph.
 
 <user@example.com>
 
-## Definition Lists (if supported)
+## Definition Lists
 
 Term 1
 : Definition 1
@@ -1155,7 +1194,7 @@ Term 2
 : Definition 2a
 : Definition 2b
 
-## Footnotes (if supported)
+## Footnotes
 
 This is a reference[^1].
 
@@ -1425,6 +1464,10 @@ renders as:
   { "label": "npx", "content": "Run `npx mdsvr ./docs` without installing." }
 ]
 ```
+
+### Slides
+
+A ` ```slide ` fence embeds a full presentation — layouts, transitions and speaker notes — inside the page. See [Markdown Slides](./slides).
 
 ---
 
@@ -1899,6 +1942,16 @@ interactive self-grading quizzes. You can also embed a quiz directly with the
 See [Interactive Quizzes](./quiz) for the full JSON format. Disable the
 component with `"mdx.components": { "Quiz": false }` — quiz fences then render
 as plain code blocks.
+
+## Slides
+
+` ```slide ` fenced blocks work in `.mdx` the same as `.md` — they render as
+embedded presentations via the `<Slides>` component. Slide slots render
+Markdown only; JSX inside a slide fence is not evaluated.
+
+See [Markdown Slides](./slides) for the full syntax. Disable the component
+with `"mdx.components": { "Slides": false }` — slide fences then render as
+plain code blocks.
 
 ## Learning Content Blocks
 
@@ -2828,6 +2881,8 @@ Control how many heading levels to show:
 
 Clicking a TOC link smoothly scrolls to the heading with a subtle highlight effect.
 
+Headings inside a [slide deck](./slides) stay out of the TOC — each deck counts as one section of the page.
+
 ## Previous/Next Links
 
 Navigate between pages with previous/next links at the bottom of each page.
@@ -3165,6 +3220,7 @@ mdsvr comes with everything you need for modern documentation sites:
 | **Mermaid**  | Diagrams and flowcharts               | [mermaid](./mermaid)   |
 | **Math**     | LaTeX mathematical expressions        | [math](./math)         |
 | **Quiz**     | Interactive self-grading quizzes      | [quiz](./quiz)         |
+| **Slides**   | Presentations embedded in pages       | [slides](./slides)     |
 
 ## Navigation & UX
 
@@ -3255,8 +3311,8 @@ The search modal includes:
 The search index includes:
 
 - **Title** — Page titles (highest weight)
-- **Headings** — All H1-H6 headings
-- **Content** — Full text content (stripped of markdown)
+- **Headings** — All H1-H6 headings (slide headings stay in content, not headings)
+- **Content** — Full text content (stripped of markdown); slide slot text is indexed, speaker notes never are
 - **Excerpt** — First 200 characters for previews
 
 ## Scoring
@@ -3754,7 +3810,7 @@ The generated `Sitemap:` line is only included when an absolute sitemap URL can 
 mdsvr generates two files for LLM consumers (see [llmstxt.org](https://llmstxt.org)), enabled by default:
 
 - `/llms.txt` — a Markdown index of every page: the site title, a blockquote summary, then link lists grouped by top-level section with page descriptions. Links are absolute when `site.baseUrl` (or the request origin in serve mode) is available.
-- `/llms-full.txt` — the full Markdown source of every page, each preceded by its title and canonical URL so chunks stay attributable.
+- `/llms-full.txt` — the full Markdown source of every page, each preceded by its title and canonical URL so chunks stay attributable. Speaker notes inside ` ```slide ` decks are removed unless `slides.notes: "include"`.
 
 `noindex` pages are excluded from both files. To write your own, place a non-empty `llms.txt` or `llms-full.txt` in the docs root — custom files always win (same convention as `robots.txt`).
 
@@ -3901,6 +3957,617 @@ Test your SEO implementation with these tools:
 - [Facebook Sharing Debugger](https://developers.facebook.com/tools/debug/)
 - [Twitter Card Validator](https://cards-dev.twitter.com/validator)
 - [Google Rich Results Test](https://search.google.com/test/rich-results)
+
+---
+
+# Slides
+
+Source: https://mdsvr.js.org/docs/03-features/slides/
+
+# Markdown Slides
+
+mdsvr renders ` ```slide ` fenced blocks as interactive presentations embedded in the page. Slides are separated by `---` lines; layouts, transitions and speaker notes are declared with HTML comments, so the same source stays readable as plain Markdown on GitHub.
+
+## Live Demo
+
+Everything below is a real deck — use the arrow buttons, arrow keys, or swipe to navigate. Press `F` for fullscreen, `N` to toggle the notes panel, `S` to open the presenter view.
+
+```slide id="demo" title="Demo Deck" numbers=true
+<!-- slide layout=cover -->
+
+# Markdown Slides
+
+Presentations inside your docs
+
+---
+
+# Features
+
+- Eleven layouts, six themes
+- Keyboard, swipe and fullscreen
+- Speaker notes and presenter view
+
+---
+
+<!-- slide layout=two-cols split=2:1 -->
+
+## Two columns
+
+<!-- slot left -->
+
+The `default` slot holds content above the first `slot` marker.
+
+<!-- slot right -->
+
+~~~js
+deck.goTo(2);
+~~~
+
+---
+
+<!-- slide layout=media -->
+
+# Diagrams
+
+Diagrams inside a deck follow the slide theme.
+
+<!-- slot media -->
+
+~~~mermaid
+graph LR
+  A[Write .md] --> B[mdsvr serve]
+  B --> C[Slide deck]
+  C --> D[Present]
+~~~
+
+---
+
+<!-- slide layout=center -->
+
+> Decks scale to fit — content is laid out on a fixed 1280x720 canvas.
+
+```
+
+## Full Feature Showcase
+
+The deck below condenses (and translates into English) an external Vietnamese article ([Tối ưu hóa (Optimization) cho AI](https://vuong-docs.web.app/03-ai-ml/01-math-for-ai-faq/09-optimization/)) into a single presentation that exercises **all eleven layouts** (`cover`, `section`, `default`, `center`, `two-cols` with all three `split` values, `three-cols`, `image-left`, `image-right`, `media`, `quote`, `full`) and every element that renders inside slides: inline and display math, images in `media` and column slots, a table, a `> [!WARNING]` callout, a task list, syntax-highlighted code (`~~~` inner fences), a Mermaid diagram, `==highlights==`, links and speaker notes.
+
+```slide id="optimization" title="Optimization for AI" theme=auto ratio=16:9 transition=slide numbers=true
+<!-- slide layout=cover -->
+
+# Optimization
+
+We have the gradient. How do we reach the bottom of the loss?
+
+---
+
+## Backprop computes $g$, the optimizer decides the step
+
+- Problem: $\theta^* = \arg\min_\theta L(\theta)$, with $d$ up to billions of dimensions
+- `loss.backward()` → $g = \nabla_\theta L$; `optimizer.step()` → update $\theta$
+- Backprop is always the same; optimizers differ in ==how they turn $g$ into a step==
+
+$$\theta_{t+1} = \theta_t - \eta\,\nabla L(\theta_t)$$
+
+Full article: [Optimization for AI](https://vuong-docs.web.app/03-ai-ml/01-math-for-ai-faq/09-optimization/)
+
+---
+
+<!-- slide layout=image-right -->
+
+## $-\nabla L$: steepest only locally
+<!-- slot body -->
+
+- First-order Taylor: a step $\Delta$ against $\nabla L$ decreases the loss the most
+- Two starting points $0.3$ apart end in **two different minima**
+- GD heads for the minimum of ==the basin containing the starting point==
+
+> [!WARNING]
+> "Locally" matters: the locally steepest direction does not point straight at the minimum.
+
+<!-- slot media -->
+
+![Two-basin loss surface](https://vuong-docs.web.app/03-ai-ml/01-math-for-ai-faq/assets/opt_gd_two_basins_3d.png)
+
+---
+
+<!-- slide layout=image-left -->
+
+## Curvature bounds the safe $\eta$
+<!-- slot body -->
+
+- $\eta < 1/\lambda$: converges monotonically but slowly
+- $1/\lambda < \eta < 2/\lambda$: oscillates across the minimum, still converges
+- $\eta > 2/\lambda$: ==diverges, loss blows up to `nan`==
+- Best lr along $g$: $\eta^* = \lVert g\rVert^2 / g^\top H g$
+
+<!-- slot media -->
+
+![Four learning rate regimes](https://vuong-docs.web.app/03-ai-ml/01-math-for-ai-faq/assets/opt_learning_rate_regimes.png)
+
+---
+
+<!-- slide layout=section -->
+
+## Geometry of the loss surface
+
+Hessian, saddle points, convexity, sharpness
+
+---
+
+<!-- slide layout=three-cols -->
+
+## The Hessian classifies critical points
+
+<!-- slot left -->
+
+**Minimum**
+
+All $\lambda_i > 0$: curves up in every direction, a bowl
+
+<!-- slot middle -->
+
+**Maximum**
+
+All $\lambda_i < 0$: curves down in every direction, an upside-down bowl
+
+<!-- slot right -->
+
+**Saddle point**
+
+Mixed signs of $\lambda_i$: directions with $\lambda_i < 0$ are escape routes
+
+---
+
+<!-- slide layout=image-right -->
+
+## In high dimensions, saddle points dominate
+<!-- slot body -->
+
+- A random critical point is a minimum with probability $\sim 2^{-d}$
+- Local minima cluster around the loss of the global minimum
+- The real problem: ==slowing down near saddles and plateaus==, $g \approx 0$
+
+<!-- slot media -->
+
+![Three kinds of critical points](https://vuong-docs.web.app/03-ai-ml/01-math-for-ai-faq/assets/opt_critical_points_3d.png)
+
+---
+
+<!-- slide layout=image-left -->
+
+## Convex: every local minimum is global
+<!-- slot body -->
+
+- No chord lies below the graph $\iff H \succeq 0$ everywhere
+- Linear regression, logistic regression, SVM: convex
+- Neural networks are ==non-convex==: permuting 2 hidden neurons gives the same function
+
+<!-- slot media -->
+
+![Convex and non-convex functions](https://vuong-docs.web.app/03-ai-ml/01-math-for-ai-faq/assets/opt_convex_vs_nonconvex.png)
+
+---
+
+<!-- slide layout=image-right -->
+
+## Flat minima tolerate distribution shift
+<!-- slot body -->
+
+- Sharp: large $\lambda_{\max}$; flat: small $\lambda_{\max}$
+- Test loss ≈ slightly shifted train loss: a sharp minimum climbs the wall, a flat one stays put
+- Very large batches tend to land in sharp minima (Keskar 2017)
+- A large lr implicitly pushes toward flat regions ("edge of stability")
+
+<!-- slot media -->
+
+![Sharp and flat minima](https://vuong-docs.web.app/03-ai-ml/01-math-for-ai-faq/assets/opt_sharp_vs_flat_minima.png)
+
+---
+
+<!-- slide layout=section -->
+
+## From SGD to AdamW
+
+Momentum, RMSProp, bias correction, weight decay
+
+---
+
+<!-- slide layout=image-left -->
+
+## Momentum: a heavy ball rolling along the valley
+<!-- slot body -->
+
+- $v_t = \beta v_{t-1} + g_t$, then $\theta \leftarrow \theta - \eta v_t$
+- Consistent directions are amplified $\times \frac{1}{1-\beta}$ ($\approx 10$ for $\beta = 0.9$)
+- Oscillating directions ==cancel out== → no more zig-zag
+- Steps needed: $\kappa \to \sqrt{\kappa}$; for $\kappa = 10^4$: $34\,500 \to 345$
+
+<!-- slot media -->
+
+![GD and momentum trajectories](https://vuong-docs.web.app/03-ai-ml/01-math-for-ai-faq/assets/opt_sgd_vs_momentum_trajectory.png)
+
+---
+
+<!-- slide layout=two-cols split=2:1 -->
+
+## Adam = momentum + RMSProp + bias correction
+
+<!-- slot left -->
+
+~~~math
+\begin{aligned}
+m_t &= \beta_1 m_{t-1} + (1-\beta_1)\,g_t, &
+v_t &= \beta_2 v_{t-1} + (1-\beta_2)\,g_t^2 \\[4pt]
+\theta_{t+1} &= \theta_t - \eta\,\frac{\hat m_t}{\sqrt{\hat v_t}+\epsilon}
+\end{aligned}
+~~~
+
+$\hat m_t = m_t / (1-\beta_1^t)$ corrects the zero-initialization bias
+
+<!-- slot right -->
+
+- Step size bounded by about $\eta$: $\lvert \hat m/\sqrt{\hat v} \rvert \lesssim 1$
+- Invariant to loss scale
+- Noisy directions are damped; LLMs often use $\beta_2 = 0.95$
+- State of 4 copies of $\theta$ ≈ ==16 bytes/parameter==
+
+---
+
+<!-- slide layout=image-right -->
+
+## AdamW: weight decay takes its own path
+<!-- slot body -->
+
+- Adam + L2: $\lambda\theta$ goes into the gradient → divided by $\sqrt{\hat v}$ → ==uneven decay==
+- AdamW: adds $\eta\lambda\theta$ directly in the update → uniform across parameters
+- No decay on biases and norm parameters; the default for Transformers, LLMs, ViT
+
+<!-- slot media -->
+
+![Adam + L2 versus AdamW](https://vuong-docs.web.app/03-ai-ml/01-math-for-ai-faq/assets/opt_adam_l2_vs_adamw.png)
+
+---
+
+<!-- slide layout=image-left -->
+
+## Warm up for a few hundred steps, land softly with cosine
+<!-- slot body -->
+
+- Early training: large $\lambda_{\max}$ + unreliable $\hat v$ → small lr
+- Late training: a small lr shrinks the ==noise ball== $V \approx \eta\sigma^2 / 2\lambda$
+- Cosine annealing: the default for Transformers, ViT, LLMs
+- WSD: hold $\eta_{\max}$ for ~80%, decay fast in the last 20%
+
+<!-- slot media -->
+
+![Learning rate schedules](https://vuong-docs.web.app/03-ai-ml/01-math-for-ai-faq/assets/opt_lr_schedules.png)
+
+---
+
+<!-- slide layout=two-cols split=1:1 -->
+
+## L1 gives sparse solutions, L2 shrinks evenly
+
+<!-- slot left -->
+
+- The diamond has corners on the axes → the ellipse touches a corner → $w_j = 0$
+- L1 pulls with a constant $\lambda\,\mathrm{sign}(w)$; L2 pulls proportionally with $\lambda w$
+- Prior: L1 ⇔ Laplace, L2 ⇔ Gaussian
+- L2 bonus: $+\lambda I$ on the Hessian → ==lowers the condition number $\kappa$==
+
+<!-- slot right -->
+
+![Geometry of L1 and L2](https://vuong-docs.web.app/03-ai-ml/01-math-for-ai-faq/assets/opt_l1_vs_l2_geometry.png)
+
+---
+
+<!-- slide layout=image-right -->
+
+## Clip by norm: keep the direction, shorten the step
+<!-- slot body -->
+
+- Clipping by value clamps each component → ==changes the direction== of the gradient
+- Clipping by norm scales the whole vector → keeps the direction
+- `clip_grad_norm_` uses the global norm; Transformers often use `max_norm=1.0`
+- Call it after `backward()`, before `optimizer.step()`
+
+<!-- slot media -->
+
+![Clipping by value and by norm](https://vuong-docs.web.app/03-ai-ml/01-math-for-ai-faq/assets/opt_gradient_clipping.png)
+
+---
+
+<!-- slide layout=media -->
+
+## A modern training step: 4 beats
+
+<!-- slot media -->
+
+~~~mermaid
+graph LR
+  A["1 · loss.backward()<br/>compute g"] --> B["2 · clip_grad_norm_<br/>bound the step"]
+  B --> C["3 · optimizer.step()<br/>m, v, decay, θ"]
+  C --> D["4 · scheduler.step()<br/>next lr"]
+~~~
+
+---
+
+<!-- slide layout=two-cols split=1:2 -->
+
+## Standard setup for Transformers
+
+<!-- slot left -->
+
+- [x] AdamW with `betas=(0.9, 0.95)`
+- [x] Decay matrices and embeddings; skip biases and norms
+- [x] Warmup ~2k steps → cosine down to 10% of peak
+- [x] `clip_grad_norm_` with `max_norm=1.0`
+
+<!-- slot right -->
+
+~~~python
+decay, no_decay = [], []
+for _, p in model.named_parameters():
+    (decay if p.ndim >= 2 else no_decay).append(p)
+
+optimizer = torch.optim.AdamW(
+    [{"params": decay, "weight_decay": 0.1},
+     {"params": no_decay, "weight_decay": 0.0}],
+    lr=3e-4, betas=(0.9, 0.95), eps=1e-8)
+
+for step, (x, y) in enumerate(loader):
+    optimizer.zero_grad(set_to_none=True)
+    loss_fn(model(x), y).backward()
+    torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+    optimizer.step(); scheduler.step()
+~~~
+
+---
+
+## Quick diagnosis from the loss curve
+
+| Symptom | Common cause | Fix |
+| ------- | ------------ | --- |
+| `nan`, `inf` right away | $\eta > 2/\lambda_{\max}$ | Lower lr, lengthen warmup |
+| Spike mid-training | Gradient burst | Enable clipping, try $\beta_2 = 0.95$ |
+| Loss decreases very slowly | Small lr or large $\kappa$ | Raise lr, normalize inputs |
+| Low train, high test | Overfitting | More weight decay, early stopping |
+| Oscillation late in training | lr not decayed | Cosine or step decay |
+
+---
+
+<!-- slide layout=quote -->
+
+> How long each step is: **learning rate**; carrying speed from previous steps: **momentum**; shorter steps on rough terrain: **Adam**; a pull back toward the origin: **weight decay**.
+
+---
+
+<!-- slide layout=full -->
+
+![Visual summary](https://vuong-docs.web.app/03-ai-ml/01-math-for-ai-faq/assets/opt_summary_infographic_vi.png)
+
+---
+
+<!-- slide layout=center -->
+
+## Three numbers to remember
+
+$\eta < 2/\lambda_{\max}$ · $\kappa \to \sqrt{\kappa}$ · $16$ bytes/parameter
+
+[Read the full article](https://vuong-docs.web.app/03-ai-ml/01-math-for-ai-faq/09-optimization/)
+
+```
+
+## Quick Example
+
+A deck is a ` ```slide ` fence whose slides are separated by `---` lines:
+
+````markdown
+```slide theme=dark
+# Hello
+
+First slide.
+
+---
+
+## Second slide
+
+- Bullets
+- Code, images, Mermaid, math all work
+
+<!-- notes -->
+
+Only the presenter sees this.
+```
+````
+
+Keep a blank line before each `---`. A separator that directly follows a text line looks like a setext heading and gets a validator warning.
+
+## Fence Attributes
+
+Attributes go on the fence info string as `name=value` (quote values containing spaces):
+
+````markdown
+```slide id="intro" title="Onboarding" footer="Acme Corp" theme=editorial ratio=4:3 layout=cover transition=fade numbers=true
+
+```
+````
+
+| Attribute    | Values                                                            | Default                    |
+| ------------ | ----------------------------------------------------------------- | -------------------------- |
+| `id`         | `a-z0-9-` — deep-link anchor, presenter channel                   | `slides-N`                 |
+| `title`      | Accessible deck name                                              | First H1 or "Presentation" |
+| `footer`     | Text pinned at the bottom-left of every slide                     | None                       |
+| `theme`      | `auto`, `academic`, `dark`, `editorial`, `corporate`, `developer` | Site setting               |
+| `ratio`      | `16:9` (1280x720), `4:3` (1024x768)                               | Site setting               |
+| `layout`     | Default layout for all slides                                     | Site setting               |
+| `transition` | `none`, `fade`, `slide`, `zoom`                                   | Site setting               |
+| `numbers`    | `true`, `false` — per-slide number badge                          | `false`                    |
+| `valign`     | `top`, `center`, `bottom` — anchor for underfilled slides         | Per layout                 |
+| `fit`        | `true`, `false` — shrink text until content fits                  | `false`                    |
+
+## Slide Directives
+
+A `<!-- slide ... -->` comment on the **first line** of a slide overrides the deck defaults for that slide. Only `layout`, `transition`, `split`, `numbers`, `valign` and `fit` are allowed — `theme` and `ratio` are deck-level and are ignored with a warning.
+
+```markdown
+<!-- slide layout=two-cols split=2:1 transition=none -->
+```
+
+A directive anywhere else in a slide is an ordinary HTML comment — the validator warns it does nothing.
+
+## Slots
+
+`<!-- slot name -->` markers split a slide's content into named regions. Content before the first marker lands in the `default` slot.
+
+| Layout        | Slots                                | Notes                         |
+| ------------- | ------------------------------------ | ----------------------------- |
+| `default`     | `default`                            | Single column                 |
+| `cover`       | `default`                            | Centered, large title         |
+| `section`     | `default`                            | Centered, large heading       |
+| `center`      | `default`                            | Vertically centered           |
+| `two-cols`    | `default`, `left`, `right`           | `split`: `1:1`, `2:1`, `1:2`  |
+| `three-cols`  | `default`, `left`, `middle`, `right` |                               |
+| `image-left`  | `default`, `body`, `media`           | Media left, `body` right      |
+| `image-right` | `default`, `body`, `media`           | `body` left, media right      |
+| `media`       | `default`, `media`                   | Title band + media fills rest |
+| `quote`       | `default`                            | Styled blockquote             |
+| `full`        | `default`                            | Thin padding, near full-bleed |
+
+An unknown or duplicated slot merges into `default` with a warning. `split` only applies to `two-cols`. In `image-left`/`image-right`, `default` is a header band spanning the slide top — put the column's text in `body`.
+
+### Canvas fitting
+
+Slides are laid out on a fixed canvas, so two helpers keep content balanced:
+
+- **`valign`** anchors underfilled slides vertically. `center` is the default for `default`, `cover`, `section`, `center`, `quote`, `two-cols`, `three-cols`, `image-left` and `image-right` (the opening heading of a `default` slide and the header band of column layouts stay at the top; only the content below is centered); `media` and `full` default to `top`. Overflowing content always stays anchored to the start (`safe` alignment) so nothing clips.
+- **Media fit**: a paragraph holding only an image, or a Mermaid diagram, flexes into leftover slot space and letterboxes inside it — a wide `graph LR` diagram scales up instead of hugging the top, and a tall image in `full` or `media` shrinks to fit instead of scrolling.
+- **`fit=true`** (deck or slide) shrinks the slide's text stepwise (down to 60%) until the body stops overflowing.
+
+## Speaker Notes
+
+Everything after `<!-- notes -->` to the end of the slide becomes speaker notes:
+
+- **Dynamic serving**: notes are emitted in the HTML (`S` opens the presenter view, `N` or the toolbar notes button toggles an inline notes panel below the slide).
+- **Static export**: the default `slides.notes: "auto"` policy strips notes from exported HTML, `llms-full.txt` and the search index. Set `"include"` to keep them everywhere, `"strip"` to always drop them.
+
+Notes are not a secret channel — `auto` only removes them from static artifacts, they remain in the Markdown source.
+
+## Navigation
+
+| Key                            | Action                            |
+| ------------------------------ | --------------------------------- |
+| `→` `↓` `Space` `PageDown`     | Next slide                        |
+| `←` `↑` `Shift+Space` `PageUp` | Previous slide                    |
+| `Home` / `End`                 | First / last slide                |
+| `G`                            | Go to slide (number or title)     |
+| `O`                            | Slide overview grid               |
+| `F`                            | Toggle fullscreen                 |
+| `L`                            | Toggle laser pointer              |
+| `S`                            | Open presenter view (needs notes) |
+| `N`                            | Toggle inline notes panel         |
+| `?`                            | Show the shortcuts cheat sheet    |
+| `Escape`                       | Close panel / exit fullscreen     |
+
+Swiping left/right also navigates. A floating toolbar (previous/next, counter, overview, **list view** — all slides stacked, also the no-JS fallback —, **speaker notes** — toggles the inline notes panel under the slide, same as `N` —, presenter view, fullscreen, more options; the notes and presenter buttons appear only when the deck has notes) sits at the slide's bottom-left corner and appears while the pointer hovers near the bottom edge. Clicking a slide's number opens **Go to slide**; right-clicking a slide opens a context menu with the same actions (`Shift` + right-click opens the browser menu). Clicking a slide in list view returns to slide mode at that slide.
+
+### Transitions
+
+Navigating animates inside the deck's fixed frame; only the slide content moves. Four effects: `fade` crossfades, `slide` shifts horizontally (reversed when navigating backward), `zoom` scales the incoming slide up while the outgoing one grows, and `none` switches instantly. Set the effect per deck with the `transition` fence attribute, per slide with a `<!-- slide transition=... -->` directive, or site-wide via `slides.transition`.
+
+### Deep Links
+
+Slides are addressable as `#<deck-id>-<n>` — for example `#intro-3` opens slide 3 of deck `intro`. Navigating updates the hash with `replaceState`, so copied links point at the current slide.
+
+### Presenter View
+
+`S` opens the same page in a new window at `?presenter=<deck-id>`: the site chrome is hidden, and a presenter bar shows the next slide, speaker notes, a clock, an elapsed timer and the counter. Both windows stay in sync through a `BroadcastChannel` — navigate in either one. When popups are blocked or `BroadcastChannel` is unavailable, mdsvr falls back to the inline notes panel (`N`).
+
+### Print and No-JS
+
+Without JavaScript the deck renders as a stacked list of slides with CSS numbering. Printing (or PDF export) outputs only the decks on the page: each slide lands on its own page sized to the deck's ratio (16:9 or 4:3), borderless and edge to edge. `auto` decks print with the light palette even in dark mode. Controls, notes and all non-deck content are excluded.
+
+### Reduced Motion
+
+`prefers-reduced-motion` disables transition animations automatically.
+
+## Themes
+
+Six built-in themes — `auto` (default, follows the site's effective light/dark mode: swaps its color palette between light and dark, fonts stay the same), `academic` (light, serif headings), `dark`, `editorial` (warm paper), `corporate` (blue accent), `developer` (dark, monospace). Slide headings use the theme accent color (`--slide-accent`). Slide colors come from `--slide-*` CSS variables; the named palettes are independent of the site's light/dark mode. Mermaid diagrams and syntax highlighting inside a deck follow the slide theme too (light slides always use the light code palette, `dark`/`developer` slides the dark one, `auto` swaps with the site theme).
+
+## Nested Code Fences
+
+A slide fence closes on a bare fence line, so ` ```js ` blocks inside a slide would close a ` ```slide ` fence early. Use a longer outer fence (` ```` ` or more) or `~~~` for the slide block:
+
+`````markdown
+````slide
+```js
+const x = 1;
+```
+````
+`````
+
+The validator detects an early-closed slide fence and suggests this fix.
+
+## Validation
+
+`--validate-md` checks every ` ```slide ` fence with the same parser the renderer uses:
+
+| Severity | Rule                                                                                   |
+| -------- | -------------------------------------------------------------------------------------- |
+| Error    | Nested fence never closes (slide fence closed early)                                   |
+| Error    | Invalid attribute value (`theme`, `ratio`, `layout`, `transition`, `split`, `numbers`) |
+| Error    | Invalid `id` (must match `^[a-z0-9-]+$`)                                               |
+| Warning  | Unparseable or unknown attribute                                                       |
+| Warning  | `theme`/`ratio` in a slide directive                                                   |
+| Warning  | `---` directly after a text line (setext lookalike)                                    |
+| Warning  | Empty slide between separators                                                         |
+| Warning  | Slide directive not on the first line                                                  |
+| Warning  | Slot marker after `<!-- notes -->`                                                     |
+| Warning  | Unknown or duplicated slot, `split` outside `two-cols`                                 |
+
+Only errors fail `--validate-md`; warnings are reported but keep exit code 0. `mdsvr --validate-md --autofix` safely fixes two cases: inserts the blank line before a setext-looking separator, and lengthens the slide fence past the nested one when the real close line is unambiguous.
+
+## In MDX
+
+The same ` ```slide ` fence works in `.mdx` files — it compiles to the built-in `<Slides>` component. Slots render Markdown only; JSX inside a slide fence is not evaluated. Disable it per-site:
+
+```json
+{
+  "mdx": {
+    "components": { "Slides": false }
+  }
+}
+```
+
+The fence then renders as a normal code block.
+
+## Configuration
+
+Site-wide defaults live in `_mdsvr/settings.json`:
+
+```json
+{
+  "slides": {
+    "enabled": true,
+    "theme": "auto",
+    "ratio": "16:9",
+    "layout": "default",
+    "transition": "slide",
+    "notes": "auto"
+  }
+}
+```
+
+Per-value precedence: slide directive → fence attribute → `slides` setting → built-in default. See [Slides settings](../02-settings/#slides).
+
+## Notes & Limitations
+
+- Slides are laid out on a fixed canvas and scaled down — text can get small on narrow screens. The **list view** button stacks every slide with the same scaled canvas; it is also the no-JS fallback.
+- A deck inside an interactive component (quiz, tabs) still works, but the component's keyboard handling takes precedence while focused.
+- Floating toolbars on nested blocks (code copy/wrap/fullscreen, Mermaid view/zoom, table fullscreen) are hidden inside slides so they never cover content; code blocks wrap long lines instead of scrolling.
+- Speaker notes are stripped from `llms-full.txt` and the search index regardless of policy.
 
 ---
 
@@ -4148,8 +4815,11 @@ mdsvr [dir] [options]
 | `--validate-md` | Validate all markdown files and exit                         |
 | `--autofix`     | Auto-fix markdown validation errors (use with --validate-md) |
 | `--no-watch`    | Disable `settings.json` hot-reload                           |
+| `--no-update-check` | Skip the npm registry check for a newer release          |
 | `-v, --version` | Print version                                                |
 | `-h, --help`    | Print help                                                   |
+
+On startup (dev server, `--export`, `--validate-md`, `--validate`, `--init`) mdsvr compares the running version against `mdsvr@latest` on the npm registry and prints a one-line notice when a newer release exists. The check is asynchronous, never blocks startup, is cached for 24 hours in the user cache dir, and fails silently when offline.
 
 ### Examples
 
@@ -4220,21 +4890,25 @@ Checks all markdown files for:
 - 📝 Heading hierarchy issues
 - 📌 Missing H1 headings
 - 🖼️ Missing assets (images, fonts, etc.)
+- 🎬 Invalid ` ```slide ` decks (bad attributes, early-closed fences, misplaced directives)
 
-The `--autofix` flag automatically fixes broken links using fuzzy matching (e.g., `traget.md` → `target.md`).
+Findings come in two severities: **errors** fail validation, **warnings** (`⚠`) are reported but keep `--validate-md` green — for example a slide `---` separator that looks like a setext heading.
+
+The `--autofix` flag automatically fixes broken links using fuzzy matching (e.g., `traget.md` → `target.md`), inserts blank lines before setext-looking slide separators, and lengthens a slide fence closed early by a nested code fence when the real close line is unambiguous.
 
 ## Environment Variables
 
-| Variable | Description                                   |
-| -------- | --------------------------------------------- |
-| `PORT`   | Default port (if not specified with `--port`) |
-| `HOST`   | Default host (if not specified with `--host`) |
+| Variable                  | Description                                          |
+| ------------------------- | ---------------------------------------------------- |
+| `PORT`                    | Default port (if not specified with `--port`)        |
+| `HOST`                    | Default host (if not specified with `--host`)        |
+| `MDSVR_NO_UPDATE_CHECK`   | Set to `1` to disable the npm update check           |
 
 ### Exit Codes
 
 | Code | Meaning                    |
 | ---- | -------------------------- |
-| `0`  | Success                    |
+| `0`  | Success (validation warnings do not change the exit code) |
 | `1`  | General error              |
 | `2`  | Invalid arguments          |
 | `3`  | Settings validation failed |
@@ -4263,12 +4937,13 @@ Source: https://mdsvr.js.org/docs/05-agent-skills/
 
 # Agent Skills
 
-The mdsvr repository ships three [agent skills](https://agentskills.io) under `skills/`. An agent skill is a `SKILL.md` file plus supporting references that teaches a coding agent (Devin, Claude Code, Cursor, Windsurf, ...) how to produce output that follows mdsvr conventions exactly — file naming, link format, frontmatter, callouts, and fenced blocks.
+The mdsvr repository ships four [agent skills](https://agentskills.io) under `skills/`. An agent skill is a `SKILL.md` file plus supporting references that teaches a coding agent (Devin, Claude Code, Cursor, Windsurf, ...) how to produce output that follows mdsvr conventions exactly — file naming, link format, frontmatter, callouts, and fenced blocks.
 
 | Skill | What it generates | Trigger phrases |
 | ----- | ----------------- | --------------- |
 | [`markdown-for-mdsvr`](https://github.com/satoshiman/mdsvr/tree/main/skills/markdown-for-mdsvr) | A complete, valid multi-file docs site (`.md` set) | "generate documentation", "create doc site", "write guides", "create wiki" |
 | [`mdsvr-course-generator`](https://github.com/satoshiman/mdsvr/tree/main/skills/mdsvr-course-generator) | A personalized hands-on course with lessons, labs, quizzes, cheatsheets | "create a course", "learning path", "syllabus", "tạo khóa học", "lộ trình học" |
+| [`mdsvr-slides`](https://github.com/satoshiman/mdsvr/tree/main/skills/mdsvr-slides) | A ` ```slide ` presentation deck converted from an article or written from scratch | "convert article to slides", "make a slide deck", "chuyển bài viết thành slide", "viết slide" |
 | [`mdsvr-to-epub`](https://github.com/satoshiman/mdsvr/tree/main/skills/mdsvr-to-epub) | A single EPUB 3 ebook from an mdsvr docs folder | "convert the docs to epub", "export this doc site as an ebook" |
 
 ## Installing a skill
@@ -4282,8 +4957,8 @@ Paste this prompt to your agent and it will fetch and install the skills itself:
 ```text
 Install the mdsvr agent skills from https://github.com/satoshiman/mdsvr.
 Clone or sparse-checkout the repo's `skills/` directory, then copy
-`markdown-for-mdsvr`, `mdsvr-course-generator`, and `mdsvr-to-epub` into
-the skills directory for your agent. Each folder must keep its SKILL.md
+`markdown-for-mdsvr`, `mdsvr-course-generator`, `mdsvr-slides`, and
+`mdsvr-to-epub` into the skills directory for your agent. Each folder must keep its SKILL.md
 and all `rules/`/`references/` files intact. If the install scope
 (project vs global) is not obvious, ask me before installing. Verify the
 skills are discoverable afterwards.
@@ -4322,6 +4997,7 @@ Generates a full documentation site: homepage `README.md`, section indexes, cont
 - Page and folder structure planning before writing
 - Mermaid diagrams (full v11 syntax reference in `rules/mermaid.md`)
 - ` ```quiz ` interactive quizzes (`rules/quiz.md`)
+- ` ```slide ` embedded presentations (`rules/slides.md`)
 - LaTeX math via `$...$` / `$$...$$` / ` ```math ` (`rules/math.md`)
 - Learning content blocks — ` ```flashcard `, ` ```cloze `, ` ```timeline `, ` ```tabs `, `{{cN::answer}}`, `==highlights==`, task lists (`rules/learning-content-blocks.md`)
 
@@ -4352,9 +5028,25 @@ tạo khóa học Docker từ cơ bản đến nâng cao
 
 The agent will ask a few short survey rounds before generating — answer them, confirm the brief, and it writes `./<course-slug>/` ready to serve.
 
+## mdsvr-slides
+
+Converts written content (a blog post, guide, report, lesson, release notes) into a ` ```slide ` presentation deck embedded in a Markdown page, or authors a deck from scratch. The agent reads the source, proposes a slide-by-slide outline (layout per slide, what moves to speaker notes), writes the deck, then validates it with `--validate-md`.
+
+**What it covers:**
+
+- The full ` ```slide ` contract in `references/format-reference.md`: fence attributes, slide directives, slots, speaker notes, the nested-fence and setext-separator pitfalls
+- Article-to-deck archetypes (explainer, tutorial, release notes, comparison, report) and a density budget for the fixed 1280x720 canvas in `references/deck-patterns.md`
+- Good/bad examples: pasted paragraphs vs bullets + notes, misplaced directives, `theme` inside a directive, everything-in-`default` layout
+
+**Example prompt:**
+
+```text
+chuyển docs/03-features/slides.md thành một deck slide 8 trang
+```
+
 ## mdsvr-to-epub
 
-Converts an mdsvr docs folder into a single valid EPUB 3 ebook — cover, table of contents in sidebar order, embedded images. It understands mdsvr conventions: `README.md` directory indexes, `01-` ordering, extensionless internal links, `_mdsvr/settings.json` metadata, `.mdx` components, ` ```mermaid ` (rendered to PNG), LaTeX math, and ` ```quiz ` (converted to static Q&A).
+Converts an mdsvr docs folder into a single valid EPUB 3 ebook — cover, table of contents in sidebar order, embedded images. It understands mdsvr conventions: `README.md` directory indexes, `01-` ordering, extensionless internal links, `_mdsvr/settings.json` metadata, `.mdx` components, ` ```mermaid ` (rendered to PNG), LaTeX math, ` ```quiz ` (converted to static Q&A), and ` ```slide ` decks (each slide becomes a static section; speaker notes are dropped).
 
 **Run directly:**
 
@@ -4369,7 +5061,7 @@ python3 skills/mdsvr-to-epub/mdsvr_to_epub.py \
 Or let the agent run it — ask "convert this doc site to an epub" and it resolves the skill folder path itself.
 
 > [!TIP]
-> The three skills compose: generate docs or a course with the first two, serve it with `npx mdsvr`, then package it for e-readers with `mdsvr-to-epub`.
+> The skills compose: generate docs or a course with the first two, turn key pages into decks with `mdsvr-slides`, serve it with `npx mdsvr`, then package it for e-readers with `mdsvr-to-epub`.
 
 ---
 
@@ -4380,6 +5072,50 @@ Source: https://mdsvr.js.org/docs/10-changelog/
 # Changelog
 
 All notable changes to mdsvr are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [semantic versioning](https://semver.org).
+
+## [Unreleased]
+
+## [2.10.0] - 2026-12-13
+
+### Added
+
+- **Markdown Slides.** A new ` ```slide ` fenced block embeds an interactive presentation inside any `.md` or `.mdx` page. Slides are separated by `---` lines; `<!-- slide ... -->` directives set per-slide `layout`, `transition`, `split` and `numbers`; `<!-- slot name -->` markers fill named regions; `<!-- notes -->` adds speaker notes. Eleven layouts (`cover`, `section`, `center`, `two-cols`, `three-cols`, `image-left`, `image-right`, `media`, `quote`, `full`, `default`), four transitions (`none`, `fade`, `slide`, `zoom`) and six themes (`auto`, `academic`, `dark`, `editorial`, `corporate`, `developer`) ship built-in. Decks render on a fixed 1280x720 (or 1024x768 at `4:3`) canvas scaled to fit, navigate by arrows/keys/swipe, support fullscreen, deep links (`#<deck-id>-<n>`), a no-JS list view and one-slide-per-landscape-page printing.
+- **Presenter view and speaker notes.** `S` opens the page at `?presenter=<deck-id>`: site chrome is hidden and a presenter bar shows the next slide, current notes, a clock, an elapsed timer and the counter, synchronized both ways over `BroadcastChannel`. `N` toggles an inline notes panel (the fallback when popups or `BroadcastChannel` are unavailable). The `slides.notes` policy controls where notes land: `auto` keeps them in dynamic serve but strips them from static export, `llms-full.txt` and the search index; `include` keeps them everywhere; `strip` always drops them.
+- **`slides` settings group.** Site defaults for `enabled`, `theme`, `ratio`, `layout`, `transition` and `notes` in `_mdsvr/settings.json`. Per-value precedence: slide directive > fence attribute > settings > default.
+- **`Slides` MDX component.** The ` ```slide ` fence compiles to `<Slides>` in `.mdx` files and renders identically to `.md`; slide slots accept Markdown only (no JSX). Disable via `"mdx.components": { "Slides": false }` to render slide fences as code blocks.
+- **`invalid-slides` validator checks.** `--validate-md` runs every slide fence through the shared parser: invalid attribute values and ids, nested fences that close the slide fence early (errors), plus unknown attributes, setext-looking separators, empty slides, misplaced directives and slot problems (warnings). `--autofix` inserts the blank line before a setext-looking `---` and lengthens a slide fence closed early when the real close line is unambiguous.
+- **Validator warnings.** `ValidationError` now carries `severity` — warnings are printed marked as such but no longer fail `--validate-md` (exit code still follows errors only).
+- **`auto` slide theme (new default).** Decks without an explicit theme now follow the site's effective light/dark mode: the color palette swaps between light and dark while fonts stay the same. Named themes (`academic`, `dark`, `editorial`, `corporate`, `developer`) keep fixed palettes as before. Mermaid diagrams and syntax highlighting inside an `auto` deck swap along with it. Set `slides.theme` or the `theme` fence attribute to pin a palette.
+- **`media` slide layout.** A title band in the `default` slot plus a `media` slot that fills the rest of the canvas; Mermaid diagrams and images scale up to fit it instead of rendering at natural size. A new `body` slot in `image-left`/`image-right` holds the column text while `default` becomes a header band spanning the slide top.
+- **`valign` and `fit` slide attributes.** `valign` (`top`/`center`/`bottom`, fence, directive or `slides.valign`) anchors underfilled slides vertically; `fit=true` shrinks the slide's text stepwise down to 60% until the body stops overflowing.
+- **Speaker notes toolbar button.** Decks with notes get a notes button in the floating toolbar (and a "Show speaker notes" item in the more-options menu) that toggles the inline notes panel below the slide, same as `N`, so readers can follow the notes while reading the page without opening the presenter view.
+- **Emoji shortcodes, definition lists and footnotes.** `.md` pages now render `:smile:`-style shortcodes (full emoji map, no emoticon shortcuts), `Term`/`: Definition` definition lists and `[^n]` footnotes via `markdown-it-emoji`, `markdown-it-deflist` and `markdown-it-footnote`. `.mdx` pages get matching output: `remark-gfm` already covered footnotes, and built-in remark transforms now handle shortcodes and definition lists with the same markup.
+- **Update check.** On startup (dev server, `--export`, `--validate-md`, `--validate`, `--init`) mdsvr compares the running version with `mdsvr@latest` on the npm registry and prints a one-line notice when a newer release exists, e.g. `[!] mdsvr 2.11.0 is available`. The result caches for 24 hours in the user cache dir, the check never blocks startup and fails silently offline. Opt out with `--no-update-check` or `MDSVR_NO_UPDATE_CHECK=1`.
+
+### Changed
+
+- **Slide headings stay out of the page TOC.** Headings rendered inside a deck carry `data-slide-heading` and are skipped by `extractToc`; their text is indexed as page content, and speaker notes never reach the search index.
+- **Validator output separates warnings from errors.** `--validate-md` prints warnings with a `⚠` summary line while errors keep failing validation; the docs exit-codes table now states warnings do not change the exit code.
+- **First export after upgrade may re-render all pages.** The generated `settings.json` fingerprint now includes the `slides` key, so sites without an existing `settings.json` render every page once on the next export.
+- **`image-left` and `image-right` gained a header band.** The `default` slot now spans the slide top instead of sharing the text column, so a slide heading is no longer squeezed next to the media; put the column's text in the new `body` slot.
+- **Underfilled `default` slides center vertically.** The single-column layout uses `align-content: safe center` so sparse slides read centered while overflowing ones keep top anchoring and nothing clips. A slide that opens with a `#`/`##` heading keeps that heading pinned to the top and centers only the content below.
+- **Nested-block toolbars are hidden inside slides.** Code block copy/wrap/fullscreen, Mermaid view/zoom and table fullscreen toolbars no longer overlay slide content; code blocks inside slides wrap long lines instead of scrolling horizontally.
+- **Column layouts center their content below the header.** `two-cols`, `three-cols`, `image-left` and `image-right` now default to `valign=center`: the header band stays on top and each column centers in the space below it. Set `valign=top` to restore top alignment.
+- **Slide headings share the theme accent color.** Every heading (`h1`-`h5`) in every layout uses `--slide-accent`, not only `section` titles; `h6` stays muted.
+- **`full` slides keep a thin padding.** Content on a `full` slide sits inside a `--slide-gap` inset instead of touching the slide edges.
+- **Slide toolbar is chromeless.** The floating deck controls dropped their pill background, border and backdrop blur so they cover less slide content; glyphs keep a faint slide-colored halo for readability over busy slides.
+
+### Fixed
+
+- **Media overflows the slide canvas no longer.** A paragraph holding only an image and Mermaid diagrams flex into leftover slot space: images letterbox with `object-fit: contain` and `svg.pele` diagrams scale to fill, so a tall image on a `full` slide fits instead of scrolling.
+- **Slide chrome stays readable over images.** The footer and slide number now sit on a translucent slide-colored pill with a backdrop blur, so they remain legible on `full` and `media` slides where they overlay content.
+- **Presenter view slide fills the available space.** The page `.markdown-body` `max-width` was shrinking the deck to a centered column; presenter mode removes it, gives the letterbox area a neutral gray background and frames the slide with a shadow.
+- **Printing a page with decks outputs only the slides, edge to edge.** Previously the whole page printed with slides styled as landscape cards; now each slide fills its own page sized to the deck ratio (named `@page` per ratio), slides print borderless and `auto` decks resolve to the light palette on paper.
+- **Slide enter transitions now animate.** The incoming slide previously appeared instantly because `is-enter-from` was itself transitioned into; only the outgoing slide animated. `fade`, `slide` and `zoom` now animate both directions.
+- **Deck frame renders correctly in both site modes.** The deck keeps a fixed `border` on the viewport (on the stage in fullscreen/presenter, where the viewport is a letterbox) plus the `box-shadow`, so the slide edge stays visible on dark backgrounds. Slides themselves carry no chrome, so no card edges sweep across the frame mid-transition; no `border-radius` anywhere in deck mode, so nothing bleeds past the corner clip. List view, presenter previews and print output keep per-slide card styling.
+- **Presenter view follows the site theme.** The letterbox backdrop used to stay light gray in dark mode; it now uses a dark surface color under `data-theme="dark"`.
+- **Syntax highlighting inside slides follows the slide theme.** hljs colors were bound to the site's light/dark mode, so enabling site dark mode left dark-palette tokens illegible on light-themed slides. Slides now resolve the light code palette for light themes and the dark palette for `dark`/`developer` regardless of site mode.
+- **Presenter and overview slide previews render with correct padding.** Cloned slides live outside `.mdsvr-presentation` so structural `--slide-*` tokens were undefined and `padding` collapsed to 0; previews now restate the tokens and look like real slides.
 
 ## [2.9.1] - 2026-12-09
 
@@ -4537,6 +5273,7 @@ npx mdsvr ./docs
 | 🔍 [Search](./03-features/search)         | Built-in full-text search with keyboard shortcut (⌘K)          |
 | 📑 [Navigation](./03-features/navigation) | Auto-generated sidebar and table of contents                   |
 | 🔎 [SEO](./03-features/seo)               | Sitemap, RSS feed, Open Graph, and Twitter Cards               |
+| 🎬 [Slides](./03-features/slides)         | Presentations with layouts, transitions and speaker notes      |
 | ⚙️ [Settings](./02-settings/)              | Configure everything via settings.json                         |
 
 ## This docs structure for reference
@@ -4558,7 +5295,10 @@ docs/
 │   ├── search.md             # Search functionality
 │   ├── navigation.md         # Navigation features
 │   ├── seo.md                # SEO features
-│   └── mermaid.md            # Mermaid diagrams
+│   ├── mermaid.md            # Mermaid diagrams
+│   ├── math.md               # LaTeX math expressions
+│   ├── quiz.md               # Interactive quizzes
+│   └── slides.md             # Embedded presentations
 ├── 04-reference/                # API/Reference
 │   └── README.md             # CLI reference
 ├── 05-agent-skills/             # Agent skills for docs, courses, ebooks

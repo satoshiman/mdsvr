@@ -25,6 +25,7 @@
 - [Features](https://mdsvr.js.org/docs/03-features/): Overview of all mdsvr features
 - [Search](https://mdsvr.js.org/docs/03-features/search/): Full-text search for your documentation
 - [SEO](https://mdsvr.js.org/docs/03-features/seo/): Search engine optimization features
+- [Slides](https://mdsvr.js.org/docs/03-features/slides/): Embed interactive presentations in any page with the ```slide content block
 - [Theming](https://mdsvr.js.org/docs/03-features/theming/): Customize the appearance of your documentation
 
 ## 04 reference

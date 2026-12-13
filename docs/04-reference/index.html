@@ -33,10 +33,10 @@
     <meta name="twitter:description" content="API and CLI reference documentation for mdsvr">
     <meta name="twitter:image" content="https://mdsvr.js.org/docs/public/assets/og/04-reference/index.jpg">
     <meta name="twitter:image:alt" content="Reference">
-    <meta property="article:published_time" content="2026-12-09">
-    <meta property="article:modified_time" content="2026-12-09">
+    <meta property="article:published_time" content="2026-12-13">
+    <meta property="article:modified_time" content="2026-12-13">
     <link rel="sitemap" type="application/xml" href="/docs/sitemap.xml">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"Reference","description":"API and CLI reference documentation for mdsvr","url":"https://mdsvr.js.org/docs/04-reference/","image":"https://mdsvr.js.org/docs/public/assets/og/04-reference/index.jpg","datePublished":"2026-12-09","dateModified":"2026-12-09"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://mdsvr.js.org/docs/"},{"@type":"ListItem","position":2,"name":"Reference","item":"https://mdsvr.js.org/docs/04-reference/"}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"Reference","description":"API and CLI reference documentation for mdsvr","url":"https://mdsvr.js.org/docs/04-reference/","image":"https://mdsvr.js.org/docs/public/assets/og/04-reference/index.jpg","datePublished":"2026-12-13","dateModified":"2026-12-13"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://mdsvr.js.org/docs/"},{"@type":"ListItem","position":2,"name":"Reference","item":"https://mdsvr.js.org/docs/04-reference/"}]}]}</script>
   
   
   
@@ -669,6 +669,30 @@ body {
 .markdown-body ul { list-style-type: disc; }
 .markdown-body ol { list-style-type: decimal; }
 .markdown-body li + li { margin-top: 0.25em; }
+.markdown-body dl { margin-top: 0; margin-bottom: 16px; }
+.markdown-body dt { font-weight: 600; margin-top: 16px; }
+.markdown-body dl > dt:first-child { margin-top: 0; }
+.markdown-body dd { margin-left: 2em; margin-bottom: 8px; }
+.markdown-body sup.footnote-ref a,
+.markdown-body sup a[data-footnote-ref] { text-decoration: none; }
+.markdown-body .footnotes {
+  margin-top: 24px;
+  font-size: 0.85em;
+  color: var(--text-muted);
+}
+.markdown-body .footnotes .footnote-item p,
+.markdown-body .footnotes li p { margin-bottom: 8px; }
+.markdown-body .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
 .markdown-body code {
   font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
   padding: 0.2em 0.4em;
@@ -2417,6 +2441,7 @@ code.hljs {
 }
 :root[data-theme="dark"] .hljs { background: var(--code-bg); }
 
+
   </style>
   
 </head>
@@ -2496,6 +2521,9 @@ code.hljs {
       </li>
       <li class="nav-item" data-type="file">
         <a href="/docs/03-features/seo/" class="nav-link">SEO</a>
+      </li>
+      <li class="nav-item" data-type="file">
+        <a href="/docs/03-features/slides/" class="nav-link">Slides</a>
       </li>
       <li class="nav-item" data-type="file">
         <a href="/docs/03-features/theming/" class="nav-link">Theming</a>
@@ -2693,6 +2721,10 @@ code.hljs {
 <td>Disable <code>settings.json</code> hot-reload</td>
 </tr>
 <tr>
+<td><code>--no-update-check</code></td>
+<td>Skip the npm registry check for a newer release</td>
+</tr>
+<tr>
 <td><code>-v, --version</code></td>
 <td>Print version</td>
 </tr>
@@ -2702,6 +2734,7 @@ code.hljs {
 </tr>
 </tbody>
 </table></div>
+<p>On startup (dev server, <code>--export</code>, <code>--validate-md</code>, <code>--validate</code>, <code>--init</code>) mdsvr compares the running version against <code>mdsvr@latest</code> on the npm registry and prints a one-line notice when a newer release exists. The check is asynchronous, never blocks startup, is cached for 24 hours in the user cache dir, and fails silently when offline.</p>
 <h3 id="examples" tabindex="-1">Examples</h3>
 <h4 id="basic-server" tabindex="-1">Basic Server</h4>
 <div class="code-block-wrapper"><div class="code-block-container" data-code="# Serve current directory
@@ -2963,8 +2996,10 @@ npx mdsvr ./docs --validate-md --autofix
 <li>📝 Heading hierarchy issues</li>
 <li>📌 Missing H1 headings</li>
 <li>🖼️ Missing assets (images, fonts, etc.)</li>
+<li>🎬 Invalid <code>```slide</code> decks (bad attributes, early-closed fences, misplaced directives)</li>
 </ul>
-<p>The <code>--autofix</code> flag automatically fixes broken links using fuzzy matching (e.g., <code>traget.md</code> → <code>target.md</code>).</p>
+<p>Findings come in two severities: <strong>errors</strong> fail validation, <strong>warnings</strong> (<code>⚠</code>) are reported but keep <code>--validate-md</code> green — for example a slide <code>---</code> separator that looks like a setext heading.</p>
+<p>The <code>--autofix</code> flag automatically fixes broken links using fuzzy matching (e.g., <code>traget.md</code> → <code>target.md</code>), inserts blank lines before setext-looking slide separators, and lengthens a slide fence closed early by a nested code fence when the real close line is unambiguous.</p>
 <h2 id="environment-variables" tabindex="-1">Environment Variables</h2>
 <div class="table-wrapper"><div class="table-toolbar"><button class="table-btn-fullscreen" type="button" title="Fullscreen table" aria-label="Fullscreen table"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 15 6 6"/><path d="m15 9 6-6"/><path d="M21 16v5h-5"/><path d="M21 8V3h-5"/><path d="M3 16v5h5"/><path d="M9 9 3 3"/></svg></button></div><table>
 <thead>
@@ -2982,6 +3017,10 @@ npx mdsvr ./docs --validate-md --autofix
 <td><code>HOST</code></td>
 <td>Default host (if not specified with <code>--host</code>)</td>
 </tr>
+<tr>
+<td><code>MDSVR_NO_UPDATE_CHECK</code></td>
+<td>Set to <code>1</code> to disable the npm update check</td>
+</tr>
 </tbody>
 </table></div>
 <h3 id="exit-codes" tabindex="-1">Exit Codes</h3>
@@ -2995,7 +3034,7 @@ npx mdsvr ./docs --validate-md --autofix
 <tbody>
 <tr>
 <td><code>0</code></td>
-<td>Success</td>
+<td>Success (validation warnings do not change the exit code)</td>
 </tr>
 <tr>
 <td><code>1</code></td>
@@ -4326,6 +4365,8 @@ function initTabs() {
   });
 }
 
+
+
 // Initialize sidebar toggle on DOM ready
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', function() {
@@ -4341,6 +4382,7 @@ if (document.readyState === 'loading') {
     initTabs();
     initFlashcards();
     initClozes();
+    
   });
 } else {
   initSidebarState();
@@ -4355,6 +4397,7 @@ if (document.readyState === 'loading') {
   initTabs();
   initFlashcards();
   initClozes();
+  
 }
   </script>
 </body>

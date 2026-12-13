@@ -33,10 +33,10 @@
     <meta name="twitter:description" content="Installable agent skills that generate mdsvr-compatible documentation, courses, and EPUB ebooks">
     <meta name="twitter:image" content="https://mdsvr.js.org/docs/public/assets/og/05-agent-skills/index.jpg">
     <meta name="twitter:image:alt" content="Agent Skills">
-    <meta property="article:published_time" content="2026-12-09">
-    <meta property="article:modified_time" content="2026-12-09">
+    <meta property="article:published_time" content="2026-12-13">
+    <meta property="article:modified_time" content="2026-12-13">
     <link rel="sitemap" type="application/xml" href="/docs/sitemap.xml">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"Agent Skills","description":"Installable agent skills that generate mdsvr-compatible documentation, courses, and EPUB ebooks","url":"https://mdsvr.js.org/docs/05-agent-skills/","image":"https://mdsvr.js.org/docs/public/assets/og/05-agent-skills/index.jpg","datePublished":"2026-12-09","dateModified":"2026-12-09"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://mdsvr.js.org/docs/"},{"@type":"ListItem","position":2,"name":"Agent Skills","item":"https://mdsvr.js.org/docs/05-agent-skills/"}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"Agent Skills","description":"Installable agent skills that generate mdsvr-compatible documentation, courses, and EPUB ebooks","url":"https://mdsvr.js.org/docs/05-agent-skills/","image":"https://mdsvr.js.org/docs/public/assets/og/05-agent-skills/index.jpg","datePublished":"2026-12-13","dateModified":"2026-12-13"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://mdsvr.js.org/docs/"},{"@type":"ListItem","position":2,"name":"Agent Skills","item":"https://mdsvr.js.org/docs/05-agent-skills/"}]}]}</script>
   
   
   
@@ -669,6 +669,30 @@ body {
 .markdown-body ul { list-style-type: disc; }
 .markdown-body ol { list-style-type: decimal; }
 .markdown-body li + li { margin-top: 0.25em; }
+.markdown-body dl { margin-top: 0; margin-bottom: 16px; }
+.markdown-body dt { font-weight: 600; margin-top: 16px; }
+.markdown-body dl > dt:first-child { margin-top: 0; }
+.markdown-body dd { margin-left: 2em; margin-bottom: 8px; }
+.markdown-body sup.footnote-ref a,
+.markdown-body sup a[data-footnote-ref] { text-decoration: none; }
+.markdown-body .footnotes {
+  margin-top: 24px;
+  font-size: 0.85em;
+  color: var(--text-muted);
+}
+.markdown-body .footnotes .footnote-item p,
+.markdown-body .footnotes li p { margin-bottom: 8px; }
+.markdown-body .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
 .markdown-body code {
   font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
   padding: 0.2em 0.4em;
@@ -2417,6 +2441,7 @@ code.hljs {
 }
 :root[data-theme="dark"] .hljs { background: var(--code-bg); }
 
+
   </style>
   
 </head>
@@ -2498,6 +2523,9 @@ code.hljs {
         <a href="/docs/03-features/seo/" class="nav-link">SEO</a>
       </li>
       <li class="nav-item" data-type="file">
+        <a href="/docs/03-features/slides/" class="nav-link">Slides</a>
+      </li>
+      <li class="nav-item" data-type="file">
         <a href="/docs/03-features/theming/" class="nav-link">Theming</a>
       </li>
     </ul>
@@ -2520,7 +2548,7 @@ code.hljs {
   </nav>
       <article class="markdown-body">
         <h1 id="agent-skills" tabindex="-1">Agent Skills</h1>
-<p>The mdsvr repository ships three <a href="https://agentskills.io">agent skills</a> under <code>skills/</code>. An agent skill is a <code>SKILL.md</code> file plus supporting references that teaches a coding agent (Devin, Claude Code, Cursor, Windsurf, …) how to produce output that follows mdsvr conventions exactly — file naming, link format, frontmatter, callouts, and fenced blocks.</p>
+<p>The mdsvr repository ships four <a href="https://agentskills.io">agent skills</a> under <code>skills/</code>. An agent skill is a <code>SKILL.md</code> file plus supporting references that teaches a coding agent (Devin, Claude Code, Cursor, Windsurf, …) how to produce output that follows mdsvr conventions exactly — file naming, link format, frontmatter, callouts, and fenced blocks.</p>
 <div class="table-wrapper"><div class="table-toolbar"><button class="table-btn-fullscreen" type="button" title="Fullscreen table" aria-label="Fullscreen table"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 15 6 6"/><path d="m15 9 6-6"/><path d="M21 16v5h-5"/><path d="M21 8V3h-5"/><path d="M3 16v5h5"/><path d="M9 9 3 3"/></svg></button></div><table>
 <thead>
 <tr>
@@ -2541,6 +2569,11 @@ code.hljs {
 <td>“create a course”, “learning path”, “syllabus”, “tạo khóa học”, “lộ trình học”</td>
 </tr>
 <tr>
+<td><a href="https://github.com/satoshiman/mdsvr/tree/main/skills/mdsvr-slides"><code>mdsvr-slides</code></a></td>
+<td>A <code>```slide</code> presentation deck converted from an article or written from scratch</td>
+<td>“convert article to slides”, “make a slide deck”, “chuyển bài viết thành slide”, “viết slide”</td>
+</tr>
+<tr>
 <td><a href="https://github.com/satoshiman/mdsvr/tree/main/skills/mdsvr-to-epub"><code>mdsvr-to-epub</code></a></td>
 <td>A single EPUB 3 ebook from an mdsvr docs folder</td>
 <td>“convert the docs to epub”, “export this doc site as an ebook”</td>
@@ -2553,8 +2586,8 @@ code.hljs {
 <p>Paste this prompt to your agent and it will fetch and install the skills itself:</p>
 <div class="code-block-wrapper"><div class="code-block-container" data-code="Install the mdsvr agent skills from https://github.com/satoshiman/mdsvr.
 Clone or sparse-checkout the repo's `skills/` directory, then copy
-`markdown-for-mdsvr`, `mdsvr-course-generator`, and `mdsvr-to-epub` into
-the skills directory for your agent. Each folder must keep its SKILL.md
+`markdown-for-mdsvr`, `mdsvr-course-generator`, `mdsvr-slides`, and
+`mdsvr-to-epub` into the skills directory for your agent. Each folder must keep its SKILL.md
 and all `rules/`/`references/` files intact. If the install scope
 (project vs global) is not obvious, ask me before installing. Verify the
 skills are discoverable afterwards.
@@ -2589,8 +2622,8 @@ skills are discoverable afterwards.
   </div>
   <pre><code class="hljs language-text">Install the mdsvr agent skills from https://github.com/satoshiman/mdsvr.
 Clone or sparse-checkout the repo&#x27;s `skills/` directory, then copy
-`markdown-for-mdsvr`, `mdsvr-course-generator`, and `mdsvr-to-epub` into
-the skills directory for your agent. Each folder must keep its SKILL.md
+`markdown-for-mdsvr`, `mdsvr-course-generator`, `mdsvr-slides`, and
+`mdsvr-to-epub` into the skills directory for your agent. Each folder must keep its SKILL.md
 and all `rules/`/`references/` files intact. If the install scope
 (project vs global) is not obvious, ask me before installing. Verify the
 skills are discoverable afterwards.
@@ -2664,6 +2697,7 @@ cp -r skills/markdown-for-mdsvr ~/.agents/skills/
 <li>Page and folder structure planning before writing</li>
 <li>Mermaid diagrams (full v11 syntax reference in <code>rules/mermaid.md</code>)</li>
 <li><code>```quiz</code> interactive quizzes (<code>rules/quiz.md</code>)</li>
+<li><code>```slide</code> embedded presentations (<code>rules/slides.md</code>)</li>
 <li>LaTeX math via <code>$...$</code> / <code>$$...$$</code> / <code>```math</code> (<code>rules/math.md</code>)</li>
 <li>Learning content blocks — <code>```flashcard</code>, <code>```cloze</code>, <code>```timeline</code>, <code>```tabs</code>, <code>{{cN::answer}}</code>, <code>==highlights==</code>, task lists (<code>rules/learning-content-blocks.md</code>)</li>
 </ul>
@@ -2778,8 +2812,51 @@ getting started, configuration, API reference, and a troubleshooting page.
 </div></div>
 
 <p>The agent will ask a few short survey rounds before generating — answer them, confirm the brief, and it writes <code>./&lt;course-slug&gt;/</code> ready to serve.</p>
+<h2 id="mdsvr-slides" tabindex="-1">mdsvr-slides</h2>
+<p>Converts written content (a blog post, guide, report, lesson, release notes) into a <code>```slide</code> presentation deck embedded in a Markdown page, or authors a deck from scratch. The agent reads the source, proposes a slide-by-slide outline (layout per slide, what moves to speaker notes), writes the deck, then validates it with <code>--validate-md</code>.</p>
+<p><strong>What it covers:</strong></p>
+<ul>
+<li>The full <code>```slide</code> contract in <code>references/format-reference.md</code>: fence attributes, slide directives, slots, speaker notes, the nested-fence and setext-separator pitfalls</li>
+<li>Article-to-deck archetypes (explainer, tutorial, release notes, comparison, report) and a density budget for the fixed 1280x720 canvas in <code>references/deck-patterns.md</code></li>
+<li>Good/bad examples: pasted paragraphs vs bullets + notes, misplaced directives, <code>theme</code> inside a directive, everything-in-<code>default</code> layout</li>
+</ul>
+<p><strong>Example prompt:</strong></p>
+<div class="code-block-wrapper"><div class="code-block-container" data-code="chuyển docs/03-features/slides.md thành một deck slide 8 trang
+">
+  <div class="code-block-toolbar">
+    <button class="code-block-btn code-block-btn-copy" title="Copy code" aria-label="Copy code">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+      </svg>
+    </button>
+    <button class="code-block-btn code-block-btn-wrap" title="Wrap code" aria-label="Wrap code">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m16 16-3 3 3 3"/>
+        <path d="M3 12h14.5a1 1 0 0 1 0 7H13"/>
+        <path d="M3 19h6"/>
+        <path d="M3 5h18"/>
+      </svg>
+    </button>
+    <button class="code-block-btn code-block-btn-fullscreen" title="Fullscreen" aria-label="Fullscreen">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="m15 15 6 6"/>
+        <path d="m15 9 6-6"/>
+        <path d="M21 16v5h-5"/>
+        <path d="M21 8V3h-5"/>
+        <path d="M3 16v5h5"/>
+        <path d="m3 21 6-6"/>
+        <path d="M3 8V3h5"/>
+        <path d="M9 9 3 3"/>
+      </svg>
+    </button>
+  </div>
+  <pre><code class="hljs language-text">chuyển docs/03-features/slides.md thành một deck slide 8 trang
+</code></pre>
+</div></div>
+
 <h2 id="mdsvr-to-epub" tabindex="-1">mdsvr-to-epub</h2>
-<p>Converts an mdsvr docs folder into a single valid EPUB 3 ebook — cover, table of contents in sidebar order, embedded images. It understands mdsvr conventions: <code>README.md</code> directory indexes, <code>01-</code> ordering, extensionless internal links, <code>_mdsvr/settings.json</code> metadata, <code>.mdx</code> components, <code>```mermaid</code> (rendered to PNG), LaTeX math, and <code>```quiz</code> (converted to static Q&amp;A).</p>
+<p>Converts an mdsvr docs folder into a single valid EPUB 3 ebook — cover, table of contents in sidebar order, embedded images. It understands mdsvr conventions: <code>README.md</code> directory indexes, <code>01-</code> ordering, extensionless internal links, <code>_mdsvr/settings.json</code> metadata, <code>.mdx</code> components, <code>```mermaid</code> (rendered to PNG), LaTeX math, <code>```quiz</code> (converted to static Q&amp;A), and <code>```slide</code> decks (each slide becomes a static section; speaker notes are dropped).</p>
 <p><strong>Run directly:</strong></p>
 <div class="code-block-wrapper"><div class="code-block-container" data-code="python3 skills/mdsvr-to-epub/mdsvr_to_epub.py \
   --input docs \
@@ -2824,7 +2901,7 @@ getting started, configuration, API reference, and a troubleshooting page.
 </div></div>
 
 <p>Or let the agent run it — ask “convert this doc site to an epub” and it resolves the skill folder path itself.</p>
-<div class="callout callout-tip"><strong style="display: block; margin-bottom: 8px;">💡 Tip</strong><div>The three skills compose: generate docs or a course with the first two, serve it with <code>npx mdsvr</code>, then package it for e-readers with <code>mdsvr-to-epub</code>.</div></div>
+<div class="callout callout-tip"><strong style="display: block; margin-bottom: 8px;">💡 Tip</strong><div>The skills compose: generate docs or a course with the first two, turn key pages into decks with <code>mdsvr-slides</code>, serve it with <code>npx mdsvr</code>, then package it for e-readers with <code>mdsvr-to-epub</code>.</div></div>
 
       </article>
       <nav class="prev-next-nav">
@@ -2850,6 +2927,7 @@ getting started, configuration, API reference, and a troubleshooting page.
 </ul>
 <li class="toc-item"><a href="#markdown-for-mdsvr">markdown-for-mdsvr</a></li>
 <li class="toc-item"><a href="#mdsvr-course-generator">mdsvr-course-generator</a></li>
+<li class="toc-item"><a href="#mdsvr-slides">mdsvr-slides</a></li>
 <li class="toc-item"><a href="#mdsvr-to-epub">mdsvr-to-epub</a></li>
 </ul>
 </ul>
@@ -4116,6 +4194,8 @@ function initTabs() {
   });
 }
 
+
+
 // Initialize sidebar toggle on DOM ready
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', function() {
@@ -4131,6 +4211,7 @@ if (document.readyState === 'loading') {
     initTabs();
     initFlashcards();
     initClozes();
+    
   });
 } else {
   initSidebarState();
@@ -4145,6 +4226,7 @@ if (document.readyState === 'loading') {
   initTabs();
   initFlashcards();
   initClozes();
+  
 }
   </script>
 </body>

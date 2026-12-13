@@ -33,10 +33,10 @@
     <meta name="twitter:description" content="Customize the appearance of your documentation">
     <meta name="twitter:image" content="https://mdsvr.js.org/docs/public/assets/og/03-features/theming/index.jpg">
     <meta name="twitter:image:alt" content="Theming">
-    <meta property="article:published_time" content="2026-12-09">
-    <meta property="article:modified_time" content="2026-12-09">
+    <meta property="article:published_time" content="2026-12-13">
+    <meta property="article:modified_time" content="2026-12-13">
     <link rel="sitemap" type="application/xml" href="/docs/sitemap.xml">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"Theming","description":"Customize the appearance of your documentation","url":"https://mdsvr.js.org/docs/03-features/theming/","image":"https://mdsvr.js.org/docs/public/assets/og/03-features/theming/index.jpg","datePublished":"2026-12-09","dateModified":"2026-12-09"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://mdsvr.js.org/docs/"},{"@type":"ListItem","position":2,"name":"Features","item":"https://mdsvr.js.org/docs/03-features/"},{"@type":"ListItem","position":3,"name":"Theming","item":"https://mdsvr.js.org/docs/03-features/theming/"}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"Theming","description":"Customize the appearance of your documentation","url":"https://mdsvr.js.org/docs/03-features/theming/","image":"https://mdsvr.js.org/docs/public/assets/og/03-features/theming/index.jpg","datePublished":"2026-12-13","dateModified":"2026-12-13"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://mdsvr.js.org/docs/"},{"@type":"ListItem","position":2,"name":"Features","item":"https://mdsvr.js.org/docs/03-features/"},{"@type":"ListItem","position":3,"name":"Theming","item":"https://mdsvr.js.org/docs/03-features/theming/"}]}]}</script>
   
   
   
@@ -669,6 +669,30 @@ body {
 .markdown-body ul { list-style-type: disc; }
 .markdown-body ol { list-style-type: decimal; }
 .markdown-body li + li { margin-top: 0.25em; }
+.markdown-body dl { margin-top: 0; margin-bottom: 16px; }
+.markdown-body dt { font-weight: 600; margin-top: 16px; }
+.markdown-body dl > dt:first-child { margin-top: 0; }
+.markdown-body dd { margin-left: 2em; margin-bottom: 8px; }
+.markdown-body sup.footnote-ref a,
+.markdown-body sup a[data-footnote-ref] { text-decoration: none; }
+.markdown-body .footnotes {
+  margin-top: 24px;
+  font-size: 0.85em;
+  color: var(--text-muted);
+}
+.markdown-body .footnotes .footnote-item p,
+.markdown-body .footnotes li p { margin-bottom: 8px; }
+.markdown-body .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
 .markdown-body code {
   font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
   padding: 0.2em 0.4em;
@@ -2417,6 +2441,7 @@ code.hljs {
 }
 :root[data-theme="dark"] .hljs { background: var(--code-bg); }
 
+
   </style>
   
 </head>
@@ -2496,6 +2521,9 @@ code.hljs {
       </li>
       <li class="nav-item" data-type="file">
         <a href="/docs/03-features/seo/" class="nav-link">SEO</a>
+      </li>
+      <li class="nav-item" data-type="file">
+        <a href="/docs/03-features/slides/" class="nav-link">Slides</a>
       </li>
       <li class="nav-item active" data-type="file">
         <a href="/docs/03-features/theming/" class="nav-link active">Theming</a>
@@ -2984,7 +3012,7 @@ document.documentElement.setAttribute(&quot;data-theme&quot;, theme);
 
       </article>
       <nav class="prev-next-nav">
-        <a href="/docs/03-features/seo/" class="prev-next-card prev-card"><span class="prev-next-label">← Prev</span><span class="prev-next-title">SEO</span></a>
+        <a href="/docs/03-features/slides/" class="prev-next-card prev-card"><span class="prev-next-label">← Prev</span><span class="prev-next-title">Slides</span></a>
         <a href="/docs/04-reference/" class="prev-next-card next-card"><span class="prev-next-label">Next →</span><span class="prev-next-title">Reference</span></a>
       </nav>
       <footer class="footer">
@@ -4279,6 +4307,8 @@ function initTabs() {
   });
 }
 
+
+
 // Initialize sidebar toggle on DOM ready
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', function() {
@@ -4294,6 +4324,7 @@ if (document.readyState === 'loading') {
     initTabs();
     initFlashcards();
     initClozes();
+    
   });
 } else {
   initSidebarState();
@@ -4308,6 +4339,7 @@ if (document.readyState === 'loading') {
   initTabs();
   initFlashcards();
   initClozes();
+  
 }
   </script>
 </body>
