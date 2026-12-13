@@ -58,8 +58,11 @@ mdsvr [dir] [options]
 | `--validate-md` | Validate all markdown files and exit                         |
 | `--autofix`     | Auto-fix markdown validation errors (use with --validate-md) |
 | `--no-watch`    | Disable `settings.json` hot-reload                           |
+| `--no-update-check` | Skip the npm registry check for a newer release          |
 | `-v, --version` | Print version                                                |
 | `-h, --help`    | Print help                                                   |
+
+On startup (dev server, `--export`, `--validate-md`, `--validate`, `--init`) mdsvr compares the running version against `mdsvr@latest` on the npm registry and prints a one-line notice when a newer release exists. The check is asynchronous, never blocks startup, is cached for 24 hours in the user cache dir, and fails silently when offline.
 
 ### Examples
 
@@ -138,10 +141,11 @@ The `--autofix` flag automatically fixes broken links using fuzzy matching (e.g.
 
 ## Environment Variables
 
-| Variable | Description                                   |
-| -------- | --------------------------------------------- |
-| `PORT`   | Default port (if not specified with `--port`) |
-| `HOST`   | Default host (if not specified with `--host`) |
+| Variable                  | Description                                          |
+| ------------------------- | ---------------------------------------------------- |
+| `PORT`                    | Default port (if not specified with `--port`)        |
+| `HOST`                    | Default host (if not specified with `--host`)        |
+| `MDSVR_NO_UPDATE_CHECK`   | Set to `1` to disable the npm update check           |
 
 ### Exit Codes
 

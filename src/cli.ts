@@ -8,6 +8,11 @@ import {
   validateSettingsFile,
   generateDefaultSettings,
 } from "./settings/index.js";
+import {
+  checkForUpdate,
+  formatUpdateNotice,
+  type UpdateCheckResult,
+} from "./update-check.js";
 
 interface ParsedArgs {
   dir: string;
@@ -25,6 +30,7 @@ interface ParsedArgs {
   watchSettings: boolean;
   export: string | null;
   forceOg: boolean;
+  noUpdateCheck: boolean;
 }
 
 function parseArgs(argv: string[]): ParsedArgs {
@@ -44,6 +50,7 @@ function parseArgs(argv: string[]): ParsedArgs {
     watchSettings: true,
     export: null,
     forceOg: false,
+    noUpdateCheck: false,
   };
 
   for (let i = 0; i < argv.length; i++) {
@@ -84,6 +91,8 @@ function parseArgs(argv: string[]): ParsedArgs {
       }
     } else if (arg === "--force-og") {
       args.forceOg = true;
+    } else if (arg === "--no-update-check") {
+      args.noUpdateCheck = true;
     } else if (!arg.startsWith("--") && !arg.startsWith("-")) {
       args.dir = arg;
       args.dirSpecified = true;
@@ -110,6 +119,7 @@ Options:
   --validate-md      Validate all markdown files and exit
   --autofix          Auto-fix markdown validation errors (use with --validate-md)
   --no-watch         Disable _mdsvr/settings.json hot-reload
+  --no-update-check  Skip the npm registry check for a newer mdsvr release
   -v, --version      Print version
   -h, --help         Print this help
 
@@ -175,6 +185,25 @@ async function main(): Promise<void> {
     process.exit(0);
   }
 
+  // Kick off the npm update check early so it overlaps the real work. It
+  // never blocks startup: dev-server runs print the notice when the check
+  // resolves, one-shot commands await it right before exiting.
+  const updateCheck =
+    args.noUpdateCheck || process.env.MDSVR_NO_UPDATE_CHECK
+      ? null
+      : checkForUpdate({ currentVersion: await getVersion() });
+
+  const printUpdateNotice = (result: UpdateCheckResult) => {
+    if (!args.silent && result.updateAvailable) {
+      console.warn(`\n  ${formatUpdateNotice(result)}\n`);
+    }
+  };
+
+  const reportUpdateAndExit = async (code: number): Promise<never> => {
+    if (updateCheck) printUpdateNotice(await updateCheck);
+    process.exit(code);
+  };
+
   // If no directory specified, serve default-docs directory
   let dir = args.dir;
   if (!args.dirSpecified) {
@@ -192,10 +221,10 @@ async function main(): Promise<void> {
         `\n  ✔ Created ${args.dir}/_mdsvr/settings.json with defaults`,
       );
       console.log(`  ✔ Run \`npx mdsvr ${args.dir}\` to start\n`);
-      process.exit(0);
+      await reportUpdateAndExit(0);
     } catch (err) {
       console.error("Error:", err instanceof Error ? err.message : err);
-      process.exit(1);
+      await reportUpdateAndExit(1);
     }
   }
 
@@ -205,16 +234,16 @@ async function main(): Promise<void> {
       const result = await validateSettingsFile(absoluteDir);
       if (result.valid) {
         console.log(`\n  ✔ _mdsvr/settings.json is valid\n`);
-        process.exit(0);
+        await reportUpdateAndExit(0);
       } else {
         console.log(`\n  ✖ _mdsvr/settings.json has errors:`);
         result.errors?.forEach((e) => console.log(`    - ${e}`));
         console.log();
-        process.exit(1);
+        await reportUpdateAndExit(1);
       }
     } catch (err) {
       console.error("Error:", err instanceof Error ? err.message : err);
-      process.exit(1);
+      await reportUpdateAndExit(1);
     }
   }
 
@@ -267,7 +296,7 @@ async function main(): Promise<void> {
         } else {
           console.log(`\n  ✅ All markdown files are valid\n`);
         }
-        process.exit(0);
+        await reportUpdateAndExit(0);
       } else {
         console.log(
           `\n  ❌ Found ${hardErrors.length} validation error(s)` +
@@ -279,11 +308,11 @@ async function main(): Promise<void> {
           console.log(`\n  ✨ Auto-fixed ${result.fixed} error(s)\n`);
         }
         console.log();
-        process.exit(1);
+        await reportUpdateAndExit(1);
       }
     } catch (err) {
       console.error("Error:", err instanceof Error ? err.message : err);
-      process.exit(1);
+      await reportUpdateAndExit(1);
     }
   }
 
@@ -313,10 +342,10 @@ async function main(): Promise<void> {
       if (!args.silent) {
         console.log(`\n  ✔ Static site exported to: ${outputDir}\n`);
       }
-      process.exit(0);
+      await reportUpdateAndExit(0);
     } catch (err) {
       console.error("Export error:", err instanceof Error ? err.message : err);
-      process.exit(1);
+      await reportUpdateAndExit(1);
     }
   }
 
@@ -357,6 +386,10 @@ async function main(): Promise<void> {
 
       console.log(`\n  Hit Ctrl+C to stop.\n`);
     }
+
+    // Non-blocking: the notice lands after the banner once the registry
+    // check resolves (cached results resolve on the next microtask).
+    updateCheck?.then(printUpdateNotice);
 
     if (args.open) {
       await openBrowser(server.url);
