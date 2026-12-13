@@ -51,6 +51,7 @@ npx mdsvr ./docs
 | 🔍 [Search](./03-features/search)         | Built-in full-text search with keyboard shortcut (⌘K)          |
 | 📑 [Navigation](./03-features/navigation) | Auto-generated sidebar and table of contents                   |
 | 🔎 [SEO](./03-features/seo)               | Sitemap, RSS feed, Open Graph, and Twitter Cards               |
+| 🎬 [Slides](./03-features/slides)         | Presentations with layouts, transitions and speaker notes      |
 | ⚙️ [Settings](./02-settings/)              | Configure everything via settings.json                         |
 
 ## This docs structure for reference
@@ -72,7 +73,10 @@ docs/
 │   ├── search.md             # Search functionality
 │   ├── navigation.md         # Navigation features
 │   ├── seo.md                # SEO features
-│   └── mermaid.md            # Mermaid diagrams
+│   ├── mermaid.md            # Mermaid diagrams
+│   ├── math.md               # LaTeX math expressions
+│   ├── quiz.md               # Interactive quizzes
+│   └── slides.md             # Embedded presentations
 ├── 04-reference/                # API/Reference
 │   └── README.md             # CLI reference
 ├── 05-agent-skills/             # Agent skills for docs, courses, ebooks

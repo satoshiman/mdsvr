@@ -2,6 +2,7 @@
 import React from "react";
 import { renderQuizBlock } from "./quiz.js";
 import { renderMermaid } from "./mermaid.js";
+import { getSlidesRuntime, renderSlideBlock } from "./slides.js";
 import {
   renderClozeBlock,
   renderFlashcardBlock,
@@ -314,6 +315,46 @@ export function Timeline({ source }: SourceProps) {
   );
 }
 
+interface SlidesProps {
+  source: string;
+  /** Fence info string after `slide` (attribute grammar). */
+  info?: string;
+  /** 1-based deck index in the page, assigned by remarkSlides. */
+  index?: string;
+}
+
+export function Slides({ source, info = "", index = "1" }: SlidesProps) {
+  const rt = getSlidesRuntime();
+  const html =
+    rt &&
+    renderSlideBlock(source, info, {
+      settings: rt.settings,
+      mode: rt.mode,
+      deckIndex: parseInt(index, 10) || 1,
+      usedIds: rt.usedIds,
+      renderFragment: rt.renderFragment,
+    });
+  if (!html) {
+    // No runtime (or slides disabled): degrade to a plain code block.
+    return (
+      <pre>
+        <code>{source}</code>
+      </pre>
+    );
+  }
+  // The mdsvr-deck markers let renderMdx shield the deck's pre-rendered
+  // code/toolbar markup from the MDX post-processors; they are stripped
+  // again when the placeholder is restored, so output matches the .md
+  // pipeline byte-for-byte.
+  return (
+    <div
+      dangerouslySetInnerHTML={{
+        __html: `<!--mdsvr-deck-->${html}<!--/mdsvr-deck-->`,
+      }}
+    />
+  );
+}
+
 function escapeHtml(text: string): string {
   const map: Record<string, string> = {
     "&": "&amp;",
@@ -340,4 +381,5 @@ export const builtinComponents = {
   Flashcard,
   Cloze,
   Timeline,
+  Slides,
 };

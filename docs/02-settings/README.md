@@ -218,11 +218,46 @@ Enable MDX support and configure available components:
       "Accordion": true,
       "Badge": true,
       "Mermaid": true,
-      "Quiz": true
+      "Quiz": true,
+      "Flashcard": true,
+      "Cloze": true,
+      "Timeline": true,
+      "Slides": true
     }
   }
 }
 ```
+
+### Slides
+
+Configure embedded presentations (` ```slide ` fenced blocks):
+
+```json
+{
+  "slides": {
+    "enabled": true,
+    "theme": "auto",
+    "ratio": "16:9",
+    "layout": "default",
+    "transition": "slide",
+    "fit": false,
+    "notes": "auto"
+  }
+}
+```
+
+| Key          | Values                                                            | Default     |
+| ------------ | ----------------------------------------------------------------- | ----------- |
+| `enabled`    | `true`, `false` — `false` renders slide fences as code blocks     | `true`      |
+| `theme`      | `auto`, `academic`, `dark`, `editorial`, `corporate`, `developer` | `auto`      |
+| `ratio`      | `16:9` (1280x720), `4:3` (1024x768)                               | `16:9`      |
+| `layout`     | `default`, `cover`, `section`, `center`, `two-cols`, `three-cols`, `image-left`, `image-right`, `media`, `quote`, `full` | `default` |
+| `transition` | `none`, `fade`, `slide`, `zoom`                                   | `slide`     |
+| `valign`     | `top`, `center`, `bottom` — vertical anchor for underfilled slides | per layout |
+| `fit`        | `true`, `false` — shrink slide text until content fits the canvas | `false`     |
+| `notes`      | `auto`, `include`, `strip` — `auto` strips notes on static export | `auto`      |
+
+Each value can be overridden per deck (fence attributes) and per slide (`<!-- slide ... -->` directive): directive > fence > settings > default. See [Slides](../03-features/slides).
 
 ### Files
 
@@ -426,7 +461,11 @@ Here's a complete `_mdsvr/settings.json` with all available options:
       "Accordion": true,
       "Badge": true,
       "Mermaid": true,
-      "Quiz": true
+      "Quiz": true,
+      "Flashcard": true,
+      "Cloze": true,
+      "Timeline": true,
+      "Slides": true
     }
   },
   "footer": {

@@ -130,6 +130,7 @@ export type {
   Files,
   DirListing,
   Mdx,
+  Slides,
   Footer,
   Generate,
 } from "./schema.js";

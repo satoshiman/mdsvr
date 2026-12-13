@@ -50,6 +50,8 @@ npx mdsvr ./docs
 
 Serve `.md` and `.mdx` files as fully rendered HTML pages. MDX support enables interactive React components inline with your content — callouts, steps, tabs, code groups, and more — all processed server-side with zero client-side framework required.
 
+Both pipelines also render GitHub-style extras beyond CommonMark: emoji shortcodes (`:smile:`), definition lists (`Term` / `: Definition`), footnotes (`[^n]`), task lists, `==highlight==` marks and `{{cN::cloze}}` deletions.
+
 ### Site Settings (`_mdsvr/settings.json`)
 
 Place a `_mdsvr/settings.json` in your docs root to configure everything: site title, description, language, accent color, theme, navigation, search, SEO, and MDX. Validated against a JSON Schema. Hot-reloads automatically when changed — no server restart needed.
@@ -173,6 +175,7 @@ Options:
   --validate-md      Validate all markdown files and exit
   --autofix          Auto-fix markdown validation errors (use with --validate-md)
   --no-watch         Disable _mdsvr/settings.json hot-reload
+  --no-update-check  Skip the npm registry check for a newer mdsvr release
   -v, --version      Print version
   -h, --help         Print this help
 ```

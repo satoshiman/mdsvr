@@ -1,11 +1,19 @@
 import MarkdownIt from "markdown-it";
+import type Token from "markdown-it/lib/token.mjs";
 import markdownItAnchor from "markdown-it-anchor";
+import markdownItDeflist from "markdown-it-deflist";
+import markdownItFootnote from "markdown-it-footnote";
+import { bare as markdownItEmoji } from "markdown-it-emoji";
 import hljs from "highlight.js";
 import matter from "gray-matter";
 import type { Settings } from "../settings/index.js";
+import type { RenderMode } from "../types.js";
+import { SettingsSchema } from "../settings/index.js";
 import { slugify } from "./slugify.js";
 import { mathPlugin } from "./math.js";
+import { emojiDefs } from "./emoji.js";
 import { renderQuizBlock } from "./quiz.js";
+import { renderSlideBlock } from "./slides.js";
 import { renderMermaid } from "./mermaid.js";
 import {
   inlineMarksPlugin,
@@ -77,6 +85,23 @@ export function convertTaskLists(html: string): string {
 }
 
 export type { TocItem };
+
+/**
+ * Fragment renderer shared by the MDX <Slides> component so slot markdown
+ * produces byte-identical HTML in both pipelines (D2: slots always render
+ * through markdown-it, never nested JSX).
+ */
+export function createSlideFragmentRenderer(
+  settings: Settings,
+  mode: RenderMode,
+): (markdown: string, headingIdPrefix: string) => string {
+  return (markdown, headingIdPrefix) =>
+    createMarkdownIt({
+      settings,
+      mode,
+      slidePrefix: headingIdPrefix,
+    }).render(markdown);
+}
 
 export interface MarkdownResult {
   html: string;
@@ -156,13 +181,53 @@ export function wrapStandaloneImages(html: string): string {
   );
 }
 
+export interface MarkdownRenderOptions {
+  /** "dynamic" (HTTP server) or "static" (export); defaults to "dynamic". */
+  mode?: RenderMode;
+}
+
+interface CreateMarkdownItOptions {
+  settings: Settings;
+  mode: RenderMode;
+  /**
+   * When set, this instance renders slide slot fragments: heading ids get
+   * this prefix plus a data-slide-heading marker (kept out of the page
+   * TOC), and ```slide fences fall back to code blocks (no nested decks).
+   */
+  slidePrefix?: string;
+}
+
 // Create markdown-it instance with the shared highlight/table/callout rules.
-function createMarkdownIt(): MarkdownIt {
+function createMarkdownIt(opts: CreateMarkdownItOptions): MarkdownIt {
+  // Per-page deck state; a fresh instance is built per render so the
+  // counters never leak across pages.
+  const deckState = { count: 0, usedIds: new Set<string>() };
+
+  const renderSlideFragment = (markdown: string, headingIdPrefix: string) =>
+    createMarkdownIt({
+      settings: opts.settings,
+      mode: opts.mode,
+      slidePrefix: headingIdPrefix,
+    }).render(markdown);
+
   const md = new MarkdownIt({
     html: true,
     linkify: true,
     typographer: true,
-    highlight: (str: string, lang: string): string => {
+    highlight: (str: string, lang: string, attrs: string): string => {
+      // Slide decks render to a presentation div. Disabled or nested decks
+      // fall through to the plain code-block path.
+      if (lang === "slide" && !opts.slidePrefix) {
+        const html = renderSlideBlock(str, attrs ?? "", {
+          settings: opts.settings,
+          mode: opts.mode,
+          deckIndex: ++deckState.count,
+          usedIds: deckState.usedIds,
+          renderFragment: renderSlideFragment,
+        });
+        if (html !== null) return html;
+      }
+
       // Quiz blocks render to a <div> that the fence rule passes through
       if (lang === "quiz") {
         return renderQuizBlock(str);
@@ -232,7 +297,16 @@ function createMarkdownIt(): MarkdownIt {
 
   md.use(markdownItAnchor, {
     permalink: false,
-    slugify,
+    slugify: opts.slidePrefix
+      ? (s: string) => `${opts.slidePrefix}${slugify(s)}`
+      : slugify,
+    // Headings inside slide fragments get a marker so extractToc can keep
+    // them out of the page TOC (D7).
+    callback: opts.slidePrefix
+      ? (token: Token) => {
+          token.attrSet("data-slide-heading", "");
+        }
+      : undefined,
   });
 
   // Emit highlight() output verbatim. markdown-it's default fence/code_block
@@ -242,9 +316,13 @@ function createMarkdownIt(): MarkdownIt {
   // wraps rules.fence and delegates non-math blocks to the rule found here.
   md.renderer.rules.fence = (tokens, idx, options) => {
     const token = tokens[idx];
-    const langName = token.info ? token.info.trim().split(/\s+/g)[0] : "";
+    const info = token.info ? token.info.trim() : "";
+    const langName = info.split(/\s+/g)[0] ?? "";
+    // Everything after the lang name is the attribute string (```slide
+    // theme="dark" ...), forwarded to highlight() as the third argument.
+    const attrs = info.slice(langName.length).trim();
     const highlighted = options.highlight
-      ? options.highlight(token.content, langName, "") ||
+      ? options.highlight(token.content, langName, attrs) ||
         md.utils.escapeHtml(token.content)
       : md.utils.escapeHtml(token.content);
     if (/^<(?:pre|div)[\s>]/.test(highlighted)) {
@@ -264,6 +342,12 @@ function createMarkdownIt(): MarkdownIt {
     return `<pre><code>${highlighted}</code></pre>\n`;
   };
 
+  // `bare` + the full gemoji map: `:shortcode:` only, no emoticon shortcuts
+  // like `:)`, matching GitHub behavior.
+  md.use(markdownItEmoji, { defs: emojiDefs });
+  md.use(markdownItDeflist);
+  md.use(markdownItFootnote);
+
   md.use(mathPlugin);
 
   // {{cN::answer}} cloze deletions and ==highlight== inline marks
@@ -279,13 +363,17 @@ function createMarkdownIt(): MarkdownIt {
 export function renderMarkdown(
   content: string,
   settings: Settings,
+  options?: MarkdownRenderOptions,
 ): MarkdownResult {
   // Parse frontmatter
   const parsed = matter(content);
   const frontmatter = parsed.data as Record<string, unknown>;
 
   // Render markdown
-  const md = createMarkdownIt();
+  const md = createMarkdownIt({
+    settings,
+    mode: options?.mode ?? "dynamic",
+  });
   let html = md.render(parsed.content);
 
   // Convert GitHub-style callouts
@@ -309,7 +397,10 @@ export function renderMarkdown(
 
 // For V1 compatibility - simple render without frontmatter extraction
 export function renderMarkdownSimple(content: string): string {
-  const md = createMarkdownIt();
+  const md = createMarkdownIt({
+    settings: SettingsSchema.parse({}),
+    mode: "dynamic",
+  });
   let html = md.render(content);
 
   // Convert GitHub-style callouts

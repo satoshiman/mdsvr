@@ -58,8 +58,11 @@ mdsvr [dir] [options]
 | `--validate-md` | Validate all markdown files and exit                         |
 | `--autofix`     | Auto-fix markdown validation errors (use with --validate-md) |
 | `--no-watch`    | Disable `settings.json` hot-reload                           |
+| `--no-update-check` | Skip the npm registry check for a newer release          |
 | `-v, --version` | Print version                                                |
 | `-h, --help`    | Print help                                                   |
+
+On startup (dev server, `--export`, `--validate-md`, `--validate`, `--init`) mdsvr compares the running version against `mdsvr@latest` on the npm registry and prints a one-line notice when a newer release exists. The check is asynchronous, never blocks startup, is cached for 24 hours in the user cache dir, and fails silently when offline.
 
 ### Examples
 
@@ -130,21 +133,25 @@ Checks all markdown files for:
 - 📝 Heading hierarchy issues
 - 📌 Missing H1 headings
 - 🖼️ Missing assets (images, fonts, etc.)
+- 🎬 Invalid ` ```slide ` decks (bad attributes, early-closed fences, misplaced directives)
 
-The `--autofix` flag automatically fixes broken links using fuzzy matching (e.g., `traget.md` → `target.md`).
+Findings come in two severities: **errors** fail validation, **warnings** (`⚠`) are reported but keep `--validate-md` green — for example a slide `---` separator that looks like a setext heading.
+
+The `--autofix` flag automatically fixes broken links using fuzzy matching (e.g., `traget.md` → `target.md`), inserts blank lines before setext-looking slide separators, and lengthens a slide fence closed early by a nested code fence when the real close line is unambiguous.
 
 ## Environment Variables
 
-| Variable | Description                                   |
-| -------- | --------------------------------------------- |
-| `PORT`   | Default port (if not specified with `--port`) |
-| `HOST`   | Default host (if not specified with `--host`) |
+| Variable                  | Description                                          |
+| ------------------------- | ---------------------------------------------------- |
+| `PORT`                    | Default port (if not specified with `--port`)        |
+| `HOST`                    | Default host (if not specified with `--host`)        |
+| `MDSVR_NO_UPDATE_CHECK`   | Set to `1` to disable the npm update check           |
 
 ### Exit Codes
 
 | Code | Meaning                    |
 | ---- | -------------------------- |
-| `0`  | Success                    |
+| `0`  | Success (validation warnings do not change the exit code) |
 | `1`  | General error              |
 | `2`  | Invalid arguments          |
 | `3`  | Settings validation failed |

@@ -17,13 +17,22 @@ import {
   renderBlockInline,
   renderClozeClose,
   renderClozeOpen,
+  renderSummaryMarkdown,
 } from "./content-blocks.js";
 import {
   convertGithubCallouts,
+  convertTaskLists,
+  createSlideFragmentRenderer,
   renderCodeBlockWithToolbar,
   wrapTables,
   wrapStandaloneImages,
+  type MarkdownRenderOptions,
 } from "./markdown.js";
+import {
+  setSlidesRuntime,
+  type SlidesRuntime,
+} from "./slides.js";
+import { emojify } from "./emoji.js";
 
 interface MdastNode {
   type: string;
@@ -49,6 +58,37 @@ function remarkQuiz() {
         node.name = "Quiz";
         node.attributes = [
           { type: "mdxJsxAttribute", name: "source", value: node.value ?? "" },
+        ];
+        node.children = [];
+        delete node.lang;
+        delete node.meta;
+        delete node.value;
+        return;
+      }
+      node.children?.forEach(walk);
+    };
+    walk(tree);
+  };
+}
+
+// ```slide fences map to <Slides source info index> elements; the Slides
+// component re-renders the body through the shared slide renderer so .mdx
+// output matches .md exactly (D2: slot content always goes through
+// markdown-it, never nested JSX).
+function remarkSlides(counter: { count: number }) {
+  return (tree: MdastNode) => {
+    const walk = (node: MdastNode) => {
+      if (node.type === "code" && node.lang === "slide") {
+        node.type = "mdxJsxFlowElement";
+        node.name = "Slides";
+        node.attributes = [
+          { type: "mdxJsxAttribute", name: "source", value: node.value ?? "" },
+          { type: "mdxJsxAttribute", name: "info", value: node.meta ?? "" },
+          {
+            type: "mdxJsxAttribute",
+            name: "index",
+            value: String(++counter.count),
+          },
         ];
         node.children = [];
         delete node.lang;
@@ -331,6 +371,122 @@ function remarkInlineMarks() {
   };
 }
 
+// `:shortcode:` replacements share the markdown-it-emoji map so .md and .mdx
+// pages produce the same glyphs.
+function remarkEmoji() {
+  return (tree: MdastNode) => {
+    const walk = (node: MdastNode) => {
+      if (node.type === "text" && node.value?.includes(":")) {
+        node.value = emojify(node.value);
+      }
+      node.children?.forEach(walk);
+    };
+    walk(tree);
+  };
+}
+
+const DEFLIST_MARKER_RE = /^ {0,3}[:~][ \t]+/;
+
+/**
+ * GFM has no definition lists, so `Term\n: Definition` reaches remark as a
+ * plain paragraph. This splits such paragraphs into <dl>/<dt>/<dd> elements
+ * matching markdown-it-deflist semantics: the first line is the term, each
+ * `:`/`~` line opens a definition and later plain lines continue it. Returns
+ * null when the paragraph is not a definition list.
+ */
+function splitDeflistParagraph(paragraph: MdastNode): MdastNode[] | null {
+  const lines: MdastNode[][] = [[]];
+  const pushToLine = (n: MdastNode) => {
+    if (n.type !== "text" || n.value) lines[lines.length - 1].push(n);
+  };
+  for (const child of paragraph.children ?? []) {
+    if (child.type === "break") {
+      lines.push([]);
+      continue;
+    }
+    if (child.type === "text" && child.value?.includes("\n")) {
+      child.value.split("\n").forEach((part, i) => {
+        if (i > 0) lines.push([]);
+        pushToLine({ type: "text", value: part });
+      });
+      continue;
+    }
+    pushToLine(child);
+  }
+
+  const isDefLine = (line: MdastNode[]) =>
+    line[0]?.type === "text" && DEFLIST_MARKER_RE.test(line[0].value ?? "");
+
+  // The term must come first and the second line must open a definition;
+  // extra term lines mean this is not a deflist (markdown-it rule).
+  if (lines.length < 2 || isDefLine(lines[0]) || !isDefLine(lines[1])) {
+    return null;
+  }
+
+  const items: MdastNode[] = [
+    {
+      type: "mdxJsxFlowElement",
+      name: "dt",
+      attributes: [],
+      children: lines[0],
+    },
+  ];
+  let currentDd: MdastNode | null = null;
+  for (const line of lines.slice(1)) {
+    if (isDefLine(line)) {
+      const first = line[0];
+      first.value = first.value!.replace(DEFLIST_MARKER_RE, "");
+      currentDd = {
+        type: "mdxJsxFlowElement",
+        name: "dd",
+        attributes: [],
+        children: first.value ? line : line.slice(1),
+      };
+      items.push(currentDd);
+    } else if (currentDd) {
+      // Plain lines after a marker join the open definition, separated by a
+      // newline like markdown-it's <dd> continuation lines.
+      currentDd.children!.push({ type: "text", value: "\n" }, ...line);
+    } else {
+      return null;
+    }
+  }
+  return items;
+}
+
+// Converts deflist paragraphs into a single <dl>; consecutive deflist
+// paragraphs merge into the same list, like markdown-it-deflist's items.
+function remarkDeflist() {
+  return (tree: MdastNode) => {
+    const walk = (node: MdastNode) => {
+      if (!node.children) return;
+      const out: MdastNode[] = [];
+      for (const child of node.children) {
+        const items =
+          child.type === "paragraph" ? splitDeflistParagraph(child) : null;
+        if (!items) {
+          out.push(child);
+          continue;
+        }
+        const prev = out[out.length - 1];
+        if (prev?.type === "mdxJsxFlowElement" && prev.name === "dl") {
+          prev.children!.push(...items);
+        } else {
+          out.push({
+            type: "mdxJsxFlowElement",
+            name: "dl",
+            attributes: [],
+            children: items,
+          });
+        }
+      }
+      node.children = out;
+      node.children.forEach(walk);
+    };
+    walk(tree);
+  };
+}
+
 function escapeCode(text: string): string {
   const map: Record<string, string> = {
     "&": "&amp;",
@@ -393,10 +549,12 @@ export interface MdxRenderResult {
 export async function renderMdx(
   content: string,
   settings: Settings,
+  options?: MarkdownRenderOptions,
 ): Promise<MdxRenderResult> {
   if (!settings.mdx.enabled) {
     throw new Error("MDX is disabled in settings");
   }
+  const mode = options?.mode ?? "dynamic";
 
   const remarkPlugins: CompileOptions["remarkPlugins"] = [
     remarkGfm,
@@ -410,6 +568,13 @@ export async function renderMdx(
     remarkPlugins.push(remarkQuiz);
   }
 
+  // Same gating for slide decks: component opt-out or slides disabled
+  // leaves the fence as an ordinary code block.
+  const slideCounter = { count: 0 };
+  if (settings.mdx.components["Slides"] !== false && settings.slides.enabled) {
+    remarkPlugins.push([remarkSlides, slideCounter]);
+  }
+
   // Same per-component gating for the content-block fences.
   const enabledBlockFences = new Set(
     Object.entries(FENCE_COMPONENTS)
@@ -419,7 +584,7 @@ export async function renderMdx(
   if (enabledBlockFences.size > 0) {
     remarkPlugins.push([remarkContentBlocks, enabledBlockFences]);
   }
-  remarkPlugins.push(remarkInlineMarks);
+  remarkPlugins.push(remarkDeflist, remarkEmoji, remarkInlineMarks);
 
   const compiled = await compile(protectClozeInline(content), {
     outputFormat: "function-body",
@@ -446,18 +611,53 @@ export async function renderMdx(
     }
   }
 
-  // Render to static HTML with built-in components injected
-  let html = renderToStaticMarkup(
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    (MDXContent as any)({ components: enabledComponents }),
-  );
+  // Render to static HTML with built-in components injected. SlidesRuntime
+  // carries settings/mode/ids to <Slides> components during the synchronous
+  // render.
+  const slideRuntime: SlidesRuntime = {
+    settings,
+    mode,
+    usedIds: new Set<string>(),
+    renderFragment: createSlideFragmentRenderer(settings, mode),
+  };
+  setSlidesRuntime(slideRuntime);
+  let html: string;
+  try {
+    html = renderToStaticMarkup(
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      (MDXContent as any)({ components: enabledComponents }),
+    );
+  } finally {
+    setSlidesRuntime(null);
+  }
 
   // Shared post-processing so .mdx output matches .md: GitHub + triple-colon
   // callouts, syntax-highlighted code blocks with toolbar, wrapped tables.
   html = convertGithubCallouts(html);
+
+  // Slide decks are already fully rendered by markdown-it inside <Slides>;
+  // extracting them around highlightCodeBlocks/wrapTables prevents double
+  // toolbars while keeping callouts/figures/task lists uniform with .md.
+  const decks: string[] = [];
+  html = html.replace(
+    /<div><!--mdsvr-deck-->([\s\S]*?)<!--\/mdsvr-deck--><\/div>/g,
+    (_match, inner: string) => {
+      decks.push(inner);
+      return `<div data-mdsvr-deck-placeholder="${decks.length - 1}"></div>`;
+    },
+  );
   html = highlightCodeBlocks(html);
   html = wrapTables(html);
+  html = html.replace(
+    /<div data-mdsvr-deck-placeholder="(\d+)"><\/div>/g,
+    (_match, i: string) => decks[Number(i)],
+  );
+
   html = wrapStandaloneImages(html);
+  // Task lists and <summary> markdown inside slide slots need the same
+  // post-passes the .md pipeline applies to the whole page.
+  html = convertTaskLists(html);
+  html = renderSummaryMarkdown(html);
   html = restoreClozeInline(html);
 
   const toc = extractToc(html);

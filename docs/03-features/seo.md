@@ -406,7 +406,7 @@ The generated `Sitemap:` line is only included when an absolute sitemap URL can 
 mdsvr generates two files for LLM consumers (see [llmstxt.org](https://llmstxt.org)), enabled by default:
 
 - `/llms.txt` — a Markdown index of every page: the site title, a blockquote summary, then link lists grouped by top-level section with page descriptions. Links are absolute when `site.baseUrl` (or the request origin in serve mode) is available.
-- `/llms-full.txt` — the full Markdown source of every page, each preceded by its title and canonical URL so chunks stay attributable.
+- `/llms-full.txt` — the full Markdown source of every page, each preceded by its title and canonical URL so chunks stay attributable. Speaker notes inside ` ```slide ` decks are removed unless `slides.notes: "include"`.
 
 `noindex` pages are excluded from both files. To write your own, place a non-empty `llms.txt` or `llms-full.txt` in the docs root — custom files always win (same convention as `robots.txt`).
 

@@ -37,6 +37,8 @@ Before generating files, extract from the user's request:
 8. **Study aids needed?** — if the doc set teaches content the reader should
    memorize or review (flashcards, cloze/fill-in-the-blank, timelines, tabbed
    variants, `==highlights==`, task lists), read `rules/learning-content-blocks.md`.
+9. **Slides needed?** — if a page should embed a presentation, read
+   `rules/slides.md` for the ` ```slide ` block contract.
 
 If any of these are unclear, ask ONE focused question before proceeding.
 
@@ -270,3 +272,7 @@ After `present_files`, write a short message in chat containing:
   ` ```cloze `, ` ```timeline `, ` ```tabs ` JSON fences, inline `{{cN::answer}}`
   cloze deletions, `==highlight==`, and task-list checkboxes. Read this whenever
   the doc set teaches memorizable content.
+- `rules/slides.md` — ` ```slide ` presentation blocks added in 2.10.0: fence
+  attributes, slide directives, slots, speaker notes, layouts/themes, and the
+  nested-fence and setext-separator pitfalls. Read this whenever a page should
+  embed a slide deck.

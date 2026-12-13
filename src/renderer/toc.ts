@@ -117,6 +117,11 @@ export function extractToc(html: string): TocItem[] {
   const regex = /<h([1-6])[^>]*id="([^"]+)"[^>]*>([\s\S]*?)<\/h\1>/gi;
   let match;
   while ((match = regex.exec(html)) !== null) {
+    // Headings inside a slide deck carry data-slide-heading and belong to
+    // the presentation, not the page TOC. Screen-reader-only headings like
+    // remark-gfm's "Footnotes" section label are skipped the same way.
+    if (match[0].includes("data-slide-heading")) continue;
+    if (match[0].includes("sr-only")) continue;
     const level = parseInt(match[1], 10);
     const slug = match[2];
     toc.push({

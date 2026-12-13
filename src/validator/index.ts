@@ -8,6 +8,12 @@ import {
   parseContentBlock,
   type JsonBlockLang,
 } from "../renderer/content-blocks.js";
+import {
+  findSlideFences,
+  parseSlideBlock,
+  resolveDeckConfig,
+  resolveSlideConfig,
+} from "../renderer/slides.js";
 import { fencedCodeLines } from "../markdown-fences.js";
 
 export interface ValidationError {
@@ -27,12 +33,19 @@ export interface ValidationError {
     | "filename-with-dots"
     | "outside-root"
     | "invalid-quiz"
-    | "invalid-content-block";
+    | "invalid-content-block"
+    | "invalid-slides";
   message: string;
   suggestion?: string;
   autofix?: string;
+  /** Insert `autofix` as a new line before `line` instead of replacing it. */
+  autofixInsert?: boolean;
+  /** Extra line replacements applied together with `autofix`. */
+  autofixExtra?: { line: number; text: string }[];
   original?: string;
   icon?: string;
+  /** Diagnostics that should not fail validation. Default: "error". */
+  severity?: "error" | "warning";
 }
 
 export interface ValidationResult {
@@ -1004,6 +1017,120 @@ function validateContentBlocks(
 }
 
 /**
+ * Validate ```slide fenced blocks. Diagnostics come from the same
+ * `parseSlideBlock` the renderer uses, mapped to file line numbers.
+ * Two safe autofixes: insert a blank line before a `---` that looks like a
+ * setext underline, and lengthen the slide fence when a nested code fence
+ * closed it early (only when the real bare close line is unambiguous).
+ */
+const FENCE_LEVEL_DIAG_CODES = new Set([
+  "invalid-attribute",
+  "unknown-attribute",
+  "invalid-id",
+]);
+
+function validateSlideBlocks(
+  content: string,
+  filePath: string,
+  rootDir: string,
+): ValidationError[] {
+  const errors: ValidationError[] = [];
+  const rel = path.relative(rootDir, filePath);
+  const lines = content.split("\n");
+  const defaults = {
+    theme: "academic",
+    ratio: "16:9",
+    layout: "default",
+    transition: "slide",
+  } as const;
+
+  for (const fence of findSlideFences(content)) {
+    const body = lines.slice(fence.bodyStart, fence.bodyEnd).join("\n");
+    const parsed = parseSlideBlock(body, fence.info);
+    const deckRes = resolveDeckConfig(parsed.fenceAttrs, defaults);
+    const hasFenceInfo = fence.info !== "";
+    const line0IsDirective = /^\s*<!--\s*slide\b/.test(
+      lines[fence.bodyStart] ?? "",
+    );
+    const toError = (
+      d: (typeof parsed.diagnostics)[number],
+      fenceLevel: boolean,
+    ): ValidationError => ({
+      file: rel,
+      line: fenceLevel ? fence.openLine + 1 : fence.bodyStart + d.line + 1,
+      type: "invalid-slides",
+      severity: d.severity,
+      message: d.message,
+      icon: "🎬",
+    });
+
+    for (const d of parsed.diagnostics) {
+      // Attribute diagnostics at body line 0 come from the fence info
+      // string, unless the info string is empty and a slide directive sits
+      // on the first body line.
+      const fenceLevel =
+        d.line === 0 &&
+        FENCE_LEVEL_DIAG_CODES.has(d.code) &&
+        !(!hasFenceInfo && line0IsDirective);
+      const err = toError(d, fenceLevel);
+
+      // Safe autofix 1: blank line before a setext-looking separator.
+      if (d.code === "setext-separator") {
+        err.autofix = "";
+        err.autofixInsert = true;
+        err.suggestion =
+          "Insert a blank line before this separator (or run autofix)";
+      }
+
+      // Safe autofix 2: lengthen the slide fence past the longest nested
+      // fence when the true close line is the next bare fence marker before
+      // any heading or info-string fence.
+      if (d.code === "unclosed-fence" && fence.closeLine !== -1) {
+        let realClose = -1;
+        for (let j = fence.closeLine + 1; j < lines.length; j++) {
+          const l = lines[j];
+          if (/^\s*#/.test(l)) break;
+          const fm = l.match(/^\s*(`{3,}|~{3,})(.*)$/);
+          if (fm) {
+            if (fm[2].trim() === "") {
+              realClose = j;
+            }
+            break;
+          }
+        }
+        const openMatch = lines[fence.openLine].match(/^\s*(`{3,}|~{3,})(.*)$/);
+        if (realClose !== -1 && openMatch) {
+          let nestedMax = 0;
+          for (const l of body.split("\n")) {
+            const m = l.match(/^\s*(`{3,}|~{3,})/);
+            if (m) nestedMax = Math.max(nestedMax, m[1].length);
+          }
+          const marker = openMatch[1][0].repeat(
+            Math.max(openMatch[1].length, nestedMax) + 1,
+          );
+          err.line = fence.openLine + 1;
+          err.autofix = `${marker}slide${fence.info ? ` ${fence.info}` : ""}`;
+          err.autofixExtra = [{ line: realClose + 1, text: marker }];
+          err.suggestion =
+            "Lengthen the slide fence (e.g. ```` or ~~~) so the nested fence stays inside (or run autofix)";
+        }
+      }
+      errors.push(err);
+    }
+    // Deck-level resolution diagnostics point at the fence open line.
+    for (const d of deckRes.diagnostics) {
+      errors.push(toError(d, true));
+    }
+    for (const slide of parsed.slides) {
+      for (const d of resolveSlideConfig(slide, deckRes.config).diagnostics) {
+        errors.push(toError(d, false));
+      }
+    }
+  }
+  return errors;
+}
+
+/**
  * Validate markdown structure
  */
 function validateStructure(
@@ -1206,12 +1333,14 @@ export async function validateMarkdown(
       : [];
     // Content-block errors are content errors, not structural — always checked.
     const blockErrors = validateContentBlocks(content, filePath, rootDir);
+    const slideErrors = validateSlideBlocks(content, filePath, rootDir);
 
     errors.push(
       ...linkErrors,
       ...assetErrors,
       ...structureErrors,
       ...blockErrors,
+      ...slideErrors,
     );
 
     // Apply autofix if enabled
@@ -1290,6 +1419,26 @@ export async function validateMarkdown(
         }
       }
 
+      // Fix slide errors: single-line replaces, line inserts, and paired
+      // fence open/close rewrites. Apply in descending line order.
+      const slideFixes = slideErrors.filter((e) => e.autofix !== undefined);
+      if (slideFixes.length > 0) {
+        const lines = newContent.split("\n");
+        for (const error of [...slideFixes].sort((a, b) => b.line - a.line)) {
+          if (error.autofixInsert) {
+            lines.splice(error.line - 1, 0, error.autofix!);
+          } else {
+            lines[error.line - 1] = error.autofix!;
+          }
+          for (const extra of error.autofixExtra ?? []) {
+            lines[extra.line - 1] = extra.text;
+          }
+          hasFixes = true;
+          fixed++;
+        }
+        newContent = lines.join("\n");
+      }
+
       if (hasFixes) {
         await fs.writeFile(filePath, newContent, "utf-8");
       }
@@ -1297,7 +1446,7 @@ export async function validateMarkdown(
   }
 
   return {
-    valid: errors.length === 0,
+    valid: !errors.some((e) => (e.severity ?? "error") === "error"),
     errors,
     fixed,
   };

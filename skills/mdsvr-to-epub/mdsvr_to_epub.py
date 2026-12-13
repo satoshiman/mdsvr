@@ -687,6 +687,161 @@ def transform_content_blocks(md_text: str, file_stem: str) -> str:
     return _apply_outside_fences(md_text, lambda seg: seg, _fence_fn)
 
 
+# ---------------------------------------------------------------------------
+# Slide decks (```slide) -> static sections. EPUB is not interactive: each
+# slide becomes a ### section, directives/slot markers are unwrapped and
+# speaker notes are dropped.
+# ---------------------------------------------------------------------------
+
+_FENCE_LINE_RE = re.compile(r"^\s*(`{3,}|~{3,})(.*)$")
+_SLIDE_SEP_RE = re.compile(r"^\s*---\s*$")
+_SLIDE_DIRECTIVE_RE = re.compile(r"^\s*<!--\s*slide\b")
+_SLIDE_SLOT_RE = re.compile(r"^\s*<!--\s*slot\b")
+_SLIDE_NOTES_RE = re.compile(r"^\s*<!--\s*notes\s*-->\s*$")
+
+
+def _split_slide_parts(body_lines: list[str]) -> list[list[str]]:
+    """Split a slide fence body on --- separators outside nested fences."""
+    parts: list[list[str]] = []
+    cur: list[str] = []
+    in_fence: tuple[str, int] | None = None
+    for line in body_lines:
+        m = _FENCE_LINE_RE.match(line)
+        if in_fence:
+            cur.append(line)
+            if (
+                m
+                and m.group(1)[0] == in_fence[0]
+                and len(m.group(1)) >= in_fence[1]
+                and m.group(2).strip() == ""
+            ):
+                in_fence = None
+            continue
+        if m:
+            in_fence = (m.group(1)[0], len(m.group(1)))
+            cur.append(line)
+            continue
+        if _SLIDE_SEP_RE.match(line):
+            parts.append(cur)
+            cur = []
+        else:
+            cur.append(line)
+    parts.append(cur)
+    return [p for p in parts if "\n".join(p).strip()]
+
+
+def _slide_to_md(slide_lines: list[str], index: int, label: str) -> str:
+    """One slide -> ### heading + content; notes and markers removed."""
+    body: list[str] = []
+    in_notes = False
+    in_fence: tuple[str, int] | None = None
+    for line in slide_lines:
+        m = _FENCE_LINE_RE.match(line)
+        if m and m.group(1).startswith("~"):
+            # Normalize ~~~ fences to ``` so downstream transforms
+            # (mermaid, math) still recognize them.
+            line = re.sub(
+                r"^(\s*)~{3,}",
+                lambda mm: mm.group(1) + "`" * len(mm.group(0).strip()),
+                line,
+            )
+        if in_fence:
+            body.append(line)
+            if (
+                m
+                and m.group(1)[0] == in_fence[0]
+                and len(m.group(1)) >= in_fence[1]
+                and m.group(2).strip() == ""
+            ):
+                in_fence = None
+            continue
+        if m:
+            in_fence = (m.group(1)[0], len(m.group(1)))
+            body.append(line)
+            continue
+        if _SLIDE_NOTES_RE.match(line):
+            in_notes = True
+            continue
+        if in_notes:
+            continue
+        if _SLIDE_DIRECTIVE_RE.match(line) or _SLIDE_SLOT_RE.match(line):
+            continue
+        body.append(line)
+
+    # Drop the slide directive comment remnants and find the first heading
+    # for the section title.
+    title = ""
+    content: list[str] = []
+    for line in body:
+        if not title:
+            hm = re.match(r"^\s*#{1,6}\s+(.*)$", line)
+            if hm:
+                title = re.sub(r"[#`*_]", "", hm.group(1)).strip()
+                continue
+        content.append(line)
+    head = f"### {title or f'{label} {index}'}"
+    text = "\n".join(content).strip("\n")
+    return f"{head}\n\n{text}".rstrip()
+
+
+def transform_slide_blocks(
+    md_text: str, file_stem: str, language: str = "en"
+) -> str:
+    """Replace ```slide decks with static per-slide sections. The close
+    rule follows CommonMark (bare line, same char, at least the opening
+    length), so nested ``` fences inside a deck survive intact."""
+    vi = language.lower().startswith("vi")
+    label = "Trang chiếu" if vi else "Slide"
+    lines = md_text.split("\n")
+    out: list[str] = []
+    i = 0
+    in_fence: tuple[str, int] | None = None
+    while i < len(lines):
+        line = lines[i]
+        m = _FENCE_LINE_RE.match(line)
+        if in_fence:
+            out.append(line)
+            if (
+                m
+                and m.group(1)[0] == in_fence[0]
+                and len(m.group(1)) >= in_fence[1]
+                and m.group(2).strip() == ""
+            ):
+                in_fence = None
+            i += 1
+            continue
+        info = m.group(2).strip() if m else ""
+        if m and (info.split() or [""])[0] == "slide":
+            char, flen = m.group(1)[0], len(m.group(1))
+            body: list[str] = []
+            close = -1
+            j = i + 1
+            while j < len(lines):
+                cm = _FENCE_LINE_RE.match(lines[j])
+                if (
+                    cm
+                    and cm.group(1)[0] == char
+                    and len(cm.group(1)) >= flen
+                    and cm.group(2).strip() == ""
+                ):
+                    close = j
+                    break
+                body.append(lines[j])
+                j += 1
+            slides = _split_slide_parts(body)
+            for n, slide in enumerate(slides, 1):
+                out.append("")
+                out.append(_slide_to_md(slide, n, label))
+            out.append("")
+            i = close + 1 if close != -1 else len(lines)
+            continue
+        if m:
+            in_fence = (m.group(1)[0], len(m.group(1)))
+        out.append(line)
+        i += 1
+    return "\n".join(out)
+
+
 _DETAILS_SUMMARY_RE = re.compile(
     r"<summary[^>]*>(.*?)</summary>", re.IGNORECASE | re.DOTALL
 )
@@ -1417,6 +1572,8 @@ def build_epub(
         ) or _MDX_IMPEXP_RE.search(text):
             text = preprocess_mdx(text)
 
+        if "```slide" in text or "~~~slide" in text:
+            text = transform_slide_blocks(text, src.stem, language)
         if "```mermaid" in text:
             text, _ = render_mermaid_blocks(
                 text, src.stem, base_dir / "images" / "mermaid", mermaid_aspect

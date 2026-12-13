@@ -490,4 +490,208 @@ title: Page
     // Cleanup
     await fs.rm(testDir, { recursive: true, force: true });
   });
+
+  it("should flag slide warnings without failing validation", async () => {
+    await fs.mkdir(testDir, { recursive: true });
+    await fs.writeFile(
+      path.join(testDir, "deck.md"),
+      `# Deck
+
+\`\`\`slide bogus=1
+Title text
+---
+# Second
+\`\`\`
+`,
+      "utf-8",
+    );
+
+    const result = await validateMarkdown({
+      rootDir: testDir,
+      autofix: false,
+      checkLinks: false,
+      checkAssets: false,
+      checkStructure: false,
+    });
+
+    const slideErrors = result.errors.filter((e) => e.type === "invalid-slides");
+    assert.ok(slideErrors.length >= 2);
+    assert.ok(
+      slideErrors.every((e) => e.severity === "warning"),
+      "unknown-attribute and setext-separator are warnings",
+    );
+    assert.strictEqual(
+      result.valid,
+      true,
+      "warnings do not fail validation",
+    );
+
+    // Cleanup
+    await fs.rm(testDir, { recursive: true, force: true });
+  });
+
+  it("should flag invalid slide attribute values as errors with line numbers", async () => {
+    await fs.mkdir(testDir, { recursive: true });
+    await fs.writeFile(
+      path.join(testDir, "deck.md"),
+      `# Deck
+
+\`\`\`slide theme=neon
+# A
+\`\`\`
+`,
+      "utf-8",
+    );
+
+    const result = await validateMarkdown({
+      rootDir: testDir,
+      autofix: false,
+      checkLinks: false,
+      checkAssets: false,
+      checkStructure: false,
+    });
+
+    const err = result.errors.find(
+      (e) => e.type === "invalid-slides" && e.message.includes("neon"),
+    );
+    assert.ok(err);
+    assert.strictEqual(err.severity, "error");
+    assert.strictEqual(err.line, 3, "points at the fence open line");
+    assert.strictEqual(result.valid, false);
+
+    // Cleanup
+    await fs.rm(testDir, { recursive: true, force: true });
+  });
+
+  it("should detect a slide fence closed early by a nested fence", async () => {
+    await fs.mkdir(testDir, { recursive: true });
+    await fs.writeFile(
+      path.join(testDir, "deck.md"),
+      `# Deck
+
+\`\`\`slide
+\`\`\`mermaid
+graph TD
+\`\`\`
+Orphaned slide content
+\`\`\`
+`,
+      "utf-8",
+    );
+
+    const result = await validateMarkdown({
+      rootDir: testDir,
+      autofix: false,
+      checkLinks: false,
+      checkAssets: false,
+      checkStructure: false,
+    });
+
+    const err = result.errors.find(
+      (e) =>
+        e.type === "invalid-slides" && e.message.includes("closed the slide fence early"),
+    );
+    assert.ok(err);
+    assert.strictEqual(err.severity, "error");
+    assert.strictEqual(result.valid, false);
+
+    // Cleanup
+    await fs.rm(testDir, { recursive: true, force: true });
+  });
+
+  it("should autofix a setext-looking separator and a fence closed early", async () => {
+    await fs.mkdir(testDir, { recursive: true });
+    const file = path.join(testDir, "deck.md");
+    await fs.writeFile(
+      file,
+      `# Deck
+
+\`\`\`slide
+Title text
+---
+# Second
+\`\`\`
+`,
+      "utf-8",
+    );
+
+    let result = await validateMarkdown({
+      rootDir: testDir,
+      autofix: true,
+      checkLinks: false,
+      checkAssets: false,
+      checkStructure: false,
+    });
+    assert.strictEqual(result.fixed, 1);
+    const fixed1 = await fs.readFile(file, "utf-8");
+    assert.ok(
+      fixed1.includes("Title text\n\n---"),
+      "blank line inserted before the separator",
+    );
+
+    await fs.writeFile(
+      file,
+      `# Deck
+
+\`\`\`slide
+\`\`\`mermaid
+graph TD
+\`\`\`
+Orphaned
+\`\`\`
+`,
+      "utf-8",
+    );
+    result = await validateMarkdown({
+      rootDir: testDir,
+      autofix: true,
+      checkLinks: false,
+      checkAssets: false,
+      checkStructure: false,
+    });
+    assert.strictEqual(result.fixed, 1);
+    const fixed2 = await fs.readFile(file, "utf-8");
+    assert.ok(
+      fixed2.includes("\`\`\`\`slide"),
+      "opening fence lengthened to 4 ticks",
+    );
+    assert.ok(
+      fixed2.trimEnd().endsWith("\`\`\`\`"),
+      "closing fence lengthened to 4 ticks",
+    );
+
+    // Cleanup
+    await fs.rm(testDir, { recursive: true, force: true });
+  });
+
+  it("should validate slide fences in .mdx files", async () => {
+    await fs.mkdir(testDir, { recursive: true });
+    await fs.writeFile(
+      path.join(testDir, "deck.mdx"),
+      `# Deck
+
+\`\`\`slide theme=nope
+# A
+\`\`\`
+`,
+      "utf-8",
+    );
+
+    const result = await validateMarkdown({
+      rootDir: testDir,
+      autofix: false,
+      checkLinks: false,
+      checkAssets: false,
+      checkStructure: false,
+    });
+
+    assert.ok(
+      result.errors.some(
+        (e) => e.type === "invalid-slides" && e.severity === "error",
+      ),
+    );
+
+    // Cleanup
+    await fs.rm(testDir, { recursive: true, force: true });
+  });
 });

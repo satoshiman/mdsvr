@@ -20,6 +20,7 @@ import {
   buildAnalyticsHeadTags,
   buildBodyStartTags,
 } from "./analytics.js";
+import { getSlidesStyles, getSlidesScript } from "./slides.js";
 import { readFileSync } from "fs";
 import { fileURLToPath } from "url";
 import { dirname, join } from "path";
@@ -27,11 +28,16 @@ import { dirname, join } from "path";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
-function scopeCss(css: string, selector: string): string {
-  return css.replace(/(^|\n)(\.hljs)/g, `$1${selector} $2`);
+function scopeCss(css: string, selectors: string | string[]): string {
+  const sels = Array.isArray(selectors) ? selectors : [selectors];
+  return css.replace(
+    /(^|\n)(\.hljs[^\s{,]*)/g,
+    (_, head, token) =>
+      `${head}${sels.map((s) => `${s} ${token}`).join(", ")}`,
+  );
 }
 
-function getHighlightJsStyles(settings: Settings): string {
+function getHighlightJsStyles(settings: Settings, hasSlides: boolean): string {
   const lightTheme = settings.appearance.codeTheme.light || "github";
   const darkTheme = settings.appearance.codeTheme.dark || "github-dark";
 
@@ -48,13 +54,41 @@ function getHighlightJsStyles(settings: Settings): string {
       "utf-8",
     );
 
+    // Slides carry their own theme independent of the site's light/dark
+    // mode, so hljs inside a deck follows the slide theme's luminance:
+    // dark slide themes get the dark code palette, the rest get light.
+    // Presenter "next" previews live in a detached container, so their
+    // scope is listed explicitly. Emitted only on pages with a deck.
+    const slideScopes = hasSlides
+      ? `
+${scopeCss(lightCss, [
+  ".mdsvr-presentation .mdsvr-slide",
+  ".mdsvr-presenter-bar .mdsvr-slide",
+])}
+${scopeCss(darkCss, [
+  ".mdsvr-slide-theme-dark .mdsvr-slide",
+  ".mdsvr-slide-theme-developer .mdsvr-slide",
+])}
+@media screen {
+${scopeCss(darkCss, [
+  'html[data-theme="dark"] .mdsvr-slide-theme-auto .mdsvr-slide',
+])}
+}
+.mdsvr-presentation .mdsvr-slide .hljs,
+.mdsvr-presenter-bar .mdsvr-slide .hljs,
+.mdsvr-slide-theme-dark .mdsvr-slide .hljs,
+.mdsvr-slide-theme-developer .mdsvr-slide .hljs,
+html[data-theme="dark"] .mdsvr-slide-theme-auto .mdsvr-slide .hljs { background: var(--slide-code-bg); }
+`
+      : "";
+
     return `
 ${scopeCss(lightCss, ':root[data-theme="light"]')}
 :root[data-theme="light"] .hljs { background: var(--code-bg); }
 
 ${scopeCss(darkCss, ':root[data-theme="dark"]')}
 :root[data-theme="dark"] .hljs { background: var(--code-bg); }
-`;
+${slideScopes}`;
   } catch (error) {
     console.error("Error loading highlight.js styles:", error);
     // Fallback if CSS files not found
@@ -142,6 +176,7 @@ export function renderPage(params: TemplateParams): string {
 
   // Render TOC if enabled
   const hasToc = settings.navigation.tocEnabled && toc.length > 0;
+  const hasSlides = body.includes('class="mdsvr-presentation');
   const tocHtml = hasToc
     ? `<aside class="toc-sidebar">${renderToc(toc, settings)}</aside>`
     : "";
@@ -231,7 +266,8 @@ export function renderPage(params: TemplateParams): string {
   ${body.includes('class="katex') ? '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css" crossorigin="anonymous">' : ""}
   <style>
 ${getBaseStyles(settings)}
-${getHighlightJsStyles(settings)}
+${getHighlightJsStyles(settings, hasSlides)}
+${hasSlides ? getSlidesStyles() : ""}
   </style>
   ${analyticsHeadTags}
 </head>
@@ -1298,6 +1334,8 @@ function initTabs() {
   });
 }
 
+${hasSlides ? getSlidesScript(isStaticExport) : ""}
+
 // Initialize sidebar toggle on DOM ready
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', function() {
@@ -1313,6 +1351,7 @@ if (document.readyState === 'loading') {
     initTabs();
     initFlashcards();
     initClozes();
+    ${hasSlides ? "initSlides();" : ""}
   });
 } else {
   initSidebarState();
@@ -1327,6 +1366,7 @@ if (document.readyState === 'loading') {
   initTabs();
   initFlashcards();
   initClozes();
+  ${hasSlides ? "initSlides();" : ""}
 }
   </script>
 </body>
@@ -2036,6 +2076,30 @@ body {
 .markdown-body ul { list-style-type: disc; }
 .markdown-body ol { list-style-type: decimal; }
 .markdown-body li + li { margin-top: 0.25em; }
+.markdown-body dl { margin-top: 0; margin-bottom: 16px; }
+.markdown-body dt { font-weight: 600; margin-top: 16px; }
+.markdown-body dl > dt:first-child { margin-top: 0; }
+.markdown-body dd { margin-left: 2em; margin-bottom: 8px; }
+.markdown-body sup.footnote-ref a,
+.markdown-body sup a[data-footnote-ref] { text-decoration: none; }
+.markdown-body .footnotes {
+  margin-top: 24px;
+  font-size: 0.85em;
+  color: var(--text-muted);
+}
+.markdown-body .footnotes .footnote-item p,
+.markdown-body .footnotes li p { margin-bottom: 8px; }
+.markdown-body .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
 .markdown-body code {
   font-family: ${settings.appearance.fontFamily.code || "'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace"};
   padding: 0.2em 0.4em;

@@ -8,15 +8,15 @@
     },
     "/02-settings/": {
       "outputPath": "public/assets/og/02-settings/index.jpg",
-      "hash": "b8acd56605f0c238e77bdcdffd50299c43f41ed1d9b0cef6366c5419157c4b70"
+      "hash": "83f37c9a7f873985f7f80681dc3ad7686c4bb8cbcbdc3a90ebc977803fd51d48"
     },
     "/03-features/": {
       "outputPath": "public/assets/og/03-features/index.jpg",
-      "hash": "195f75f2c6d619834b5b1d066f1448215f78f6ed92ad7b32f7a8af3f84c68b8e"
+      "hash": "6e10feecbc0a05008e1a7d960d422e25386ea2f3a44f240d8d8dbf9ad91a8a69"
     },
     "/03-features/markdown": {
       "outputPath": "public/assets/og/03-features/markdown/index.jpg",
-      "hash": "95edbee1b8997bbb58a128d552c0f898661aec851d438bc0c9b7e47ae653446e"
+      "hash": "265d5f999daa40de7af31ac3e6c2f47b11d50046a70eba14cc8edc067299341d"
     },
     "/03-features/math": {
       "outputPath": "public/assets/og/03-features/math/index.jpg",
@@ -24,7 +24,7 @@
     },
     "/03-features/mdx": {
       "outputPath": "public/assets/og/03-features/mdx/index.jpg",
-      "hash": "9881583efc40f56562f3bae487797bab5f439c74df10ffb0db12560cd1740725"
+      "hash": "3623c65fcd415f5dff09ea08567cb585bc48e681a628b652bb99fc6e6fc53ce6"
     },
     "/03-features/mermaid": {
       "outputPath": "public/assets/og/03-features/mermaid/index.jpg",
@@ -32,7 +32,7 @@
     },
     "/03-features/navigation": {
       "outputPath": "public/assets/og/03-features/navigation/index.jpg",
-      "hash": "a4f822af272c3797c5ee404b928c3c25c91c30d752e4b2f0567cbdb951a7a258"
+      "hash": "1032945628f700c937593b4b4f8807c0a1177d11041a7581cf04a2bb26a82dce"
     },
     "/03-features/quiz": {
       "outputPath": "public/assets/og/03-features/quiz/index.jpg",
@@ -40,11 +40,15 @@
     },
     "/03-features/search": {
       "outputPath": "public/assets/og/03-features/search/index.jpg",
-      "hash": "fb613d14ce0746dc8784f2274010fb30d1501c1d78b5967dfa5dbeb737c33191"
+      "hash": "f27355223e47ae77d12ccf097cbf90d123191eb66134a24a7464433873189abb"
     },
     "/03-features/seo": {
       "outputPath": "public/assets/og/03-features/seo/index.jpg",
-      "hash": "4e49ebe1ee674e12239965bc15180669a2662dfb92ce79e7c50644b3e4f5a4f3"
+      "hash": "c64b07a2954cae5d21ff55a20312bf24f5f2276a5636feffaffe0d299a709cb2"
+    },
+    "/03-features/slides": {
+      "outputPath": "public/assets/og/03-features/slides/index.jpg",
+      "hash": "7ef33f054cff88dff03ea104077dd2ece61de7e06687bd07b63ae25aa8ef98ea"
     },
     "/03-features/theming": {
       "outputPath": "public/assets/og/03-features/theming/index.jpg",
@@ -52,19 +56,19 @@
     },
     "/04-reference/": {
       "outputPath": "public/assets/og/04-reference/index.jpg",
-      "hash": "c4bbf5d24f4e56b9298a225a4d8c61394cb15f25a4ec786a40a1c56ac6c50491"
+      "hash": "e15252ebbc69aa5103277f3173531391a6bab56cac47fa76075a30667622e44b"
     },
     "/05-agent-skills/": {
       "outputPath": "public/assets/og/05-agent-skills/index.jpg",
-      "hash": "4835deceda7f7e8763407d57d66c7c249647980c87a63900777b8be1f5844f1b"
+      "hash": "cf4200b79b8f0a2fbdf2c9d88c165c74417b7166ca52112879998be76f07def2"
     },
     "/10-changelog/": {
       "outputPath": "public/assets/og/10-changelog/index.jpg",
-      "hash": "3fe60640a18ac6fd804b7248da06360369efcfb1b06af782182ca16a621d93d4"
+      "hash": "85e8724476c8384363647222c443e6a6770f98c44831c6f74ef22bace1ed2d5b"
     },
     "/": {
       "outputPath": "public/assets/og/index.jpg",
-      "hash": "655e13d991a313eb6346dddc3898b4a9225b88d61b89cd5d15c32e17a0dee150"
+      "hash": "61d1e12f5dc205e6a190a985efdc4cf44c16497d0b7d1fe342a76823decb4da7"
     }
   }
 }

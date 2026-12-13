@@ -275,6 +275,16 @@ See [Interactive Quizzes](./quiz) for the full JSON format. Disable the
 component with `"mdx.components": { "Quiz": false }` — quiz fences then render
 as plain code blocks.
 
+## Slides
+
+` ```slide ` fenced blocks work in `.mdx` the same as `.md` — they render as
+embedded presentations via the `<Slides>` component. Slide slots render
+Markdown only; JSX inside a slide fence is not evaluated.
+
+See [Markdown Slides](./slides) for the full syntax. Disable the component
+with `"mdx.components": { "Slides": false }` — slide fences then render as
+plain code blocks.
+
 ## Learning Content Blocks
 
 The learning blocks from [Markdown Formats](./markdown) work in `.mdx` too:

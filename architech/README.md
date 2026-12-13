@@ -20,6 +20,7 @@ Bộ tài liệu này mô tả kiến trúc **đang được triển khai trong 
 5. [Cấu hình và dữ liệu](./01-architecture/05-configuration-and-data.md)
 6. [Mô hình bảo mật](./01-architecture/06-security-model.md)
 7. [Vận hành, kiểm thử và giới hạn](./01-architecture/07-operations-and-quality.md)
+8. [Markdown Slides (đề xuất)](./01-architecture/08-markdown-slides.md)
 
 ### Quyết định kiến trúc
 

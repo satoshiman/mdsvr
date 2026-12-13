@@ -145,6 +145,8 @@ Control how many heading levels to show:
 
 Clicking a TOC link smoothly scrolls to the heading with a subtle highlight effect.
 
+Headings inside a [slide deck](./slides) stay out of the TOC — each deck counts as one section of the page.
+
 ## Previous/Next Links
 
 Navigate between pages with previous/next links at the bottom of each page.

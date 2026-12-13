@@ -214,7 +214,7 @@ Or use double line break for new paragraph.
 
 ## Emojis
 
-:smile: :heart: :star: (if GFM is enabled)
+Emoji shortcodes render as glyphs: :smile: :heart: :star:
 
 ## Automatic Links
 
@@ -222,7 +222,7 @@ Or use double line break for new paragraph.
 
 <user@example.com>
 
-## Definition Lists (if supported)
+## Definition Lists
 
 Term 1
 : Definition 1
@@ -231,7 +231,7 @@ Term 2
 : Definition 2a
 : Definition 2b
 
-## Footnotes (if supported)
+## Footnotes
 
 This is a reference[^1].
 
@@ -501,3 +501,7 @@ renders as:
   { "label": "npx", "content": "Run `npx mdsvr ./docs` without installing." }
 ]
 ```
+
+### Slides
+
+A ` ```slide ` fence embeds a full presentation — layouts, transitions and speaker notes — inside the page. See [Markdown Slides](./slides).
