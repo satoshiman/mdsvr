@@ -943,7 +943,9 @@ export function renderSlideBlock(
     for (const slide of parsed.slides) {
       const resolved = resolveSlideConfig(slide, deck);
       const prefix = `${deckId}-${slide.index}-`;
+      const hasTop = Boolean((resolved.slots.default ?? "").trim());
       const slotDivs = LAYOUT_SLOTS[resolved.layout]
+        .filter((name) => (resolved.slots[name] ?? "").trim())
         .map(
           (name) =>
             `          <div class="mdsvr-slot mdsvr-slot-${name}">\n${ctx.renderFragment(resolved.slots[name] ?? "", prefix)}          </div>`,
@@ -968,7 +970,7 @@ export function renderSlideBlock(
           : "";
       const fitAttr = resolved.fit ? ` data-fit="true"` : "";
 
-      const section = `      <section class="mdsvr-slide mdsvr-layout-${resolved.layout}" id="${deckId}-${slide.index}"
+      const section = `      <section class="mdsvr-slide mdsvr-layout-${resolved.layout}${hasTop ? "" : " mdsvr-no-top"}" id="${deckId}-${slide.index}"
                data-index="${slide.index}" data-transition="${resolved.transition}" data-valign="${resolved.valign}"${splitAttr}${fitAttr}
                role="group" aria-roledescription="slide" aria-label="${slide.index} / ${count}">
         <div class="mdsvr-slide-body">

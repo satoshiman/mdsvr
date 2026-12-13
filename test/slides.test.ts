@@ -412,6 +412,20 @@ describe("renderSlideBlock", () => {
     assert.ok(html.includes('class="mdsvr-slot mdsvr-slot-media"'));
   });
 
+  it("skips empty slots and marks slides without a default slot", () => {
+    const html = renderSlideBlock(
+      "<!-- slide layout=two-cols -->\n<!-- slot left -->\nL\n---\n<!-- slide layout=two-cols -->\nH\n<!-- slot left -->\nL",
+      "",
+      makeCtx(),
+    )!;
+    assert.ok(html.includes("mdsvr-layout-two-cols mdsvr-no-top"));
+    assert.ok(!html.includes('class="mdsvr-slot mdsvr-slot-right"'));
+    assert.strictEqual(
+      (html.match(/class="mdsvr-slot mdsvr-slot-default"/g) ?? []).length,
+      1,
+    );
+  });
+
   it("emits data-valign and data-fit on slide sections", () => {
     const html = renderSlideBlock(
       "Sparse\n---\n<!-- slide valign=bottom fit=true -->\nDense",

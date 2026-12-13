@@ -307,7 +307,7 @@ html[data-theme="dark"] .mdsvr-slide-theme-auto {
 }
 
 /* Slot regions */
-.mdsvr-slot-default { grid-area: default; }
+.mdsvr-slot-default { grid-area: top; }
 .mdsvr-slot-left { grid-area: left; }
 .mdsvr-slot-right { grid-area: right; }
 .mdsvr-slot-middle { grid-area: middle; }
@@ -319,7 +319,7 @@ html[data-theme="dark"] .mdsvr-slide-theme-auto {
 .mdsvr-layout-section .mdsvr-slide-body,
 .mdsvr-layout-center .mdsvr-slide-body,
 .mdsvr-layout-quote .mdsvr-slide-body {
-  grid-template-areas: "default";
+  grid-template-areas: "top";
   grid-template-columns: 1fr;
 }
 .mdsvr-layout-cover .mdsvr-slide-body,
@@ -361,14 +361,14 @@ html[data-theme="dark"] .mdsvr-slide-theme-auto {
   padding: 0 0 0 1em;
 }
 .mdsvr-layout-two-cols .mdsvr-slide-body {
-  grid-template-areas: "default default" "left right";
+  grid-template-areas: "top top" "left right";
   grid-template-columns: 1fr 1fr;
   grid-template-rows: auto 1fr;
 }
 .mdsvr-layout-two-cols .mdsvr-slide[data-split="2:1"] .mdsvr-slide-body { grid-template-columns: 2fr 1fr; }
 .mdsvr-layout-two-cols .mdsvr-slide[data-split="1:2"] .mdsvr-slide-body { grid-template-columns: 1fr 2fr; }
 .mdsvr-layout-three-cols .mdsvr-slide-body {
-  grid-template-areas: "default default default" "left middle right";
+  grid-template-areas: "top top top" "left middle right";
   grid-template-columns: 1fr 1fr 1fr;
   grid-template-rows: auto 1fr;
 }
@@ -378,26 +378,50 @@ html[data-theme="dark"] .mdsvr-slide-theme-auto {
   grid-template-rows: auto minmax(0, 1fr);
 }
 .mdsvr-layout-image-left .mdsvr-slide-body {
-  grid-template-areas: "default default" "media body";
+  grid-template-areas: "top top" "media body";
 }
 .mdsvr-layout-image-right .mdsvr-slide-body {
-  grid-template-areas: "default default" "body media";
+  grid-template-areas: "top top" "body media";
 }
 .mdsvr-layout-media .mdsvr-slide-body {
-  grid-template-areas: "default" "media";
+  grid-template-areas: "top" "media";
   grid-template-columns: 1fr;
   grid-template-rows: auto minmax(0, 1fr);
 }
 .mdsvr-layout-image-left .mdsvr-slot-media,
-.mdsvr-layout-image-right .mdsvr-slot-media,
+.mdsvr-layout-image-right .mdsvr-slot-media {
+  justify-content: flex-start;
+}
 .mdsvr-layout-media .mdsvr-slot-media {
   justify-content: center;
 }
 .mdsvr-layout-full .mdsvr-slide-body {
   padding: 0;
+  grid-template-areas: "top";
+  grid-template-columns: 1fr;
   grid-template-rows: minmax(0, 1fr);
 }
 .mdsvr-layout-full .mdsvr-slide-body > * { margin: 0; }
+.mdsvr-layout-two-cols.mdsvr-no-top .mdsvr-slide-body {
+  grid-template-areas: "left right";
+  grid-template-rows: minmax(0, 1fr);
+}
+.mdsvr-layout-three-cols.mdsvr-no-top .mdsvr-slide-body {
+  grid-template-areas: "left middle right";
+  grid-template-rows: minmax(0, 1fr);
+}
+.mdsvr-layout-image-left.mdsvr-no-top .mdsvr-slide-body {
+  grid-template-areas: "media body";
+  grid-template-rows: minmax(0, 1fr);
+}
+.mdsvr-layout-image-right.mdsvr-no-top .mdsvr-slide-body {
+  grid-template-areas: "body media";
+  grid-template-rows: minmax(0, 1fr);
+}
+.mdsvr-layout-media.mdsvr-no-top .mdsvr-slide-body {
+  grid-template-areas: "media";
+  grid-template-rows: minmax(0, 1fr);
+}
 
 /* valign: resolved per slide into data-valign. Single-track layouts
    center the whole block via align-content; in multi-row grids each
@@ -413,17 +437,32 @@ html[data-theme="dark"] .mdsvr-slide-theme-auto {
    (object-fit / viewBox preserve aspect), so full-bleed and media
    layouts fill the canvas instead of overflowing or hugging the top. */
 .mdsvr-slot > p:has(> img:only-child),
+.mdsvr-slot > .md-figure,
 .mdsvr-slot > .mermaid-wrapper {
   flex: 1 1 auto;
   min-height: 0;
+  margin: 0;
   display: flex;
   flex-direction: column;
 }
-.mdsvr-slot > p:has(> img:only-child) > img {
+.mdsvr-slot > p:has(> img:only-child) > img,
+.mdsvr-slot > .md-figure > img,
+.mdsvr-slot > .md-figure > a {
   flex: 1 1 auto;
   min-height: 0;
   width: 100%;
   object-fit: contain;
+}
+.mdsvr-slot > .md-figure > a { display: flex; flex-direction: column; }
+.mdsvr-slot > .md-figure > a > img {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  object-fit: contain;
+}
+.mdsvr-layout-image-left .mdsvr-slot-media img,
+.mdsvr-layout-image-right .mdsvr-slot-media img {
+  object-position: center top;
 }
 .mdsvr-slide-body .mermaid-wrapper .mermaid-container {
   flex: 1 1 auto;
