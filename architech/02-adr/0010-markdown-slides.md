@@ -5,7 +5,7 @@ description: "Đề xuất nhúng presentation vào tài liệu bằng fence sli
 
 # ADR-0010: Markdown Slides dưới dạng content block
 
-- **Trạng thái:** Proposed
+- **Trạng thái:** Accepted
 - **Ngày đề xuất:** 2026-12-13
 - **Phạm vi:** Renderer Markdown/MDX, template client script, settings, validator, search index, static export
 

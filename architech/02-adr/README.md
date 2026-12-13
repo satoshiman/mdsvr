@@ -20,7 +20,7 @@ ADR ghi lại bối cảnh, lựa chọn, hệ quả và trạng thái của quy
 | [0007](./0007-unify-page-rendering-pipeline.md)     | Hợp nhất page-rendering pipeline              | Proposed   |
 | [0008](./0008-trusted-content-policy.md)            | Chính thức hóa policy cho nội dung tin cậy    | Proposed   |
 | [0009](./0009-github-compatible-source-format.md)   | Source content tương thích GitHub             | Accepted   |
-| [0010](./0010-markdown-slides.md)                   | Markdown Slides dưới dạng content block       | Proposed   |
+| [0010](./0010-markdown-slides.md)                   | Markdown Slides dưới dạng content block       | Accepted   |
 
 ## Trạng thái
 
