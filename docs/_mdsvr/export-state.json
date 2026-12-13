@@ -16,7 +16,7 @@
     },
     "/03-features/markdown": {
       "outputPath": "public/assets/og/03-features/markdown/index.jpg",
-      "hash": "28471fd50e4f69e1936a17daab6c51243bfaf298ac0634bbb640c3de82a7ff11"
+      "hash": "265d5f999daa40de7af31ac3e6c2f47b11d50046a70eba14cc8edc067299341d"
     },
     "/03-features/math": {
       "outputPath": "public/assets/og/03-features/math/index.jpg",
@@ -48,7 +48,7 @@
     },
     "/03-features/slides": {
       "outputPath": "public/assets/og/03-features/slides/index.jpg",
-      "hash": "0e672c68138e0048214ef8b4bd9ba3992cd2861d99989d71aacc9f050753a5db"
+      "hash": "7ef33f054cff88dff03ea104077dd2ece61de7e06687bd07b63ae25aa8ef98ea"
     },
     "/03-features/theming": {
       "outputPath": "public/assets/og/03-features/theming/index.jpg",
@@ -56,7 +56,7 @@
     },
     "/04-reference/": {
       "outputPath": "public/assets/og/04-reference/index.jpg",
-      "hash": "d0781c3d1126617d146e71dcf6baeb4ad988a21b984167d43ec024824b79efeb"
+      "hash": "e15252ebbc69aa5103277f3173531391a6bab56cac47fa76075a30667622e44b"
     },
     "/05-agent-skills/": {
       "outputPath": "public/assets/og/05-agent-skills/index.jpg",
@@ -64,7 +64,7 @@
     },
     "/10-changelog/": {
       "outputPath": "public/assets/og/10-changelog/index.jpg",
-      "hash": "88ae2e227c894d4c5228e87150add382d53b709d8b35df39d67fdfc1a8ca1e1b"
+      "hash": "85e8724476c8384363647222c443e6a6770f98c44831c6f74ef22bace1ed2d5b"
     },
     "/": {
       "outputPath": "public/assets/og/index.jpg",

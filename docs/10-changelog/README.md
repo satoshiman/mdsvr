@@ -9,8 +9,16 @@ All notable changes to mdsvr are documented here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [2.10.0] - 2026-12-13
+
 ### Added
 
+- **Markdown Slides.** A new ` ```slide ` fenced block embeds an interactive presentation inside any `.md` or `.mdx` page. Slides are separated by `---` lines; `<!-- slide ... -->` directives set per-slide `layout`, `transition`, `split` and `numbers`; `<!-- slot name -->` markers fill named regions; `<!-- notes -->` adds speaker notes. Eleven layouts (`cover`, `section`, `center`, `two-cols`, `three-cols`, `image-left`, `image-right`, `media`, `quote`, `full`, `default`), four transitions (`none`, `fade`, `slide`, `zoom`) and six themes (`auto`, `academic`, `dark`, `editorial`, `corporate`, `developer`) ship built-in. Decks render on a fixed 1280x720 (or 1024x768 at `4:3`) canvas scaled to fit, navigate by arrows/keys/swipe, support fullscreen, deep links (`#<deck-id>-<n>`), a no-JS list view and one-slide-per-landscape-page printing.
+- **Presenter view and speaker notes.** `S` opens the page at `?presenter=<deck-id>`: site chrome is hidden and a presenter bar shows the next slide, current notes, a clock, an elapsed timer and the counter, synchronized both ways over `BroadcastChannel`. `N` toggles an inline notes panel (the fallback when popups or `BroadcastChannel` are unavailable). The `slides.notes` policy controls where notes land: `auto` keeps them in dynamic serve but strips them from static export, `llms-full.txt` and the search index; `include` keeps them everywhere; `strip` always drops them.
+- **`slides` settings group.** Site defaults for `enabled`, `theme`, `ratio`, `layout`, `transition` and `notes` in `_mdsvr/settings.json`. Per-value precedence: slide directive > fence attribute > settings > default.
+- **`Slides` MDX component.** The ` ```slide ` fence compiles to `<Slides>` in `.mdx` files and renders identically to `.md`; slide slots accept Markdown only (no JSX). Disable via `"mdx.components": { "Slides": false }` to render slide fences as code blocks.
+- **`invalid-slides` validator checks.** `--validate-md` runs every slide fence through the shared parser: invalid attribute values and ids, nested fences that close the slide fence early (errors), plus unknown attributes, setext-looking separators, empty slides, misplaced directives and slot problems (warnings). `--autofix` inserts the blank line before a setext-looking `---` and lengthens a slide fence closed early when the real close line is unambiguous.
+- **Validator warnings.** `ValidationError` now carries `severity` — warnings are printed marked as such but no longer fail `--validate-md` (exit code still follows errors only).
 - **`auto` slide theme (new default).** Decks without an explicit theme now follow the site's effective light/dark mode: the color palette swaps between light and dark while fonts stay the same. Named themes (`academic`, `dark`, `editorial`, `corporate`, `developer`) keep fixed palettes as before. Mermaid diagrams and syntax highlighting inside an `auto` deck swap along with it. Set `slides.theme` or the `theme` fence attribute to pin a palette.
 - **`media` slide layout.** A title band in the `default` slot plus a `media` slot that fills the rest of the canvas; Mermaid diagrams and images scale up to fit it instead of rendering at natural size. A new `body` slot in `image-left`/`image-right` holds the column text while `default` becomes a header band spanning the slide top.
 - **`valign` and `fit` slide attributes.** `valign` (`top`/`center`/`bottom`, fence, directive or `slides.valign`) anchors underfilled slides vertically; `fit=true` shrinks the slide's text stepwise down to 60% until the body stops overflowing.
@@ -20,6 +28,9 @@ All notable changes to mdsvr are documented here. The format follows [Keep a Cha
 
 ### Changed
 
+- **Slide headings stay out of the page TOC.** Headings rendered inside a deck carry `data-slide-heading` and are skipped by `extractToc`; their text is indexed as page content, and speaker notes never reach the search index.
+- **Validator output separates warnings from errors.** `--validate-md` prints warnings with a `⚠` summary line while errors keep failing validation; the docs exit-codes table now states warnings do not change the exit code.
+- **First export after upgrade may re-render all pages.** The generated `settings.json` fingerprint now includes the `slides` key, so sites without an existing `settings.json` render every page once on the next export.
 - **`image-left` and `image-right` gained a header band.** The `default` slot now spans the slide top instead of sharing the text column, so a slide heading is no longer squeezed next to the media; put the column's text in the new `body` slot.
 - **Underfilled `default` slides center vertically.** The single-column layout uses `align-content: safe center` so sparse slides read centered while overflowing ones keep top anchoring and nothing clips. A slide that opens with a `#`/`##` heading keeps that heading pinned to the top and centers only the content below.
 - **Nested-block toolbars are hidden inside slides.** Code block copy/wrap/fullscreen, Mermaid view/zoom and table fullscreen toolbars no longer overlay slide content; code blocks inside slides wrap long lines instead of scrolling horizontally.
@@ -39,23 +50,6 @@ All notable changes to mdsvr are documented here. The format follows [Keep a Cha
 - **Presenter view follows the site theme.** The letterbox backdrop used to stay light gray in dark mode; it now uses a dark surface color under `data-theme="dark"`.
 - **Syntax highlighting inside slides follows the slide theme.** hljs colors were bound to the site's light/dark mode, so enabling site dark mode left dark-palette tokens illegible on light-themed slides. Slides now resolve the light code palette for light themes and the dark palette for `dark`/`developer` regardless of site mode.
 - **Presenter and overview slide previews render with correct padding.** Cloned slides live outside `.mdsvr-presentation` so structural `--slide-*` tokens were undefined and `padding` collapsed to 0; previews now restate the tokens and look like real slides.
-
-## [2.10.0] - 2026-12-13
-
-### Added
-
-- **Markdown Slides.** A new ` ```slide ` fenced block embeds an interactive presentation inside any `.md` or `.mdx` page. Slides are separated by `---` lines; `<!-- slide ... -->` directives set per-slide `layout`, `transition`, `split` and `numbers`; `<!-- slot name -->` markers fill named regions; `<!-- notes -->` adds speaker notes. Ten layouts (`cover`, `section`, `center`, `two-cols`, `three-cols`, `image-left`, `image-right`, `quote`, `full`, `default`), four transitions (`none`, `fade`, `slide`, `zoom`) and five themes (`academic`, `dark`, `editorial`, `corporate`, `developer`) ship built-in. Decks render on a fixed 1280x720 (or 1024x768 at `4:3`) canvas scaled to fit, navigate by arrows/keys/swipe, support fullscreen, deep links (`#<deck-id>-<n>`), a no-JS list view and one-slide-per-landscape-page printing.
-- **Presenter view and speaker notes.** `S` opens the page at `?presenter=<deck-id>`: site chrome is hidden and a presenter bar shows the next slide, current notes, a clock, an elapsed timer and the counter, synchronized both ways over `BroadcastChannel`. `N` toggles an inline notes panel (the fallback when popups or `BroadcastChannel` are unavailable). The `slides.notes` policy controls where notes land: `auto` keeps them in dynamic serve but strips them from static export, `llms-full.txt` and the search index; `include` keeps them everywhere; `strip` always drops them.
-- **`slides` settings group.** Site defaults for `enabled`, `theme`, `ratio`, `layout`, `transition` and `notes` in `_mdsvr/settings.json`. Per-value precedence: slide directive > fence attribute > settings > default.
-- **`Slides` MDX component.** The ` ```slide ` fence compiles to `<Slides>` in `.mdx` files and renders identically to `.md`; slide slots accept Markdown only (no JSX). Disable via `"mdx.components": { "Slides": false }` to render slide fences as code blocks.
-- **`invalid-slides` validator checks.** `--validate-md` runs every slide fence through the shared parser: invalid attribute values and ids, nested fences that close the slide fence early (errors), plus unknown attributes, setext-looking separators, empty slides, misplaced directives and slot problems (warnings). `--autofix` inserts the blank line before a setext-looking `---` and lengthens a slide fence closed early when the real close line is unambiguous.
-- **Validator warnings.** `ValidationError` now carries `severity` — warnings are printed marked as such but no longer fail `--validate-md` (exit code still follows errors only).
-
-### Changed
-
-- **Slide headings stay out of the page TOC.** Headings rendered inside a deck carry `data-slide-heading` and are skipped by `extractToc`; their text is indexed as page content, and speaker notes never reach the search index.
-- **Validator output separates warnings from errors.** `--validate-md` prints warnings with a `⚠` summary line while errors keep failing validation; the docs exit-codes table now states warnings do not change the exit code.
-- **First export after upgrade may re-render all pages.** The generated `settings.json` fingerprint now includes the `slides` key, so sites without an existing `settings.json` render every page once on the next export.
 
 ## [2.9.1] - 2026-12-09
 
