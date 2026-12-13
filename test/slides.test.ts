@@ -193,10 +193,11 @@ describe("resolveDeckConfig / resolveSlideConfig", () => {
     const deck = resolveDeckConfig({}, DECK_DEFAULTS).config;
     const cases: [string, string][] = [
       ["", "center"], // default layout centers underfilled content
-      ["layout=two-cols", "top"],
-      ["layout=three-cols", "top"],
+      ["layout=two-cols", "center"],
+      ["layout=three-cols", "center"],
       ["layout=media", "top"],
-      ["layout=image-left", "top"],
+      ["layout=image-left", "center"],
+      ["layout=image-right", "center"],
       ["layout=full", "top"],
     ];
     for (const [directive, expected] of cases) {
@@ -343,6 +344,7 @@ describe("renderSlideBlock", () => {
     assert.ok(html.includes('<template class="mdsvr-slide-notes">'));
     assert.ok(html.includes("remember this"));
     assert.ok(html.includes('data-notes="true"'));
+    assert.ok(html.includes("mdsvr-deck-notes-toggle"));
     assert.ok(html.includes("mdsvr-deck-presenter"));
     assert.ok(html.includes("mdsvr-deck-notes-panel"));
   });
@@ -356,6 +358,7 @@ describe("renderSlideBlock", () => {
     assert.ok(!html.includes("mdsvr-slide-notes"));
     assert.ok(!html.includes("remember this"));
     assert.ok(!html.includes('data-notes="true"'));
+    assert.ok(!html.includes("mdsvr-deck-notes-toggle"));
   });
 
   it("keeps notes in static mode under the include policy", () => {

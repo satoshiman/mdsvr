@@ -105,8 +105,8 @@ Content before the first marker lands in `default`.
 `<!-- notes -->` opens the notes region; everything after it to the end of the
 slide is notes, written in Markdown.
 
-- Dynamic serving: notes ship in the HTML (`S` = presenter view, `N` = inline
-  notes panel).
+- Dynamic serving: notes ship in the HTML (`S` = presenter view, `N` or the toolbar notes
+  button = inline notes panel below the slide).
 - Static export: default `slides.notes: "auto"` strips notes from exported
   HTML, `llms-full.txt` and the search index. `"include"` keeps them
   everywhere, `"strip"` always drops them.
@@ -120,7 +120,7 @@ slide is notes, written in Markdown.
 | Layout        | Renders as                    | Use for                                        |
 | ------------- | ----------------------------- | ---------------------------------------------- |
 | `cover`       | Centered, enlarged title      | First slide only                               |
-| `section`     | Centered accent heading       | Chapter break in decks of ~8+ slides           |
+| `section`     | Centered, large heading       | Chapter break in decks of ~8+ slides           |
 | `default`     | Single column                 | Standard bullet/text slide                     |
 | `center`      | Vertically centered           | Single statement, key takeaway, closing        |
 | `two-cols`    | Two columns                   | Text + code, text + list, comparison pairs     |
@@ -129,7 +129,7 @@ slide is notes, written in Markdown.
 | `image-right` | Header + text left, media right | Explanation + diagram/image                  |
 | `media`       | Title band, media fills rest  | Mermaid diagram or image as the slide's focus  |
 | `quote`       | Styled blockquote             | Pull quote, citation, key line                 |
-| `full`        | No padding, edge to edge      | Big Mermaid diagram, wide table, hero image    |
+| `full`        | Thin padding, near full-bleed | Big Mermaid diagram, wide table, hero image    |
 
 ## 7. What works inside slides
 
@@ -203,9 +203,14 @@ early-closed slide fence.
   `data-overflow` in dynamic mode. Treat overflow as an authoring bug: split
   the slide, or set `fit` to shrink text stepwise down to 60% until it fits.
 - `valign` anchors underfilled slides vertically (`top`/`center`/`bottom`).
-  Defaults: `center` for `default`, `cover`, `section`, `center` and `quote`;
-  `top` everywhere else so columns stay aligned. Overflowing content keeps
-  start anchoring, so `valign` only matters when a slide has room to spare.
+  Defaults: `center` for `default`, `cover`, `section`, `center`, `quote`,
+  `two-cols`, `three-cols`, `image-left` and `image-right`; `top` for `media`
+  and `full`. A `default` slide that opens with a `#`/`##` heading and the
+  header band of column layouts stay pinned to the top; only the content below
+  is centered, and each column centers on its own (set `valign=top` when column
+  starts must line up). Overflowing content keeps start anchoring, so `valign`
+  only matters when a slide has room to spare.
+- Every slide heading (`h1`-`h5`) uses the theme accent color; `h6` is muted.
 - Media fit: a paragraph holding only an image, or a Mermaid diagram, flexes
   into leftover slot space and letterboxes inside it (`object-fit: contain`).
   Wide diagrams scale up instead of hugging the top; tall images in `full` or

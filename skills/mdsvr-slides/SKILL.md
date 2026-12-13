@@ -84,7 +84,7 @@ Rules for the outline:
   `center` or `default` takeaway slide.
 - Map content to layouts: text + code -> `two-cols`, diagram + explanation ->
   `image-right`, three parallel items -> `three-cols`, pull quote -> `quote`,
-  big diagram -> `media` (with a title) or `full` (edge to edge).
+  big diagram -> `media` (with a title) or `full` (thin padding, near full-bleed).
 - Detail that does not fit on the slide goes to speaker notes, not to a denser
   slide.
 

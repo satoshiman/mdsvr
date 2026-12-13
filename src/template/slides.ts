@@ -187,7 +187,7 @@ html[data-theme="dark"] .mdsvr-slide-theme-auto {
 .mdsvr-slide-body h1, .mdsvr-slide-body h2, .mdsvr-slide-body h3,
 .mdsvr-slide-body h4, .mdsvr-slide-body h5, .mdsvr-slide-body h6 {
   font-family: var(--slide-font-heading);
-  color: var(--slide-fg);
+  color: var(--slide-accent);
   margin: 0;
   padding: 0;
   border: none;
@@ -337,7 +337,6 @@ html[data-theme="dark"] .mdsvr-slide-theme-auto {
   line-height: 1.08;
   letter-spacing: -0.02em;
 }
-.mdsvr-layout-section .mdsvr-slide-body :is(h1, h2):first-child { color: var(--slide-accent); }
 .mdsvr-layout-section .mdsvr-slide-body :is(h1, h2):first-child::after {
   content: "";
   display: block;
@@ -396,7 +395,7 @@ html[data-theme="dark"] .mdsvr-slide-theme-auto {
   justify-content: center;
 }
 .mdsvr-layout-full .mdsvr-slide-body {
-  padding: 0;
+  padding: var(--slide-gap);
   grid-template-areas: "top";
   grid-template-columns: 1fr;
   grid-template-rows: minmax(0, 1fr);
@@ -431,6 +430,25 @@ html[data-theme="dark"] .mdsvr-slide-theme-auto {
 .mdsvr-slide[data-valign="bottom"] .mdsvr-slide-body { align-content: safe end; }
 .mdsvr-slide[data-valign="center"] .mdsvr-slide-body > .mdsvr-slot { align-self: safe center; }
 .mdsvr-slide[data-valign="bottom"] .mdsvr-slide-body > .mdsvr-slot { align-self: safe end; }
+/* Default layout opening with a heading: the heading stays pinned to the
+   top and only the content below it is centered (or bottom-anchored) in
+   the leftover space. Auto margins collapse to 0 on overflow, so tall
+   slides keep the regular heading gap and still scroll or autofit. */
+.mdsvr-slide.mdsvr-layout-default:is([data-valign="center"], [data-valign="bottom"]) .mdsvr-slide-body:has(> .mdsvr-slot-default > :is(h1, h2):first-child + *) {
+  align-content: stretch;
+}
+.mdsvr-slide.mdsvr-layout-default:is([data-valign="center"], [data-valign="bottom"]) .mdsvr-slide-body > .mdsvr-slot-default:has(> :is(h1, h2):first-child + *) {
+  align-self: stretch;
+}
+.mdsvr-slide.mdsvr-layout-default:is([data-valign="center"], [data-valign="bottom"]) .mdsvr-slot-default > :is(h1, h2):first-child:has(+ *) {
+  margin-bottom: 1.25em;
+}
+.mdsvr-slide.mdsvr-layout-default:is([data-valign="center"], [data-valign="bottom"]) .mdsvr-slot-default > :is(h1, h2):first-child + * {
+  margin-top: auto;
+}
+.mdsvr-slide.mdsvr-layout-default[data-valign="center"] .mdsvr-slot-default > :is(h1, h2):first-child ~ :last-child {
+  margin-bottom: auto;
+}
 
 /* Media fit: an image-only paragraph or a Mermaid diagram inside a slot
    flexes into leftover vertical space and letterboxes its content
@@ -463,6 +481,16 @@ html[data-theme="dark"] .mdsvr-slide-theme-auto {
 .mdsvr-layout-image-left .mdsvr-slot-media img,
 .mdsvr-layout-image-right .mdsvr-slot-media img {
   object-position: center top;
+}
+.mdsvr-slide:is(.mdsvr-layout-image-left, .mdsvr-layout-image-right):not([data-valign="top"]) .mdsvr-slot-media {
+  align-self: stretch;
+  justify-content: center;
+}
+.mdsvr-slide:is(.mdsvr-layout-image-left, .mdsvr-layout-image-right)[data-valign="center"] .mdsvr-slot-media img {
+  object-position: center;
+}
+.mdsvr-slide:is(.mdsvr-layout-image-left, .mdsvr-layout-image-right)[data-valign="bottom"] .mdsvr-slot-media img {
+  object-position: center bottom;
 }
 .mdsvr-slide-body .mermaid-wrapper .mermaid-container {
   flex: 1 1 auto;
@@ -1422,6 +1450,7 @@ function initSlideDeck(deck, isPresenter) {
     if (!hasNotes || !notesPanel) return;
     var show = force === true ? true : notesPanel.hidden;
     notesPanel.hidden = !show;
+    if (notesBtn) notesBtn.setAttribute('aria-pressed', String(show));
     if (show) updateNotesPanel();
   }
 
@@ -1431,6 +1460,7 @@ function initSlideDeck(deck, isPresenter) {
   var gotoBtn = deck.querySelector('.mdsvr-deck-goto');
   var overviewBtn = deck.querySelector('.mdsvr-deck-overview');
   var listBtn = deck.querySelector('.mdsvr-deck-list');
+  var notesBtn = deck.querySelector('.mdsvr-deck-notes-toggle');
   var presenterBtn = deck.querySelector('.mdsvr-deck-presenter');
   var fsBtn = deck.querySelector('.mdsvr-deck-fullscreen');
   var moreBtn = deck.querySelector('.mdsvr-deck-more');
@@ -1442,6 +1472,7 @@ function initSlideDeck(deck, isPresenter) {
   });
   if (overviewBtn) overviewBtn.addEventListener('click', openOverview);
   if (listBtn) listBtn.addEventListener('click', function() { setListView(!listView); });
+  if (notesBtn) notesBtn.addEventListener('click', function() { toggleNotesPanel(); });
   if (presenterBtn) presenterBtn.addEventListener('click', openPresenter);
   if (fsBtn) fsBtn.addEventListener('click', toggleFullscreen);
   if (moreBtn) moreBtn.addEventListener('click', function() {
@@ -1793,7 +1824,8 @@ function initSlideDeck(deck, isPresenter) {
       '</div><hr>' +
       menuItem('overview', 'Slide overview', 'O') +
       menuItem('goto', 'Go to slide...', 'G') +
-      (hasNotes ? menuItem('presenter', 'Presenter view', 'S') : '') +
+      (hasNotes ? menuItem('notes', notesPanel && !notesPanel.hidden ? 'Hide speaker notes' : 'Show speaker notes', 'N') +
+        menuItem('presenter', 'Presenter view', 'S') : '') +
       menuItem('fullscreen', document.fullscreenElement === deck ? 'Exit fullscreen' : 'Fullscreen', 'F') +
       '<hr>' +
       menuItem('copy', 'Copy link to this slide', '') +

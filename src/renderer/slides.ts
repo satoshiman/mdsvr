@@ -64,17 +64,17 @@ export const LAYOUT_SLOTS: Record<SlideLayout, readonly string[]> = {
 };
 
 /** Vertical anchor applied when a slide does not declare `valign`. Sparse
- * single-block slides read better centered; column layouts keep top
- * alignment so each column starts on the same line. */
+ * slides read better centered; in column layouts the header band stays on
+ * top and each column centers in the space below it. */
 export const LAYOUT_VALIGN: Record<SlideLayout, SlideValign> = {
   default: "center",
   cover: "center",
   section: "center",
   center: "center",
-  "two-cols": "top",
-  "three-cols": "top",
-  "image-left": "top",
-  "image-right": "top",
+  "two-cols": "center",
+  "three-cols": "center",
+  "image-left": "center",
+  "image-right": "center",
   media: "top",
   quote: "center",
   full: "top",
@@ -878,6 +878,8 @@ const DECK_ICONS = {
   prev: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>',
   next: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>',
   list: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="8" x2="21" y1="6" y2="6"/><line x1="8" x2="21" y1="12" y2="12"/><line x1="8" x2="21" y1="18" y2="18"/><line x1="3" x2="3.01" y1="6" y2="6"/><line x1="3" x2="3.01" y1="12" y2="12"/><line x1="3" x2="3.01" y1="18" y2="18"/></svg>',
+  notes:
+    '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M8 13h8"/><path d="M8 17h5"/></svg>',
   presenter:
     '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="7" r="3.6"/><path d="M3.5 20.5v-1a6.5 6.5 0 0 1 13 0v1"/><circle cx="18.5" cy="4.5" r="1.6" fill="currentColor" stroke="none"/></svg>',
   overview:
@@ -985,10 +987,11 @@ ${footerHtml}${numberHtml}${notesHtml}      </section>`;
     const hasNotes = emitNotes && anyNotes;
 
     const presenterBtn = hasNotes
-      ? `      <button type="button" class="mdsvr-deck-presenter" aria-label="Open presenter view" title="Presenter view (S)">${DECK_ICONS.presenter}</button>\n`
+      ? `      <button type="button" class="mdsvr-deck-notes-toggle" aria-pressed="false" aria-controls="${deckId}-notes" aria-label="Toggle speaker notes" title="Speaker notes (N)">${DECK_ICONS.notes}</button>
+      <button type="button" class="mdsvr-deck-presenter" aria-label="Open presenter view" title="Presenter view (S)">${DECK_ICONS.presenter}</button>\n`
       : "";
     const notesPanel = hasNotes
-      ? `  <div class="mdsvr-deck-notes-panel" hidden></div>\n`
+      ? `  <div class="mdsvr-deck-notes-panel" id="${deckId}-notes" hidden></div>\n`
       : "";
 
     return `<div class="mdsvr-presentation mdsvr-slide-theme-${deck.theme}" id="${deckId}"
