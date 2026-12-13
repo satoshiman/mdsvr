@@ -46,5 +46,8 @@
   },
   "mdx": {
     "enabled": true
+  },
+  "slides": {
+    "notes": "include"
   }
 }
