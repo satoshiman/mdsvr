@@ -8,6 +8,7 @@ import {
   extractFirstParagraph,
 } from "../seo/extract.js";
 import { buildSiteUrl } from "../seo/url.js";
+import { stripSlideNotes } from "../renderer/slides.js";
 
 /**
  * llms.txt generators (https://llmstxt.org).
@@ -86,7 +87,12 @@ async function collectPages(
           title,
           urlPath,
           description,
-          content: parsed.content.trim(),
+          // Speaker notes follow the same policy as the HTML corpus: only
+          // "include" leaks them into llms-full.txt (D5).
+          content:
+            settings.slides.notes === "include"
+              ? parsed.content.trim()
+              : stripSlideNotes(parsed.content).trim(),
         });
       } catch {
         // Skip files that can't be read

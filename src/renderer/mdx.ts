@@ -17,13 +17,21 @@ import {
   renderBlockInline,
   renderClozeClose,
   renderClozeOpen,
+  renderSummaryMarkdown,
 } from "./content-blocks.js";
 import {
   convertGithubCallouts,
+  convertTaskLists,
+  createSlideFragmentRenderer,
   renderCodeBlockWithToolbar,
   wrapTables,
   wrapStandaloneImages,
+  type MarkdownRenderOptions,
 } from "./markdown.js";
+import {
+  setSlidesRuntime,
+  type SlidesRuntime,
+} from "./slides.js";
 
 interface MdastNode {
   type: string;
@@ -49,6 +57,37 @@ function remarkQuiz() {
         node.name = "Quiz";
         node.attributes = [
           { type: "mdxJsxAttribute", name: "source", value: node.value ?? "" },
+        ];
+        node.children = [];
+        delete node.lang;
+        delete node.meta;
+        delete node.value;
+        return;
+      }
+      node.children?.forEach(walk);
+    };
+    walk(tree);
+  };
+}
+
+// ```slide fences map to <Slides source info index> elements; the Slides
+// component re-renders the body through the shared slide renderer so .mdx
+// output matches .md exactly (D2: slot content always goes through
+// markdown-it, never nested JSX).
+function remarkSlides(counter: { count: number }) {
+  return (tree: MdastNode) => {
+    const walk = (node: MdastNode) => {
+      if (node.type === "code" && node.lang === "slide") {
+        node.type = "mdxJsxFlowElement";
+        node.name = "Slides";
+        node.attributes = [
+          { type: "mdxJsxAttribute", name: "source", value: node.value ?? "" },
+          { type: "mdxJsxAttribute", name: "info", value: node.meta ?? "" },
+          {
+            type: "mdxJsxAttribute",
+            name: "index",
+            value: String(++counter.count),
+          },
         ];
         node.children = [];
         delete node.lang;
@@ -393,10 +432,12 @@ export interface MdxRenderResult {
 export async function renderMdx(
   content: string,
   settings: Settings,
+  options?: MarkdownRenderOptions,
 ): Promise<MdxRenderResult> {
   if (!settings.mdx.enabled) {
     throw new Error("MDX is disabled in settings");
   }
+  const mode = options?.mode ?? "dynamic";
 
   const remarkPlugins: CompileOptions["remarkPlugins"] = [
     remarkGfm,
@@ -408,6 +449,13 @@ export async function renderMdx(
   // the emitted <Quiz> element would reference an unregistered component.
   if (settings.mdx.components["Quiz"] !== false) {
     remarkPlugins.push(remarkQuiz);
+  }
+
+  // Same gating for slide decks: component opt-out or slides disabled
+  // leaves the fence as an ordinary code block.
+  const slideCounter = { count: 0 };
+  if (settings.mdx.components["Slides"] !== false && settings.slides.enabled) {
+    remarkPlugins.push([remarkSlides, slideCounter]);
   }
 
   // Same per-component gating for the content-block fences.
@@ -446,18 +494,53 @@ export async function renderMdx(
     }
   }
 
-  // Render to static HTML with built-in components injected
-  let html = renderToStaticMarkup(
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    (MDXContent as any)({ components: enabledComponents }),
-  );
+  // Render to static HTML with built-in components injected. SlidesRuntime
+  // carries settings/mode/ids to <Slides> components during the synchronous
+  // render.
+  const slideRuntime: SlidesRuntime = {
+    settings,
+    mode,
+    usedIds: new Set<string>(),
+    renderFragment: createSlideFragmentRenderer(settings, mode),
+  };
+  setSlidesRuntime(slideRuntime);
+  let html: string;
+  try {
+    html = renderToStaticMarkup(
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      (MDXContent as any)({ components: enabledComponents }),
+    );
+  } finally {
+    setSlidesRuntime(null);
+  }
 
   // Shared post-processing so .mdx output matches .md: GitHub + triple-colon
   // callouts, syntax-highlighted code blocks with toolbar, wrapped tables.
   html = convertGithubCallouts(html);
+
+  // Slide decks are already fully rendered by markdown-it inside <Slides>;
+  // extracting them around highlightCodeBlocks/wrapTables prevents double
+  // toolbars while keeping callouts/figures/task lists uniform with .md.
+  const decks: string[] = [];
+  html = html.replace(
+    /<div><!--mdsvr-deck-->([\s\S]*?)<!--\/mdsvr-deck--><\/div>/g,
+    (_match, inner: string) => {
+      decks.push(inner);
+      return `<div data-mdsvr-deck-placeholder="${decks.length - 1}"></div>`;
+    },
+  );
   html = highlightCodeBlocks(html);
   html = wrapTables(html);
+  html = html.replace(
+    /<div data-mdsvr-deck-placeholder="(\d+)"><\/div>/g,
+    (_match, i: string) => decks[Number(i)],
+  );
+
   html = wrapStandaloneImages(html);
+  // Task lists and <summary> markdown inside slide slots need the same
+  // post-passes the .md pipeline applies to the whole page.
+  html = convertTaskLists(html);
+  html = renderSummaryMarkdown(html);
   html = restoreClozeInline(html);
 
   const toc = extractToc(html);

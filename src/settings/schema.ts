@@ -6,6 +6,13 @@ import {
   DEFAULT_INDEX_FILES,
   DEFAULT_STATIC_FOLDERS,
 } from "./defaults.js";
+import {
+  SLIDE_LAYOUTS,
+  SLIDE_NOTES_POLICIES,
+  SLIDE_RATIOS,
+  SLIDE_THEMES,
+  SLIDE_TRANSITIONS,
+} from "../renderer/slides.js";
 
 export const LogoSchema = z.object({
   src: z.string(),
@@ -160,6 +167,17 @@ export const MdxSchema = z.object({
   rehypePlugins: z.array(z.string()).default([]),
 });
 
+export const SlidesSchema = z.object({
+  enabled: z.boolean().default(true),
+  theme: z.enum(SLIDE_THEMES).default("academic"),
+  ratio: z.enum(SLIDE_RATIOS).default("16:9"),
+  layout: z.enum(SLIDE_LAYOUTS).default("default"),
+  transition: z.enum(SLIDE_TRANSITIONS).default("slide"),
+  // Speaker notes: "auto" keeps them in dynamic serve but strips them from
+  // static export; "include" always emits; "strip" always drops.
+  notes: z.enum(SLIDE_NOTES_POLICIES).default("auto"),
+});
+
 export const FooterSchema = z.object({
   text: z.string().default("Built with mdsvr"),
   links: z
@@ -225,6 +243,7 @@ export const SettingsSchema = z.object({
   files: FilesSchema.default({}),
   dirListing: DirListingSchema.default({}),
   mdx: MdxSchema.default({}),
+  slides: SlidesSchema.default({}),
   footer: FooterSchema.default({}),
   generate: GenerateSchema.default({}),
   analytics: AnalyticsSchema.default({}),
@@ -242,6 +261,7 @@ export type Og = z.infer<typeof OgSchema>;
 export type Files = z.infer<typeof FilesSchema>;
 export type DirListing = z.infer<typeof DirListingSchema>;
 export type Mdx = z.infer<typeof MdxSchema>;
+export type Slides = z.infer<typeof SlidesSchema>;
 export type Footer = z.infer<typeof FooterSchema>;
 export type Generate = z.infer<typeof GenerateSchema>;
 export type Analytics = z.infer<typeof AnalyticsSchema>;

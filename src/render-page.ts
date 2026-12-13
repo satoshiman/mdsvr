@@ -17,6 +17,7 @@ import { renderDirectory, isIndexEntry } from "./directory.js";
 import { convertMarkdownLinks, createLinkResolver } from "./link-transform.js";
 import { normalizeBasePath } from "./seo/url.js";
 import type { Settings } from "./settings/index.js";
+import type { RenderMode } from "./types.js";
 
 /**
  * Unified page-rendering service (ADR-0007).
@@ -24,7 +25,7 @@ import type { Settings } from "./settings/index.js";
  * by the static exporter. Static mode additionally rewrites asset paths and
  * converts .md/.mdx links to clean URLs.
  */
-export type RenderMode = "dynamic" | "static";
+export type { RenderMode };
 
 export interface RenderPageInput {
   sourcePath: string;
@@ -55,7 +56,7 @@ export async function renderPageService(
   let result: MarkdownResult | MdxRenderResult;
   if (ext === ".mdx" && settings.mdx.enabled) {
     try {
-      result = await renderMdx(content, settings);
+      result = await renderMdx(content, settings, { mode });
     } catch (err) {
       // A broken .mdx file renders an inline error instead of a 500 or an
       // aborted export — same contract as a broken ```quiz block.
@@ -67,7 +68,7 @@ export async function renderPageService(
       };
     }
   } else {
-    result = renderMarkdown(content, settings);
+    result = renderMarkdown(content, settings, { mode });
   }
 
   const title =

@@ -3,6 +3,7 @@ import { promises as fs } from "node:fs";
 import matter from "gray-matter";
 import { fencedCodeLines } from "../markdown-fences.js";
 import { isHidden as isHiddenName } from "../render-page.js";
+import { findSlideFences, slideDeckText } from "../renderer/slides.js";
 import type { Settings } from "../settings/index.js";
 
 export interface SearchEntry {
@@ -15,6 +16,27 @@ export interface SearchEntry {
 
 function isHidden(filePath: string, settings: Settings): boolean {
   return isHiddenName(path.basename(filePath), settings);
+}
+
+/**
+ * Replace each ```slide fence with the plain text of its slots before
+ * generic markdown stripping: the naive ``` regex would otherwise drop the
+ * whole deck (and misfire on longer nested fences). Notes and comments
+ * never reach the index.
+ */
+function replaceSlideFencesWithText(content: string): string {
+  const fences = findSlideFences(content);
+  if (fences.length === 0) return content;
+  const lines = content.split("\n");
+  const out: string[] = [];
+  let cursor = 0;
+  for (const fence of fences) {
+    out.push(...lines.slice(cursor, fence.openLine));
+    out.push(slideDeckText(lines.slice(fence.bodyStart, fence.bodyEnd).join("\n")));
+    cursor = fence.closeLine === -1 ? lines.length : fence.closeLine + 1;
+  }
+  out.push(...lines.slice(cursor));
+  return out.join("\n");
 }
 
 function stripMarkdown(content: string): string {
@@ -87,7 +109,9 @@ async function readDirRecursive(
           parsed.content.match(/^#\s+(.+)$/m)?.[1] ||
           item.name.replace(/\.\w+$/, "");
 
-        const plainContent = stripMarkdown(parsed.content);
+        const plainContent = stripMarkdown(
+          replaceSlideFencesWithText(parsed.content),
+        );
         const headings = extractHeadings(parsed.content);
 
         entries.push({

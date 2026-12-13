@@ -20,6 +20,7 @@ import {
   buildAnalyticsHeadTags,
   buildBodyStartTags,
 } from "./analytics.js";
+import { getSlidesStyles, getSlidesScript } from "./slides.js";
 import { readFileSync } from "fs";
 import { fileURLToPath } from "url";
 import { dirname, join } from "path";
@@ -142,6 +143,7 @@ export function renderPage(params: TemplateParams): string {
 
   // Render TOC if enabled
   const hasToc = settings.navigation.tocEnabled && toc.length > 0;
+  const hasSlides = body.includes('class="mdsvr-presentation');
   const tocHtml = hasToc
     ? `<aside class="toc-sidebar">${renderToc(toc, settings)}</aside>`
     : "";
@@ -232,6 +234,7 @@ export function renderPage(params: TemplateParams): string {
   <style>
 ${getBaseStyles(settings)}
 ${getHighlightJsStyles(settings)}
+${hasSlides ? getSlidesStyles() : ""}
   </style>
   ${analyticsHeadTags}
 </head>
@@ -1298,6 +1301,8 @@ function initTabs() {
   });
 }
 
+${hasSlides ? getSlidesScript(isStaticExport) : ""}
+
 // Initialize sidebar toggle on DOM ready
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', function() {
@@ -1313,6 +1318,7 @@ if (document.readyState === 'loading') {
     initTabs();
     initFlashcards();
     initClozes();
+    ${hasSlides ? "initSlides();" : ""}
   });
 } else {
   initSidebarState();
@@ -1327,6 +1333,7 @@ if (document.readyState === 'loading') {
   initTabs();
   initFlashcards();
   initClozes();
+  ${hasSlides ? "initSlides();" : ""}
 }
   </script>
 </body>

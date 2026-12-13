@@ -105,6 +105,14 @@ describe("renderer", () => {
     analytics: {
       customHead: [],
     },
+    slides: {
+      enabled: true,
+      theme: "academic",
+      ratio: "16:9",
+      layout: "default",
+      transition: "slide",
+      notes: "auto",
+    },
   };
 
   it("renders basic markdown", () => {

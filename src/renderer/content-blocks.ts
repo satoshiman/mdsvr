@@ -20,7 +20,7 @@ function escapeHtml(text: string): string {
   return text.replace(/[&<>"']/g, (c) => map[c] || c);
 }
 
-function blockError(name: string, error: string): string {
+export function blockError(name: string, error: string): string {
   return `<div class="content-block-error">
   <strong>Invalid ${name} block</strong>
   <div>${escapeHtml(error)}</div>
